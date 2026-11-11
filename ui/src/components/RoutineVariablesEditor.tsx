@@ -1,0 +1,338 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronRight, HelpCircle } from "lucide-react";
+import { isValidRoutineDateString, syncRoutineVariablesWithTemplate, type RoutineVariable } from "@paperclipai/shared";
+import { Badge } from "@/components/ui/badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+
+const variableTypes: RoutineVariable["type"][] = ["text", "textarea", "number", "boolean", "select", "date"];
+
+function serializeVariables(value: RoutineVariable[]) {
+  return JSON.stringify(value);
+}
+
+function parseSelectOptions(value: string) {
+  return value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function updateVariableList(
+  variables: RoutineVariable[],
+  name: string,
+  mutate: (variable: RoutineVariable) => RoutineVariable,
+) {
+  return variables.map((variable) => (variable.name === name ? mutate(variable) : variable));
+}
+
+function defaultValueForType(type: RoutineVariable["type"], current: RoutineVariable["defaultValue"]) {
+  if (type === "boolean") return null;
+  if (type === "date") {
+    return typeof current === "string" && isValidRoutineDateString(current) ? current : null;
+  }
+  return current;
+}
+
+export function RoutineVariablesEditor({
+  title,
+  description,
+  value,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  value: RoutineVariable[];
+  onChange: (value: RoutineVariable[]) => void;
+}) {
+  const { t: uiT } = useUiTranslation();
+  const [open, setOpen] = useState(true);
+  const syncedVariables = useMemo(
+    () => syncRoutineVariablesWithTemplate([title, description], value),
+    [description, title, value],
+  );
+  const syncedSignature = serializeVariables(syncedVariables);
+  const currentSignature = serializeVariables(value);
+
+  useEffect(() => {
+    if (syncedSignature !== currentSignature) {
+      onChange(syncedVariables);
+    }
+  }, [currentSignature, onChange, syncedSignature, syncedVariables]);
+
+  if (syncedVariables.length === 0) {
+    return null;
+  }
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen} className="overflow-hidden rounded-lg border border-border/70">
+      <CollapsibleTrigger className="flex w-full items-center justify-between px-3 py-2 text-left">
+        <div>
+          <p className="text-sm font-medium">{uiT("messages.variables_02db55bac5")}</p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.detectedFrom_b6cc4da9c9")}{"{{name}}"}{uiT("messages.placeholdersInTheTitle_f71c60c7df")}</p>
+        </div>
+        {open ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+      </CollapsibleTrigger>
+      <CollapsibleContent className="divide-y divide-border/70 border-t border-border/70">
+        {syncedVariables.map((variable) => (
+          <div key={variable.name} className="p-4">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className="font-mono text-xs">
+                {`{{${variable.name}}}`}
+              </Badge>
+              <span className="text-xs text-muted-foreground">{uiT("messages.promptTheUserFor_2b4cc78d81")}</span>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">{uiT("common.label")}</Label>
+                <Input
+                  value={variable.label ?? ""}
+                  onChange={(event) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                    ...current,
+                    label: event.target.value || null,
+                  })))}
+                  placeholder={variable.name.replaceAll("_", " ")}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs">{uiT("common.type")}</Label>
+                <Select
+                  value={variable.type}
+                  onValueChange={(type) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                    ...current,
+                    type: type as RoutineVariable["type"],
+                    defaultValue: defaultValueForType(type as RoutineVariable["type"], current.defaultValue),
+                    options: type === "select" ? current.options : [],
+                  })))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {variableTypes.map((type) => (
+                      <SelectItem key={type} value={type}>{type}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5 md:col-span-2">
+                <div className="flex items-center justify-between gap-3">
+                  <Label className="text-xs">{uiT("messages.defaultValue_e6fdffbb82")}</Label>
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={variable.required}
+                      onChange={(event) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                        ...current,
+                        required: event.target.checked,
+                      })))}
+                    />{uiT("common.required")}</label>
+                </div>
+
+                {variable.type === "textarea" ? (
+                  <Textarea
+                    rows={3}
+                    value={variable.defaultValue == null ? "" : String(variable.defaultValue)}
+                    onChange={(event) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                      ...current,
+                      defaultValue: event.target.value || null,
+                    })))}
+                  />
+                ) : variable.type === "boolean" ? (
+                  <Select
+                    value={variable.defaultValue === true ? "true" : variable.defaultValue === false ? "false" : "__unset__"}
+                    onValueChange={(next) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                      ...current,
+                      defaultValue: next === "__unset__" ? null : next === "true",
+                    })))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__unset__">{uiT("common.noDefault")}</SelectItem>
+                      <SelectItem value="true">{uiT("common.true")}</SelectItem>
+                      <SelectItem value="false">{uiT("common.false")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : variable.type === "select" ? (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">{uiT("common.options")}</Label>
+                      <Input
+                        value={variable.options.join(", ")}
+                        onChange={(event) => {
+                          const options = parseSelectOptions(event.target.value);
+                          onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                            ...current,
+                            options,
+                            defaultValue:
+                              typeof current.defaultValue === "string" && options.includes(current.defaultValue)
+                                ? current.defaultValue
+                                : null,
+                          })));
+                        }}
+                        placeholder={uiT("messages.highMediumLow_04d2e278bf")}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">{uiT("messages.defaultOption_e98cdb1155")}</Label>
+                      <Select
+                        value={typeof variable.defaultValue === "string" ? variable.defaultValue : "__unset__"}
+                        onValueChange={(next) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                          ...current,
+                          defaultValue: next === "__unset__" ? null : next,
+                        })))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder={uiT("common.noDefault")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__unset__">{uiT("common.noDefault")}</SelectItem>
+                          {variable.options.map((option) => (
+                            <SelectItem key={option} value={option}>{option}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                ) : variable.type === "date" ? (
+                  <Input
+                    type="date"
+                    value={typeof variable.defaultValue === "string" ? variable.defaultValue : ""}
+                    onChange={(event) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                      ...current,
+                      defaultValue: event.target.value || null,
+                    })))}
+                  />
+                ) : (
+                  <Input
+                    type={variable.type === "number" ? "number" : "text"}
+                    value={variable.defaultValue == null ? "" : String(variable.defaultValue)}
+                    onChange={(event) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
+                      ...current,
+                      defaultValue: event.target.value || null,
+                    })))}
+                    placeholder={variable.type === "number" ? "42" : uiT("messages.defaultValue_e6fdffbb82")}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+type BuiltinVariableDoc = {
+  name: string;
+  example: string;
+  description: string;
+};
+
+const BUILTIN_VARIABLE_DOCS: BuiltinVariableDoc[] = [
+  {
+    name: "date",
+    example: "2026-04-28",
+    description: "Current date in YYYY-MM-DD format (UTC) at the time the routine runs.",
+  },
+  {
+    name: "timestamp",
+    example: "April 28, 2026 at 12:17 PM UTC",
+    description: "Human-readable date and time (UTC) at the time the routine runs.",
+  },
+];
+
+export function RoutineVariablesHint() {
+  const { t: uiT } = useUiTranslation();
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border/70 px-3 py-2 text-xs text-muted-foreground">
+        <span>{uiT("messages.use_4899504448")}{"{{variable_name}}"}{uiT("messages.placeholdersInTheTitle_2f70c3ce7c")}</span>
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          className="shrink-0 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={uiT("messages.showVariableHelp_e638b7dd84")}
+        >
+          <HelpCircle className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{uiT("messages.routineVariables_991b3b5169")}</DialogTitle>
+            <DialogDescription>{uiT("messages.howToPromptFor_c32330f9af")}</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 text-sm">
+            <section className="space-y-2">
+              <h3 className="text-xs font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{uiT("messages.customVariables_6e1560c270")}</h3>
+              <p className="text-muted-foreground">{uiT("common.type")}{" "}
+                <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
+                  {"{{variable_name}}"}
+                </code>{" "}{uiT("messages.anywhereInTheTitle_26b4419d7d")}{" "}<span className="font-medium text-foreground">{uiT("messages.variables_02db55bac5")}</span>{uiT("messages.andPromptsForA_5ada67b5f2")}</p>
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                <li>{uiT("messages.namesMustStartWith_00f8d741f5")}</li>
+                <li>{uiT("messages.pickATypeText_a1bc2c5f2f")}</li>
+                <li>{uiT("messages.variableNamesEndingIn_b3b6177f96")}</li>
+                <li>{uiT("messages.theSameNameReused_1d070af9f6")}</li>
+              </ul>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-xs font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{uiT("messages.builtInVariables_d6a95f0794")}</h3>
+              <p className="text-muted-foreground">{uiT("messages.theseAreFilledIn_c0e4e61f9f")}</p>
+              <div className="overflow-hidden rounded-lg border border-border/70">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-muted/40 text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">{uiT("messages.placeholder_f4b24fed02")}</th>
+                      <th className="px-3 py-2 font-medium">{uiT("messages.example_d029f87e3d")}</th>
+                      <th className="px-3 py-2 font-medium">{uiT("common.description")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/70">
+                    {BUILTIN_VARIABLE_DOCS.map((entry) => (
+                      <tr key={entry.name} className="align-top">
+                        <td className="px-3 py-2">
+                          <Badge variant="outline" className="font-mono text-xs">{`{{${entry.name}}}`}</Badge>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-muted-foreground">{entry.example}</td>
+                        <td className="px-3 py-2 text-muted-foreground">{entry.description}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

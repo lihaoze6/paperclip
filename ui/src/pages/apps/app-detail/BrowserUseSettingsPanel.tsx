@@ -1,0 +1,185 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { useEffect, useId, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import type {
+  ConnectionGrantsResponse,
+  ToolConnection,
+} from "@paperclipai/shared";
+import { browserUseApi } from "@/api/browser-use";
+import { QueryErrorState, useQueryView } from "@/components/QueryView";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+
+function CredentialSettings({
+  companyId,
+  grantId,
+}: {
+  companyId: string;
+  grantId: string;
+}) {
+  const { t: uiT } = useUiTranslation();
+  const id = useId();
+  const saved = useQuery({
+    queryKey: ["browser-use-cloud-settings", grantId],
+    queryFn: () => browserUseApi.settings(companyId, grantId),
+  });
+  const profiles = useQuery({
+    queryKey: ["browser-use-cloud-profiles", grantId],
+    queryFn: () => browserUseApi.profiles(companyId, grantId),
+  });
+  const savedView = useQueryView(saved);
+  const profilesView = useQueryView(profiles);
+  const [allowed, setAllowed] = useState<string[]>([]);
+  const [limit, setLimit] = useState("");
+  useEffect(() => {
+    if (saved.data) {
+      setAllowed(saved.data.allowedProfileIds);
+      setLimit(saved.data.maxCostUsd?.toString() ?? "");
+    }
+  }, [saved.data]);
+  const save = useMutation({
+    mutationFn: () =>
+      browserUseApi.saveSettings(companyId, grantId, {
+        allowedProfileIds: allowed,
+        maxCostUsd: limit ? Number(limit) : null,
+      }),
+    onSuccess: () => {
+      void saved.refetch();
+    },
+  });
+  return (
+    <div className="space-y-3">
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-limit`}>{uiT("messages.maximumCostPerBrowser_b822c9653c")}</Label>
+        <Input
+          id={`${id}-limit`}
+          type="number"
+          min="0"
+          step="0.01"
+          value={limit}
+          placeholder={uiT("messages.useTheRemainingPaperclip_40c92fd203")}
+          onChange={(e) => setLimit(e.target.value)}
+        />
+        <p className="text-sm text-muted-foreground">{uiT("messages.theAgentCanChoose_9063e2474b")}</p>
+      </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">{uiT("messages.allowedSavedProfiles_f8d4da6e87")}</legend>
+        <p className="text-sm text-muted-foreground">{uiT("messages.freshBrowsersAreThe_f2318fddc8")}{" "}
+          <a
+            href="https://cloud.browser-use.com"
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >{uiT("messages.browserUseCloud_276bc60ffa")}</a>
+          .
+        </p>
+        {profiles.data?.map((p) => (
+          <Label key={p.id} className="flex items-center gap-2">
+            <Checkbox
+              checked={allowed.includes(p.id)}
+              onCheckedChange={(checked) =>
+                setAllowed((previous) =>
+                  checked
+                    ? [...previous, p.id]
+                    : previous.filter((id) => id !== p.id),
+                )
+              }
+            />
+            {p.name ?? p.id}
+          </Label>
+        ))}
+        {profiles.data?.length === 0 && (
+          <p className="text-sm text-muted-foreground">{uiT("messages.noSavedProfiles_700c6320e5")}</p>
+        )}
+        {(profiles.isLoading || profilesView.kind === "reconnecting") && (
+          <p className="text-sm text-muted-foreground">{uiT("messages.loadingProfiles_16b0bbfd1d")}</p>
+        )}
+        {profilesView.kind === "error" && (
+          <QueryErrorState
+            size="inline"
+            error={profiles.error}
+            action={uiT("messages.loadProfiles_fdbfd70b44")}
+            onRetry={profilesView.retry}
+            retrying={profilesView.isFetching}
+          />
+        )}
+      </fieldset>
+      {savedView.kind === "error" ? (
+        <QueryErrorState
+          error={saved.error}
+          action={uiT("messages.loadBrowserSettings_7858c2402d")}
+          onRetry={savedView.retry}
+          retrying={savedView.isFetching}
+        />
+      ) : null}
+      {save.error ? (
+        <p role="alert" className="text-sm text-destructive">{uiT("messages.couldNotSaveBrowser_83b50130d7")}</p>
+      ) : null}
+      {save.isSuccess && (
+        <p role="status" className="text-sm text-muted-foreground">{uiT("messages.browserSettingsSaved_6543378b51")}</p>
+      )}
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          disabled={
+            !saved.data ||
+            save.isPending ||
+            Boolean(
+              limit && (!Number.isFinite(Number(limit)) || Number(limit) <= 0),
+            )
+          }
+          onClick={() => save.mutate()}
+        >{uiT("messages.saveBrowserSettings_554278e7d8")}</Button>
+      </div>
+    </div>
+  );
+}
+export function BrowserUseSettingsPanel({
+  connection,
+  grants,
+}: {
+  connection: ToolConnection;
+  grants?: ConnectionGrantsResponse;
+}) {
+  const { t: uiT } = useUiTranslation();
+  const eligible =
+    grants?.grants.filter(
+      (g) =>
+        g.status === "active" &&
+        ((g.kind === "organization" && g.capabilities?.canEditAudience) ||
+          g.subjectUserId === grants.currentUserId ||
+          g.createdByUserId === grants.currentUserId),
+    ) ?? [];
+  const [selected, setSelected] = useState("");
+  const grantId = selected || eligible[0]?.id;
+  return (
+    <section className="space-y-4">
+      <h2 className="text-lg font-semibold">{uiT("messages.browserSettings_29435093ce")}</h2>
+      {eligible.length > 1 && (
+        <Label className="flex flex-col gap-2">{uiT("common.credential")}<select
+            value={grantId}
+            onChange={(e) => setSelected(e.target.value)}
+            className="rounded-md border bg-background p-2"
+          >
+            {eligible.map((g, i) => (
+              <option key={g.id} value={g.id}>
+                {g.kind === "user" ? uiT("messages.personal_845f928640") : uiT("messages.shared_e3c4b39d6d")}{" "}{uiT("messages.credential_e265b6f564")}{" "}{i + 1}
+              </option>
+            ))}
+          </select>
+        </Label>
+      )}
+      {grantId ? (
+        <CredentialSettings
+          key={grantId}
+          companyId={connection.companyId}
+          grantId={grantId}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">{uiT("messages.theCredentialOwnerOr_54287ed2b0")}</p>
+      )}
+    </section>
+  );
+}

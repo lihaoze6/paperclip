@@ -1,0 +1,170 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { AgentAvatar } from "./AgentAvatar";
+import { Identity } from "./Identity";
+import { renderAccessIdentity, type AccessSelectOption } from "./AccessSelectIdentity";
+import { agentVisibilityFromPermissions, isSharedAgentVisibility } from "@/lib/issuePrivacy";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Lock, Trash2, UserPlus } from "lucide-react";
+import type { Project } from "@paperclipai/shared";
+import { accessApi } from "@/api/access";
+import { agentsApi } from "@/api/agents";
+import { projectsApi } from "@/api/projects";
+import { describeError } from "@/api/errors";
+import { useQueryView } from "@/components/QueryView";
+import { useToastActions } from "@/context/ToastContext";
+import { queryKeys } from "@/lib/queryKeys";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SearchableSelect, type SearchableSelectGroup } from "@/components/SearchableSelect";
+
+export function ProjectAccessMembers({ project, canManage }: { project: Project; canManage: boolean }) {
+  const { t: uiT } = useUiTranslation();
+  const [open, setOpen] = useState(false);
+  const [selection, setSelection] = useState("");
+  const queryClient = useQueryClient();
+  const { pushToast } = useToastActions();
+  const membersKey = queryKeys.projects.accessMembers(project.id);
+  const membersQuery = useQuery({
+    queryKey: membersKey,
+    queryFn: () => projectsApi.listAccessMembers(project.id, project.companyId),
+    enabled: open,
+  });
+  const directoryQuery = useQuery({
+    queryKey: queryKeys.access.companyUserDirectory(project.companyId),
+    queryFn: () => accessApi.listUserDirectory(project.companyId),
+    enabled: open,
+  });
+  const agentsQuery = useQuery({
+    queryKey: queryKeys.agents.list(project.companyId),
+    queryFn: () => agentsApi.list(project.companyId),
+    enabled: open,
+  });
+  // Read all three through the shared view: cached data stays usable during a
+  // transient refetch failure,and a no-data failure drops into readable copy.
+
+  const membersView = useQueryView(membersQuery);
+  const directoryView = useQueryView(directoryQuery);
+  const agentsView = useQueryView(agentsQuery);
+  const membersWaiting = ["loading", "reconnecting"].includes(membersView.kind);
+  const activeKeys = useMemo(
+    () => new Set((membersQuery.data ?? []).map((member) => `${member.subjectType}:${member.subjectId}`)),
+    [membersQuery.data],
+  );
+  const groups = useMemo<SearchableSelectGroup<string, AccessSelectOption>[]>(() => {
+    const people = (directoryQuery.data?.users ?? [])
+      .filter((entry) => entry.user && !activeKeys.has(`user:${entry.user.id}`))
+      .map((entry) => ({
+        key: `user:${entry.user!.id}`,
+        value: `user:${entry.user!.id}`,
+        label: entry.user!.name ?? entry.user!.email ?? "Unknown user",
+        searchText: entry.user!.email ?? "",
+        identity: <Identity name={entry.user!.name ?? entry.user!.email ?? "Unknown user"} avatarUrl={entry.user!.image} size="sm" />,
+      }));
+    const agentOptions = (agentsQuery.data ?? [])
+      .filter((agent) => !activeKeys.has(`agent:${agent.id}`))
+      .map((agent) => ({ key: `agent:${agent.id}`, value: `agent:${agent.id}`, label: agent.name, identity: <><AgentAvatar agent={agent} size={24} /><span className="truncate">{agent.name}</span></> }));
+    return [
+      ...(people.length ? [{ id: "people", label: "People", options: people }] : []),
+      ...(agentOptions.length ? [{ id: "agents", label: "Agents", options: agentOptions }] : []),
+    ];
+  }, [activeKeys, agentsQuery.data, directoryQuery.data]);
+  const selectedAgent = selection.startsWith("agent:")
+    ? agentsQuery.data?.find(agent => agent.id === selection.slice("agent:".length)) : null;
+  const sharingWithSharedAgent = selectedAgent
+    && isSharedAgentVisibility(agentVisibilityFromPermissions(selectedAgent.permissions));
+  const addMember = useMutation({
+    mutationFn: async () => {
+      const [subjectType, subjectId] = selection.split(/:(.+)/) as ["user" | "agent", string];
+      return projectsApi.addAccessMember(project.id, { subjectType, subjectId }, project.companyId);
+    },
+    onSuccess: () => {
+      setSelection("");
+      queryClient.invalidateQueries({ queryKey: membersKey });
+      // Project membership changes task access, descendants and cached discovery.
+      queryClient.invalidateQueries({ queryKey: ["issues"] });
+      pushToast({ title: "Project access added", titleKey: "messages.projectAccessAdded_c956962c3b", tone: "success" });
+    },
+    onError: (error) => pushToast({ title: "Couldn't add project access", titleKey: "messages.couldnTAddProject_a70132bf25", body: describeError(error).body, tone: "error" }),
+  });
+  const removeMember = useMutation({
+    mutationFn: (memberId: string) => projectsApi.removeAccessMember(project.id, memberId, project.companyId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: membersKey });
+      // Project membership changes task access, descendants and cached discovery.
+      queryClient.invalidateQueries({ queryKey: ["issues"] });
+      pushToast({ title: "Project access removed", titleKey: "messages.projectAccessRemoved_f5d408d6b9", tone: "success" });
+    },
+    onError: (error) => pushToast({ title: "Couldn't remove project access", titleKey: "messages.couldnTRemoveProject_91d62d34fe", body: describeError(error).body, tone: "error" }),
+  });
+
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? uiT("messages.manageAccess_a90527b635") : uiT("messages.viewAccess_f5462009cf")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{uiT("messages.privateProjectAccess_ab9cb1a8cc")}</DialogTitle>
+            <DialogDescription>{uiT("messages.membersCanDiscoverThis_9ed119967f")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            {directoryView.kind === "error" || agentsView.kind === "error" ? (
+              <p className="text-sm text-destructive">{uiT("messages.couldnTLoadThe_3ee135718a")}</p>
+            ) : null}
+            <div className="flex items-end gap-2">
+              <SearchableSelect
+                value={selection}
+                groups={groups}
+                renderValue={(option) => option ? renderAccessIdentity(option) : "Add a person or agent"}
+                renderOption={renderAccessIdentity}
+                onValueChange={(value) => setSelection(value)}
+                placeholder={uiT("messages.addAPersonOr_1ac1ed5129")}
+                searchPlaceholder="Search people and agents"
+                emptyMessage={uiT("messages.noMoreCompanyMembers_45d47fb9c2")}
+                loading={[directoryView.kind, agentsView.kind].some(kind => ["loading", "reconnecting"].includes(kind))}
+                className="min-w-0 flex-1"
+              />
+              <Button size="sm" disabled={!canManage || !selection || addMember.isPending} onClick={() => addMember.mutate()}>
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />{" "}{uiT("common.add")}</Button>
+            </div>
+            {sharingWithSharedAgent ? (
+              <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{uiT("messages.thisAgentCanRetain_47560927b8")}</p>
+            ) : null}
+            <div className="divide-y divide-border/60">
+              {(membersQuery.data ?? []).map((member) => {
+                const isPersonalOwner = member.subjectType === "user" && [project.personalOwnerUserId, project.privacyOwnerUserId].includes(member.subjectId);
+                return (
+                  <div key={member.id} className="flex items-center gap-3 py-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium">{member.subjectDisplayName ?? uiT("messages.unknownMember_29824c5aca")}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {isPersonalOwner ? uiT("common.owner") : member.subjectType === "agent" ? uiT("common.agent") : uiT("messages.person_6007db63e1")}
+                      </div>
+                    </div>
+                    {!isPersonalOwner ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={uiT("messages.remove_e224cf245a", { value0: member.subjectDisplayName ?? "member" })}
+                        disabled={!canManage || removeMember.isPending}
+                        onClick={() => removeMember.mutate(member.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
+                );
+              })}
+              {membersWaiting ? <p className="py-3 text-sm text-muted-foreground">{uiT("common.loadingAccess")}</p> : null}
+              {membersView.kind === "error" ? (
+                <p className="py-3 text-sm text-destructive">{uiT("messages.couldnTLoadProject_9569287ec5")}</p>
+              ) : null}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

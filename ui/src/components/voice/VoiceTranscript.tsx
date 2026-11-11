@@ -1,0 +1,29 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import type { VoiceTranscriptEntry } from "@/lib/voice-transcript";
+
+export interface VoiceTranscriptProps {
+  entries: readonly VoiceTranscriptEntry[];
+  agentName: string;
+  unavailable?: boolean;
+}
+
+/** Announcements belong to the session controller, once per final segment. */
+export function VoiceTranscript({ entries, agentName, unavailable = false }: VoiceTranscriptProps) {
+  const { t: uiT } = useUiTranslation();
+  if (unavailable) return <p className="text-sm text-muted-foreground">{uiT("messages.theTranscriptIsUnavailable_257b5de204")}</p>;
+  if (!entries.length) return <p className="text-sm text-muted-foreground">{uiT("messages.yourConversationWillAppear_4ff74b180c")}</p>;
+  return (
+    <ol aria-label={uiT("messages.conversationTranscript_12ed94f936")} aria-live="off" className="flex min-w-0 flex-col gap-4">
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex min-w-0 flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground break-words">
+            {entry.source === "user" ? uiT("messages.you_08b0419357") : entry.source === "application" ? "Paperclip" : agentName}
+            {!entry.final && !entry.interrupted && <span>{" "}{uiT("messages.speaking_ceee77b485")}</span>}
+            {entry.interrupted && <span>{" "}{uiT("messages.interrupted_4d1e561e45")}</span>}
+          </span>
+          <p className="whitespace-pre-wrap break-words text-sm">{entry.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}

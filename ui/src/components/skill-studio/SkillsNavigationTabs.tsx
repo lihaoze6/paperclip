@@ -1,0 +1,28 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+import type { ReactNode } from "react";
+import { Link } from "@/lib/router";
+import { useStreamlinedUiEnabled } from "@/hooks/useStreamlinedUiEnabled";
+import { SKILLS_NAVIGATION_HREFS, type SkillsNavigationView } from "@/pages/skills/skills-navigation";
+
+const views = [
+  { value: "installed", label: "Installed" },
+  { value: "discover", label: "Discover" },
+  { value: "authored", label: "My Skills" },
+] as const;
+
+/** Route navigation with the canonical tab appearance. Sources stays in the actions menu. */
+export function SkillsNavigationTabs({ activeView }: { activeView: SkillsNavigationView }) {
+  const { t: uiT } = useUiTranslation();
+  return <nav aria-label={uiT("messages.skillsViews_acfcb8b06f")} data-canonical-tabs="standard" className="canonical-tab-list">
+    {views.map(view => <Link key={view.value} to={SKILLS_NAVIGATION_HREFS[view.value]}
+      className="canonical-tab" data-state={activeView === view.value ? "active" : "inactive"}
+      aria-current={activeView === view.value ? "page" : undefined}>{localizedLabel(view)}</Link>)}
+  </nav>;
+}
+
+/** Standalone Skills pages share navigation beneath their own header controls. */
+export function SkillsPageNavigation({ activeView, fallback = null }: { activeView: SkillsNavigationView; fallback?: ReactNode }) {
+  const { enabled } = useStreamlinedUiEnabled();
+  return enabled ? <div className="shrink-0 border-b border-border px-3 py-2"><SkillsNavigationTabs activeView={activeView} /></div> : fallback;
+}
