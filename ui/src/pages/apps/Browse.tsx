@@ -1,5 +1,5 @@
 import { localizedLabel } from "@/i18n/labels";
-import { useTranslation as useUiTranslation } from "@/i18n";
+import { t as translate, useTranslation as useUiTranslation } from "@/i18n";
 import { AGGREGATOR_NAMES, aggregatorManagementUrl, isAppAggregator, type AggregatorAppSnapshot, type AggregatorAppsResponse } from "@paperclipai/shared/aggregator-apps";
 import type { CatalogSource } from "./CatalogSourceFilters";
 import { ConnectorsToolbar } from "./ConnectorsToolbar";
@@ -306,8 +306,8 @@ function connectorAction(
   href: string | null;
   title?: string;
 } {
-  if (row.entry?.aiConnectionRouter) return { label: "Add connection pool", href: row.entry.availability?.available === false ? null : connectHrefFor(row.entry), title: row.entry.availability?.reason };
-  if (row.aggregatorApp && isInstalled(row)) return { label: "Manage", href: null };
+  if (row.entry?.aiConnectionRouter) return { label: "Add connection pool", labelKey: "messages.connectorAddConnectionPool", href: row.entry.availability?.available === false ? null : connectHrefFor(row.entry), title: row.entry.availability?.reason };
+  if (row.aggregatorApp && isInstalled(row)) return { label: "Manage", labelKey: "messages.connectorManage", href: null };
   const applicationId = row.applications[0]?.id ?? null;
   const chatHref = (row.slug === "agentmail" || chatConnectorsEnabled)
     ? chatConnectHref(
@@ -317,15 +317,17 @@ function connectorAction(
       )
     : null;
   if (row.connections.length > 0 || row.chatEndpoints.length > 0) {
-    if (chatHref) return { label: "Add connection", href: chatHref };
+    if (chatHref) return { label: "Add connection", labelKey: "messages.connectorAddConnection", href: chatHref };
     if (row.entry && applicationId) {
       return {
         label: "Add account",
+        labelKey: "messages.connectorAddAccount",
         href: additionalConnectionHref(row.entry, applicationId),
       };
     }
     return {
       label: "Add account",
+      labelKey: "messages.connectorAddAccount",
       href: applicationId ? `/apps/app/${applicationId}/permissions` : null,
     };
   }
@@ -333,23 +335,26 @@ function connectorAction(
   if (row.entry?.availability?.available === false) {
     return {
       label: "Unavailable",
+      labelKey: "messages.connectorUnavailable",
       href: null,
       title:
         row.entry.availability.reason ??
-        "This connector is unavailable on this instance.",
+        translate("messages.connectorUnavailableOnInstance"),
     };
   }
-  if (chatHref) return { label: "Connect", href: chatHref };
+  if (chatHref) return { label: "Connect", labelKey: "messages.connectorConnect", href: chatHref };
   // AI accounts share the Connect action across subscription and key methods.
   // Tool connectors retain their capability-specific setup verbs.
   if (row.entry) {
     return {
       label: row.entry.methods?.every(method => method.purpose === "ai") ? "Connect" : connectionSetupVerbForApp(row.entry),
+      labelKey: row.entry.methods?.every(method => method.purpose === "ai") ? "messages.connectorConnect" : undefined,
       href: connectHrefFor(row.entry),
     };
   }
   return {
     label: "Connect",
+    labelKey: "messages.connectorConnect",
     href: applicationId ? `/apps/app/${applicationId}/permissions` : null,
   };
 }
@@ -652,7 +657,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     }
     const nativeChatApps = [
       { slug: "speko", name: "Speko", description: "Talk with an agent using experimental browser voice." },
-      { slug: "agentmail", name: "AgentMail", description: "Give agents email inboxes and handle each conversation as a task." },
+      { slug: "agentmail", name: "AgentMail", description: uiT("messages.connectorAgentMailDescription") },
       { slug: "imessage-photon", name: "iMessage Photon", description: "Message agents and share photos from Apple Messages with a dedicated Photon number." },
       {
         slug: "slack",

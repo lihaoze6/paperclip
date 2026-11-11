@@ -34,27 +34,27 @@ const PAGE_SIZE = 50;
 const ALL = "__all";
 
 /** Action-domain prefixes offered in the filter (server does a prefix match). */
-const ACTION_DOMAINS: { value: string; label: string }[] = [
-  { value: ALL, label: "All actions" },
-  { value: "issue.", label: "Tasks" },
-  { value: "agent.", label: "Agents" },
-  { value: "heartbeat.", label: "Runs" },
-  { value: "approval.", label: "Approvals" },
-  { value: "project.", label: "Projects" },
-  { value: "goal.", label: "Goals" },
-  { value: "tool_gateway.", label: "Tools" },
-  { value: "cost.", label: "Costs" },
-  { value: "company.", label: "Company" },
+const ACTION_DOMAINS: { value: string; label: string; labelKey?: string }[] = [
+  { value: ALL, label: "All actions", labelKey: "messages.auditAllActions" },
+  { value: "issue.", label: "Tasks", labelKey: "messages.auditDomainTasks" },
+  { value: "agent.", label: "Agents", labelKey: "messages.auditDomainAgents" },
+  { value: "heartbeat.", label: "Runs", labelKey: "messages.auditDomainRuns" },
+  { value: "approval.", label: "Approvals", labelKey: "messages.auditDomainApprovals" },
+  { value: "project.", label: "Projects", labelKey: "messages.auditDomainProjects" },
+  { value: "goal.", label: "Goals", labelKey: "messages.auditDomainGoals" },
+  { value: "tool_gateway.", label: "Tools", labelKey: "messages.auditDomainTools" },
+  { value: "cost.", label: "Costs", labelKey: "messages.auditDomainCosts" },
+  { value: "company.", label: "Company", labelKey: "messages.auditDomainCompany" },
 ];
 
 /** Entity types offered in the filter (server does an exact match). */
-const ENTITY_TYPES: { value: string; label: string }[] = [
-  { value: ALL, label: "All entities" },
-  { value: "issue", label: "Task" },
-  { value: "agent", label: "Agent" },
-  { value: "project", label: "Project" },
-  { value: "goal", label: "Goal" },
-  { value: "company", label: "Company" },
+const ENTITY_TYPES: { value: string; label: string; labelKey?: string }[] = [
+  { value: ALL, label: "All entities", labelKey: "messages.auditAllEntities" },
+  { value: "issue", label: "Task", labelKey: "messages.auditEntityTask" },
+  { value: "agent", label: "Agent", labelKey: "messages.auditEntityAgent" },
+  { value: "project", label: "Project", labelKey: "messages.auditEntityProject" },
+  { value: "goal", label: "Goal", labelKey: "messages.auditEntityGoal" },
+  { value: "company", label: "Company", labelKey: "messages.auditEntityCompany" },
 ];
 
 /**

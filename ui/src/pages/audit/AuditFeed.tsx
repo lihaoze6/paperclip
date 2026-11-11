@@ -35,32 +35,32 @@ const PAGE_SIZE = 50;
 const ALL = "__all";
 
 /** Action-domain prefixes offered in the filter (server does a prefix match). */
-const ACTION_DOMAINS: { value: string; label: string }[] = [
-  { value: ALL, label: "All actions" },
-  { value: "issue.", label: "Tasks" },
-  { value: "case.", label: "Cases" },
-  { value: "agent.", label: "Agents" },
-  { value: "heartbeat.", label: "Runs" },
-  { value: "approval.", label: "Approvals" },
-  { value: "project.", label: "Projects" },
-  { value: "goal.", label: "Goals" },
-  { value: "tool_", label: "Apps & tools" },
-  { value: "cost.", label: "Costs" },
-  { value: "company.", label: "Organization" },
+const ACTION_DOMAINS: { value: string; label: string; labelKey?: string }[] = [
+  { value: ALL, label: "All actions", labelKey: "messages.auditAllActions" },
+  { value: "issue.", label: "Tasks", labelKey: "messages.auditDomainTasks" },
+  { value: "case.", label: "Cases", labelKey: "messages.auditDomainCases" },
+  { value: "agent.", label: "Agents", labelKey: "messages.auditDomainAgents" },
+  { value: "heartbeat.", label: "Runs", labelKey: "messages.auditDomainRuns" },
+  { value: "approval.", label: "Approvals", labelKey: "messages.auditDomainApprovals" },
+  { value: "project.", label: "Projects", labelKey: "messages.auditDomainProjects" },
+  { value: "goal.", label: "Goals", labelKey: "messages.auditDomainGoals" },
+  { value: "tool_", label: "Apps & tools", labelKey: "messages.auditDomainAppsTools" },
+  { value: "cost.", label: "Costs", labelKey: "messages.auditDomainCosts" },
+  { value: "company.", label: "Organization", labelKey: "messages.auditDomainOrganization" },
 ];
 
 /** Entity types offered in the filter (server does an exact match). */
-const ENTITY_TYPES: { value: string; label: string }[] = [
-  { value: ALL, label: "All entities" },
-  { value: "issue", label: "Task" },
-  { value: "case", label: "Case" },
-  { value: "agent", label: "Agent" },
-  { value: "heartbeat_run", label: "Run" },
-  { value: "routine", label: "Routine" },
-  { value: "project", label: "Project" },
-  { value: "goal", label: "Goal" },
-  { value: "company", label: "Organization" },
-  { value: "tool_connection", label: "Connection" },
+const ENTITY_TYPES: { value: string; label: string; labelKey?: string }[] = [
+  { value: ALL, label: "All entities", labelKey: "messages.auditAllEntities" },
+  { value: "issue", label: "Task", labelKey: "messages.auditEntityTask" },
+  { value: "case", label: "Case", labelKey: "messages.auditEntityCase" },
+  { value: "agent", label: "Agent", labelKey: "messages.auditEntityAgent" },
+  { value: "heartbeat_run", label: "Run", labelKey: "messages.auditEntityRun" },
+  { value: "routine", label: "Routine", labelKey: "messages.auditEntityRoutine" },
+  { value: "project", label: "Project", labelKey: "messages.auditEntityProject" },
+  { value: "goal", label: "Goal", labelKey: "messages.auditEntityGoal" },
+  { value: "company", label: "Organization", labelKey: "messages.auditEntityOrganization" },
+  { value: "tool_connection", label: "Connection", labelKey: "messages.auditEntityConnection" },
 ];
 
 /**

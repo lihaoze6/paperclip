@@ -1,4 +1,4 @@
-import { useTranslation as useUiTranslation } from "@/i18n";
+import { t as translate, useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useState } from "react";
 import { assistantClientNames, mcpAuthorizationHandoffInstructions, mcpInvitation, mcpSetupSteps, type AssistantClient, type McpConnection } from "@paperclipai/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,15 +50,15 @@ export function AssistantConnectionCard({ onNavigate }: { onNavigate: (href: str
   const { t: uiT } = useUiTranslation();
   const connections = useAssistantConnections();
   const active = connections.rows;
-  const action = !connections.loaded ? "Open" : active.length ? "Manage" : "Set up";
+  const actionLabel = !connections.loaded ? uiT("messages.connectorOpen") : active.length ? uiT("messages.connectorManage") : uiT("messages.connectorSetUp");
   return <div role="listitem" data-app-slug="assistant-connection" data-connected={connections.loaded ? String(active.length > 0) : undefined} className="overflow-hidden rounded-xl border border-border">
     <div className="flex flex-wrap items-center gap-3 px-4 py-4">
       <Paperclip className="size-9 shrink-0 p-1 text-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-semibold text-foreground">{uiT("messages.assistantConnectionMcp_6f168e8d96")}</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{uiT("messages.useYourPaperclipOrganization_635499d63a")}</p>
+        <h2 className="text-sm font-semibold text-foreground">{uiT("messages.assistantConnectionTitle")}</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">{uiT("messages.assistantConnectionUseOrganization")}</p>
       </div>
-      <Button type="button" size="sm" variant="outline" onClick={() => onNavigate(ASSISTANT_CONNECTION_PATH)} aria-label={uiT("messages.assistantConnectionMcp_4a578c8081", { value0: action })}>{action}</Button>
+      <Button type="button" size="sm" variant="outline" onClick={() => onNavigate(ASSISTANT_CONNECTION_PATH)} aria-label={uiT("messages.assistantConnectionAction", { value0: actionLabel })}>{actionLabel}</Button>
     </div>
     {(connections.isPending || connections.view.kind === "reconnecting") && <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{uiT("messages.checkingYourConnectionStatus_f74bf69fe2")}</p>}
     {connections.view.kind === "error" && <div className="border-t border-border px-4 py-3">
@@ -90,8 +90,8 @@ function CopyValue({ value, label }: { value: string; label: string; labelKey?: 
 
 /** Setup copy that depends on the instance, not on the request: signed out, or no public URL configured. */
 function setupUnavailableCopy(errorKind: "auth" | "not_found"): string {
-  if (errorKind === "auth") return "Sign in to connect an assistant. This requires a Paperclip instance with authenticated user accounts.";
-  return "Assistant connections need an authenticated instance with a public HTTPS URL. Ask your instance administrator to configure the public URL, then try again.";
+  if (errorKind === "auth") return translate("messages.assistantSetupSignInRequired");
+  return translate("messages.assistantSetupPublicUrlRequired");
 }
 
 export function AssistantConnection({ initialAssistant = "codex" }: { initialAssistant?: Assistant } = {}) {
@@ -157,7 +157,7 @@ export function AssistantConnection({ initialAssistant = "codex" }: { initialAss
       {connections.view.kind === "error" && <QueryErrorState error={connections.error} action={uiT("messages.loadYourConnections_a0907ed87d")} onRetry={connections.view.retry} retrying={connections.view.isFetching} />}
       {connections.loaded && connections.rows.length === 0 && <p className="text-sm text-muted-foreground">{uiT("messages.noAssistantsConnectedTo_65ea244367")}{" "}{selectedCompany.name}{" "}{uiT("messages.yet_f55f49c47f")}</p>}
       <div className="divide-y divide-border">{connections.rows.map(row => <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-        <div className="min-w-0 flex-1 space-y-1"><Identity name={assistantConnectionDisplayName(row)} avatarUrl={row.user?.image} initials={deriveInitials(row.user?.name ?? "You")} className="font-medium" /><p className="text-xs text-muted-foreground">{uiT("messages.connectedAsYou_15c11205a2", { value0: row.scopes.includes("paperclip:write") ? "Read and write" : "Read only", value1: row.scopes.includes("paperclip:configure") ? " · Configure agents, projects and skills" : "" })}</p></div>
+        <div className="min-w-0 flex-1 space-y-1"><Identity name={assistantConnectionDisplayName(row)} avatarUrl={row.user?.image} initials={deriveInitials(row.user?.name ?? "You")} className="font-medium" /><p className="text-xs text-muted-foreground">{uiT("messages.connectedAsYou_15c11205a2", { value0: row.scopes.includes("paperclip:write") ? uiT("messages.assistantScopeReadWrite") : uiT("messages.assistantScopeReadOnly"), value1: row.scopes.includes("paperclip:configure") ? uiT("messages.assistantScopeConfigure") : "" })}</p></div>
         <Button variant="outline" size="sm" disabled={revoke.isPending} onClick={() => revoke.mutate(row.id)} aria-label={uiT("messages.revoke_3bede3573e", { value0: assistantConnectionDisplayName(row) })}>{uiT("common.revoke")}</Button>
       </div>)}</div>
     </section>

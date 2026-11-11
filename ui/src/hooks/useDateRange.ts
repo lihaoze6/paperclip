@@ -11,6 +11,15 @@ export const PRESET_LABELS: Record<DatePreset, string> = {
   custom: "Custom",
 };
 
+export const PRESET_LABEL_KEYS: Record<DatePreset, string> = {
+  mtd: "messages.dateMonthToDate",
+  "7d": "messages.date7Days",
+  "30d": "messages.date30Days",
+  ytd: "messages.dateYearToDate",
+  all: "messages.dateAllTime",
+  custom: "messages.dateCustom",
+};
+
 export const PRESET_KEYS: DatePreset[] = ["mtd", "7d", "30d", "ytd", "all", "custom"];
 
 // note: computeRange is called inside a useMemo that re-evaluates once per minute

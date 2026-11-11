@@ -9,7 +9,8 @@ import { EmptyState } from "../components/EmptyState";
 import { MetricCard } from "../components/MetricCard";
 import { PageSkeleton } from "../components/PageSkeleton";
 import { Button } from "@/components/ui/button";
-import { useDateRange, PRESET_KEYS, PRESET_LABELS } from "../hooks/useDateRange";
+import { useDateRange, PRESET_KEYS, PRESET_LABELS, PRESET_LABEL_KEYS } from "../hooks/useDateRange";
+import { localizedLabel } from "@/i18n/labels";
 import { queryKeys } from "../lib/queryKeys";
 import { billingTypeDisplayName, formatCents, formatTokens, providerDisplayName } from "../lib/utils";
 
@@ -52,7 +53,7 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={uiT("messages.costPeriod_8e4e3bd50f")}>
         {PRESET_KEYS.map((key) => (
           <Button key={key} variant={preset === key ? "secondary" : "ghost"} size="sm" onClick={() => setPreset(key)} aria-pressed={preset === key}>
-            {PRESET_LABELS[key]}
+            {localizedLabel({ label: PRESET_LABELS[key], labelKey: PRESET_LABEL_KEYS[key] })}
           </Button>
         ))}
       </div>

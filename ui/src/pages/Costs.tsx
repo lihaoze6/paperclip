@@ -1,5 +1,6 @@
 import { pluralSuffix } from "@/i18n";
 import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import { FastResponseHistory } from "../components/fast-responses/FastResponseHistory";
 import { DecisionHistory } from "../components/decision-models/DecisionHistory";
 import { SubscriptionCostCard, SubscriptionTokenUsage } from "../components/SubscriptionCostCard";
@@ -40,7 +41,7 @@ import { ProviderQuotaCard } from "../components/ProviderQuotaCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useCompany } from "../context/CompanyContext";
-import { useDateRange, PRESET_KEYS, PRESET_LABELS } from "../hooks/useDateRange";
+import { useDateRange, PRESET_KEYS, PRESET_LABELS, PRESET_LABEL_KEYS } from "../hooks/useDateRange";
 import { retainQuotaWindows } from "../lib/quota-refresh";
 import { queryKeys } from "../lib/queryKeys";
 import { billingTypeDisplayName, cn, formatCents, formatTokens, providerDisplayName } from "../lib/utils";
@@ -635,7 +636,7 @@ export function Costs({
                   onClick={() => setPreset(key)}
                   aria-pressed={preset === key}
                 >
-                  {PRESET_LABELS[key]}
+                  {localizedLabel({ label: PRESET_LABELS[key], labelKey: PRESET_LABEL_KEYS[key] })}
                 </Button>
               ))}
             </div>
@@ -669,7 +670,7 @@ export function Costs({
               subtitle={subscriptions ? <div className="space-y-1">
                 <CostEstimateLabel eventCount={subscriptions.api.eventCount} estimatedEventCount={subscriptions.api.estimatedEventCount} />
                 <div><SubscriptionTokenUsage usage={subscriptions.api} /></div>
-              </div> : subscriptionError ? "API usage is unavailable" : "API usage is loading"}
+              </div> : subscriptionError ? uiT("messages.costApiUsageUnavailable") : uiT("messages.costApiUsageLoading")}
               icon={DollarSign}
             />
             <SubscriptionCostCard key={companyId} companyId={companyId} report={subscriptions} error={subscriptionError} onChanged={invalidateSubscriptions} />
@@ -682,10 +683,10 @@ export function Costs({
               )}
               subtitle={
                 activeBudgetIncidents.length > 0
-                  ? `${budgetData?.pausedAgentCount ?? 0} agents paused · ${budgetData?.pausedProjectCount ?? 0} projects paused`
+                  ? uiT("messages.costAgentsProjectsPaused", { value0: budgetData?.pausedAgentCount ?? 0, value1: budgetData?.pausedProjectCount ?? 0 })
                   : spendData?.summary.budgetCents && spendData.summary.budgetCents > 0
-                    ? preset === "mtd" ? `${formatCents(spendData.summary.spendCents)} of ${formatCents(spendData.summary.budgetCents)} this month` : "Monthly limit"
-                    : "No monthly cap configured"
+                    ? preset === "mtd" ? uiT("messages.costSpendOfBudgetThisMonth", { value0: formatCents(spendData.summary.spendCents), value1: formatCents(spendData.summary.budgetCents) }) : uiT("messages.costMonthlyLimit")
+                    : uiT("messages.costNoMonthlyCapConfigured")
               }
               icon={Coins}
             />
@@ -697,13 +698,13 @@ export function Costs({
                   <span className="block whitespace-nowrap">{formatCents(financeData.summary.debitCents)}{" "}{uiT("messages.debits_d227713057")}</span>
                   <span className="block whitespace-nowrap">{formatCents(financeData.summary.creditCents)}{" "}{uiT("messages.credits_be379a30f1")}</span>
                 </>
-              ) : "Financial data unavailable"}
+              ) : uiT("messages.costFinancialDataUnavailable")}
               icon={ReceiptText}
             />
             <MetricTile
               label={uiT("messages.financeEvents_6fbed76e2c")}
               value={financeData ? String(financeData.summary.eventCount) : "—"}
-              subtitle={financeData ? `${formatCents(financeData.summary.estimatedDebitCents)} estimated in range` : "Financial data unavailable"}
+              subtitle={financeData ? uiT("messages.costEstimatedInRange", { value0: formatCents(financeData.summary.estimatedDebitCents) }) : uiT("messages.costFinancialDataUnavailable")}
               icon={ArrowUpRight}
             />
           </div>
