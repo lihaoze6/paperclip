@@ -2641,7 +2641,7 @@
     "rejectionReason_e57499264f": "驳回原因",
     "noReasonProvided_a63c933ad7": "未提供原因。",
     "allDraftSelected_b5967e6102": "全部人员 {{value0}} 草案 {{value1}} 选中",
-    "ofDraftSelected_3e8859712e": "已选中 {{value0}}/{{value1}} 个草案",
+    "ofDraftSelected_3e8859712e": "已选中 {{value0}}/{{value1}} 个草案（{{value2}}）",
     "willBeSkippedIf_7088fd3a51": "如果您接受此互动，则会跳过。",
     "accepting_31409c7789": "正在接受…",
     "acceptDrafts_43a26ceb78": "接受草稿",

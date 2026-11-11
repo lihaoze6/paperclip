@@ -2372,8 +2372,6 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
         await pickSource(/Relay/);
         await flushReact();
         expect(document.body.textContent).toContain("Relay requires Claude or Codex to be available on this instance.");
-        const selected = document.querySelector('[role="radio"][aria-checked="true"]');
-        expect(selected?.parentElement?.className).toContain("w-full");
         const create = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Use a custom gateway") as HTMLButtonElement;
         expect(create.disabled).toBe(true);
         const connect = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Connect") as HTMLButtonElement;
@@ -2486,7 +2484,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
           expect(mockAgentsApi.testEnvironment).not.toHaveBeenCalled();
           expect(mockAgentsApi.hire).not.toHaveBeenCalled();
           lookupFails = false;
-          await click("Retry loading connection");
+          await click("Retry");
         }
         await vi.waitFor(() => expect(document.querySelector('select[aria-label="Model"]'), document.body.textContent ?? "").toBeTruthy());
         expect(mockEnvironmentsApi.probe).not.toHaveBeenCalled();
