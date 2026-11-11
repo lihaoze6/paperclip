@@ -2,6 +2,7 @@ import { useTranslation as useUiTranslation } from "@/i18n";
 import { localizedLabel } from "@/i18n/labels";
 import { useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Network } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import {
@@ -39,6 +40,12 @@ const CREDENTIAL_TAG_LABEL: Record<ModelConnectionMode, string> = {
   api: "API key",
   advanced: "Custom Gateway",
 };
+
+export const RELAY_SOURCE_ID = "relay";
+
+export function RelaySourceIcon() {
+  return <Network className="size-6" aria-hidden />;
+}
 
 /**
  * The credential tag, swapping in a fixed-height slot.
@@ -138,6 +145,7 @@ function ModelSourceTile({
 export function ModelSourceTiles({
   sources,
   mode,
+  relayPicked = false,
   selectedId,
   onSelect,
   label,
@@ -146,6 +154,8 @@ export function ModelSourceTiles({
 }: {
   sources: ModelSource[];
   mode: ModelConnectionMode;
+  /** Hide the official subscription/API-key tags while a relay is chosen. */
+  relayPicked?: boolean;
   /** `null` before anything has been picked — the step opens this way. */
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -186,6 +196,11 @@ export function ModelSourceTiles({
   };
 
   const shown = collapsed ? sources.filter((source) => source.id === selectedId) : sources;
+  const collapsedTileWidth = sources.length <= 1
+    ? "w-full"
+    : sources.length === 2
+      ? "w-(--sz-source-tile-two-up)"
+      : "w-(--sz-source-tile-three-up)";
 
   return (
     <div
@@ -211,7 +226,7 @@ export function ModelSourceTiles({
         chasing a gap that is still closing.
 
         The wrapper carries the width, not the tile: held at the width it had
-        with two in the row, so the kept tile travels without also growing.
+        before the row collapsed, so the kept tile travels without also growing.
       */}
       <AnimatePresence initial={false} mode="popLayout">
         {shown.map((source) => (
@@ -222,12 +237,14 @@ export function ModelSourceTiles({
             exit={{ opacity: 0, transition: SOURCE_EXIT_FADE }}
             className={cn(
               "flex min-w-0",
-              collapsed ? "w-(--sz-source-tile-two-up)" : "flex-1",
+              collapsed ? collapsedTileWidth : "flex-1",
             )}
           >
             <ModelSourceTile
               source={source}
-              mode={source.credentialMode === undefined ? mode : source.credentialMode}
+              mode={source.id === RELAY_SOURCE_ID
+                ? source.credentialMode ?? null
+                : relayPicked ? null : source.credentialMode === undefined ? mode : source.credentialMode}
               selected={source.id === selectedId}
               onSelect={() => onSelect(source.id)}
               settling={settling}

@@ -480,10 +480,11 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       const root = await openProviderChoices();
       try {
         const sources = [...document.body.querySelectorAll("button[aria-checked]")];
-        expect(sources).toHaveLength(2);
-        expect(sources.map(source => source.textContent)).toEqual([
+        expect(sources).toHaveLength(3);
+        expect(sources.slice(0, 2).map(source => source.textContent)).toEqual([
           expect.stringContaining("Claude"), expect.stringContaining("OpenAI"),
         ]);
+        expect(sources[2]?.textContent).toContain("Relay");
         expect(document.body.textContent).not.toContain("GitHub Copilot");
         expect(document.body.textContent).not.toContain("Windows");
         expect(JSON.parse(window.localStorage.getItem(ONBOARDING_STORAGE_KEY)!).runner).toBe("auto");
@@ -495,7 +496,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       const root = await openProviderChoices();
       try {
         const sources = [...document.body.querySelectorAll("button[aria-checked]")];
-        expect(sources).toHaveLength(1);
+        expect(sources).toHaveLength(2);
         expect(sources[0]?.textContent).toContain("OpenAI");
       } finally { await act(async () => root.unmount()); }
     });
@@ -534,7 +535,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
         adapterType: "paperclip_runner", onboardingCopilot: true, runner: "paperclip", model: "copilot-model",
       } : {});
       try {
-        expect(document.body.querySelectorAll("button[aria-checked]")).toHaveLength(0);
+        expect(document.body.querySelectorAll("button[aria-checked]")).toHaveLength(1);
         expect(document.body.textContent).toContain("Claude and Codex are unavailable on this instance.");
         expect(document.body.textContent).toContain("choose New Agent on the Agents page");
         const next = [...document.body.querySelectorAll("button")].find(button => isArcPrimary(button.textContent?.trim() ?? ""));
@@ -2333,29 +2334,102 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       } finally { await act(async () => root.unmount()); }
     });
 
-    // N-16: the gateway is an advanced route, not the next thing after the key.
-    // It sat directly under the API key field, inside the key card; it belongs
-    // in the step's Advanced disclosure, hidden until that is opened.
-    it.each([["Claude API", "claude_local", /Claude.*API/], ["Codex API", "codex_local", /OpenAI.*API/]] as const)("keeps Use a custom gateway in the closed Advanced disclosure on the %s key step", async (_path, adapterType, source) => {
-      const handles = await openStep4({ adapterType, runner: "paperclip", credentialMode: "api" });
+    it("offers three source tiles and opens relay setup from the relay tile", async () => {
+      const handles = await openStep4({ adapterType: "claude_local", runner: "paperclip", credentialMode: "api" });
       try {
-        await pickSource(source);
-        const keyField = document.body.querySelector('input[type="password"]') as HTMLInputElement;
-        expect(keyField, "the API key field should be showing").toBeTruthy();
-        const gateway = () => [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Use a custom gateway");
-        expect(gateway(), "the custom gateway control should still exist").toBeTruthy();
-        expect(document.body.querySelector('[aria-label="Runner"]')).toBeNull();
-        const advanced = gateway()!.closest("details");
-        expect(advanced, "Use a custom gateway should live inside the Advanced disclosure").toBeTruthy();
-        expect(advanced!.querySelector(":scope > summary")?.textContent?.trim()).toBe("Advanced");
-        expect(advanced!.open, "Advanced should start closed").toBe(false);
-        expect(advanced!.contains(keyField), "the key field stays outside Advanced").toBe(false);
-        await act(async () => { advanced!.open = true; });
+        const tiles = document.querySelector('[role="radiogroup"]')!;
+        expect([...tiles.querySelectorAll('[role="radio"]')].map(entry => entry.textContent?.trim())).toHaveLength(3);
+        expect(document.body.textContent).toContain("Relay");
+        await pickSource(/Relay/);
         await flushReact();
-        await act(async () => gateway()!.click());
+        expect(document.body.textContent).toContain("No saved relay connections yet");
+        const gateway = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Use a custom gateway")!;
+        await act(async () => gateway.click());
         await flushReact();
-        expect(document.querySelector('input[aria-label="Provider URL"]'), "the gateway dialog should still open from Advanced").toBeTruthy();
+        expect(document.querySelector('input[aria-label="Provider URL"]')).toBeTruthy();
+        expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Chat Completions · OpenCode, Hermes");
+        expect(JSON.stringify(window.localStorage)).not.toContain("example-gateway-key");
       } finally { await act(async () => handles.root.unmount()); }
+    });
+
+    it("keeps Relay limited to enabled adapters and sizes the collapsed tile to the available row", async () => {
+      mockAdapterRegistry.disabled = new Set(["claude_local"]);
+      const handles = await openStep4({ adapterType: "codex_local", credentialMode: "subscription" });
+      try {
+        await pickSource(/Relay/);
+        await flushReact();
+        expect(document.body.textContent).toContain("Codex · Responses");
+        expect(document.body.textContent).not.toContain("Claude · Messages");
+        const selected = document.querySelector('[role="radio"][aria-checked="true"]');
+        expect(selected?.parentElement?.className).toContain("w-(--sz-source-tile-two-up)");
+      } finally { await act(async () => handles.root.unmount()); }
+    });
+
+    it("blocks Relay creation when every compatible runner is disabled", async () => {
+      mockAdapterRegistry.disabled = new Set(["claude_local", "codex_local"]);
+      const handles = await openStep4({ adapterType: "claude_local", credentialMode: "subscription" });
+      try {
+        await pickSource(/Relay/);
+        await flushReact();
+        expect(document.body.textContent).toContain("Relay requires Claude or Codex to be available on this instance.");
+        const selected = document.querySelector('[role="radio"][aria-checked="true"]');
+        expect(selected?.parentElement?.className).toContain("w-full");
+        const create = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Use a custom gateway") as HTMLButtonElement;
+        expect(create.disabled).toBe(true);
+        const connect = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Connect") as HTMLButtonElement;
+        expect(connect.disabled).toBe(true);
+      } finally { await act(async () => handles.root.unmount()); }
+    });
+
+    it("preserves an explicit API-key mode when an official source is selected", async () => {
+      const handles = await openStep4({ adapterType: "claude_local", credentialMode: "subscription" });
+      try {
+        const apiMode = document.querySelector('[aria-label="Use API key instead"]') as HTMLButtonElement;
+        await act(async () => apiMode.click());
+        await flushReact();
+        await pickSource(/Claude/);
+        expect(document.body.textContent).toContain("Provide your Claude API key to connect");
+        expect(document.querySelector('input[aria-label="API key"]')).toBeTruthy();
+        expect(JSON.parse(window.localStorage.getItem(ONBOARDING_STORAGE_KEY)!)).toMatchObject({
+          credentialModeChoice: "api",
+        });
+      } finally { await act(async () => handles.root.unmount()); }
+    });
+
+    it("reuses a saved relay connection without an official subscription or API key", async () => {
+      const connection = {
+        id: "saved-relay", grantId: "saved-grant", companyId: "company-new",
+        name: "My relay", provider: "openai", method: "api_key", ownership: "personal",
+        ownerUserId: "user-1", isDefault: false, status: "connected",
+        routing: { kind: "gateway", protocol: "responses", auth: "bearer", baseUrl: "https://relay.example.test/v1", models: [{ id: "relay-model" }] },
+      } as const;
+      managedApi.list.mockResolvedValue({ currentUserId: "user-1", canManageConnections: true, connections: [connection] } as never);
+      mockAdapterBuild.buildAdapterConfig.mockImplementation(values => ({ provider: "codex", model: values?.model }));
+      const handles = await openStep4({ adapterType: "codex_local", runner: "paperclip", credentialMode: "subscription" });
+      try {
+        await pickSource(/Relay/);
+        await flushReact();
+        expect(document.body.textContent).toContain("Codex · Responses");
+        const saved = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "My relay")!;
+        await act(async () => saved.click());
+        await flushReact();
+        const select = document.querySelector('select[aria-label="Model"]') as HTMLSelectElement;
+        await vi.waitFor(() => expect(select).toBeTruthy());
+        await act(async () => { select.value = "relay-model"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+        await flushReact();
+        const connect = [...document.body.querySelectorAll("button")].find(entry => entry.textContent?.trim() === "Connect")!;
+        expect(connect.disabled).toBe(false);
+        await act(async () => connect.click());
+        await flushReact();
+        expect(managedApi.create).not.toHaveBeenCalled();
+        expect(mockAgentsApi.hire).toHaveBeenCalledWith("company-new", expect.objectContaining({
+          runtimeConfig: expect.objectContaining({ aiConnection: expect.objectContaining({ connectionId: "saved-relay" }) }),
+        }));
+        expect(document.body.textContent).not.toContain("No working authentication was found");
+      } finally {
+        await act(async () => handles.root.unmount());
+        managedApi.list.mockResolvedValue({ currentUserId: "user-1", connections: [] });
+      }
     });
 
     it.each([["successful refresh", false], ["failed refresh and retry", true]] as const)("saves a custom gateway without probing, then explicitly tests and hires with its selected model: %s", async (_scenario, failRefresh) => {
@@ -2386,7 +2460,8 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
         await flushReact();
       };
       try {
-        await pickSource(/OpenAI.*API/);
+        await pickSource(/Relay/);
+        await flushReact();
         await click("Use a custom gateway");
         const gatewayDialog = document.querySelector('input[aria-label="Provider URL"]')!.closest('[role="dialog"]')!;
         await act(async () => {
@@ -2635,7 +2710,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       const labels = [...document.body.querySelectorAll("button[aria-checked]")].map(
         (tile) => tile.textContent ?? "",
       );
-      expect(labels.length, "both recommended sources should render").toBe(2);
+      expect(labels.length, "both recommended sources and the relay should render").toBe(3);
       expect(labels.some((l) => l.includes("Claude"))).toBe(true);
       expect(labels.some((l) => l.includes("OpenAI"))).toBe(true);
       // The negative half is the one that fails on the unwired version: the
@@ -4910,7 +4985,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       const { root } = await openStep4({ adapterType: "gemini_local" });
       try {
         const sources = [...document.body.querySelectorAll("button[aria-checked]")];
-        expect(sources).toHaveLength(2);
+        expect(sources).toHaveLength(3);
         expect(sources.some(source => /Gemini|Google|gemini_local/.test(source.textContent ?? ""))).toBe(false);
         expect(document.body.querySelector('button[aria-checked="true"]')).toBeNull();
         expect(managedApi.startLocalLogin).not.toHaveBeenCalled();

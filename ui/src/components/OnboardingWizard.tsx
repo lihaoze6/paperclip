@@ -17,7 +17,11 @@ import { useConnectionModelsState } from "./ai-connections/useConnectionModels";
 import type { AiConnectionBinding } from "@paperclipai/shared";
 import { storeProviderApiKey } from "../lib/provider-credential";
 import { SavedProviderKeySelect, useSavedProviderKeys } from "./onboarding/SavedProviderKeySelect";
-import { OnboardingGatewaySetup } from "./onboarding/OnboardingGatewaySetup";
+import {
+  RelayConnectionsPanel,
+  type RelayAdapterType,
+  type RelaySelection,
+} from "./onboarding/RelayConnectionsPanel";
 import { randomAgentAppearance, resolveAgentAppearance, agentAppearanceSchema } from "@paperclipai/shared";
 import { OnboardingCharacter } from "./onboarding/OnboardingCharacter";
 import { useEffect, useState, useMemo, useRef } from "react";
@@ -140,7 +144,12 @@ import {
   onboardingStepPositionFor,
 } from "./onboarding/Stepper";
 import { AgentPreview } from "./onboarding/AgentPreview";
-import { ModelSourceTiles, type CredentialMode } from "./onboarding/ModelSourceTiles";
+import {
+  ModelSourceTiles,
+  RELAY_SOURCE_ID,
+  RelaySourceIcon,
+  type CredentialMode,
+} from "./onboarding/ModelSourceTiles";
 import { CredentialModeLink } from "./onboarding/CredentialModeLink";
 import { FooterNav, type FooterPrimaryIcon } from "./onboarding/FooterNav";
 import { OnboardingHeading } from "./onboarding/OnboardingPrimitives";
@@ -264,6 +273,21 @@ const API_KEY_ENV_KEYS: Record<string, string> = {
 
 function apiKeyEnvKeyFor(adapterType: string): string {
   return API_KEY_ENV_KEYS[adapterType] ?? "API_KEY";
+}
+
+type RelayConnectionState = {
+  companyId: string;
+  adapterType: string;
+  binding: AiConnectionBinding;
+};
+
+/** A relay draft holds its binding, never the gateway's key. */
+function relayConnectionFromDraft(saved: Record<string, unknown> | null): RelayConnectionState | undefined {
+  const companyId = saved?.createdCompanyId as string | undefined;
+  const gateway = saved?.gatewayConnection as RelayConnectionState | undefined;
+  return saved?.connectionSource === "relay" && gateway?.companyId === companyId
+    && typeof gateway.adapterType === "string" && Boolean(gateway.binding)
+    ? gateway : undefined;
 }
 
 function ModelSourceMark({
@@ -588,12 +612,24 @@ function OnboardingWizardInner({
    *
    * `adapterType` still restores; it is what the hire needs. This is only about
    * whether the row has been *answered* on this visit.
+   *
+   * A relay is the one exception: its answer is a saved connection binding,
+   * not a live login session, so it can reopen on the chosen tile and panel.
    */
-  const [sourcePicked, setSourcePicked] = useState(false);
+  const [sourcePicked, setSourcePicked] = useState(saved?.connectionSource === "relay");
+  const [connectionSource, setConnectionSource] = useState<"official" | "relay">(
+    saved?.connectionSource === "relay" ? "relay" : "official",
+  );
+  const relaySourcePicked = connectionSource === "relay" && sourcePicked;
+  /** The relay panel can resume without a live login; other sources start idle. */
+  const [connectPhase, setConnectPhase] = useState<ConnectPhase>(
+    saved?.connectionSource === "relay" ? "ready" : "idle",
+  );
   const [setupNameConflict, setSetupNameConflict] = useState<string | null>(null);
-  const [gatewayConnection, setGatewayConnection] = useState<{
-    companyId: string; adapterType: string; binding: AiConnectionBinding;
-  }>();
+  const savedRelayDraft = relayConnectionFromDraft(saved);
+  const [gatewayConnection, setGatewayConnection] = useState<RelayConnectionState | undefined>(
+    savedRelayDraft,
+  );
   const savedNativeRunnerDraft = saved?.adapterType === "paperclip_runner" && !savedCopilotDraft;
   const [cwd, setCwd] = useState((saved?.cwd as string) ?? "");
   const [model, setModel] = useState(
@@ -628,20 +664,6 @@ function OnboardingWizardInner({
       ? saved.credentialModeChoice as CredentialMode | null
       : saved?.credentialMode as CredentialMode | undefined) ?? null,
   );
-  /**
-   * Where the connect step's sign-in sequence is.
-   *
-   * Picking a source starts it now, rather than a press of the footer button:
-   * the row collapses, the card opens, and the button becomes the sign-in. The
-   * beats are ordered rather than concurrent, and each waits for the animation
-   * before it — see `onboarding-motion`, where the durations these timers use
-   * live beside the transitions they mirror.
-   *
-   * Deliberately not in the draft. A login is a live server session with a
-   * deadline on it, and restoring a wizard an hour later into "waiting for a
-   * code" would describe a session that is long gone.
-   */
-  const [connectPhase, setConnectPhase] = useState<ConnectPhase>("idle");
   /**
    * The address the running login wants the customer to open.
    *
@@ -746,6 +768,10 @@ function OnboardingWizardInner({
   const managedProvider = aiProviderForAdapter(adapterType);
   const managedSubscriptionProvider = managedProvider === "anthropic" || managedProvider === "openai" || managedProvider === "xai" ? managedProvider : undefined;
   function managedBindingForStep(): AiConnectionBinding | undefined {
+    if (relaySourcePicked) return gatewayConnection?.companyId === createdCompanyId
+      && gatewayConnection.adapterType === adapterType
+      && (adapterType === "codex_local" || adapterType === "claude_local")
+      ? gatewayConnection.binding : undefined;
     if (credentialMode === "api" && gatewayConnection?.companyId === createdCompanyId && gatewayConnection.adapterType === adapterType) return gatewayConnection.binding;
     const restoredBinding = restoredSetup?.companyId === createdCompanyId
       && agentHarnessType(restoredSetup.adapterType, restoredSetup.adapterConfig) === agentHarnessType(adapterType, {})
@@ -763,12 +789,12 @@ function OnboardingWizardInner({
     return savedSubscription?.aiConnection ?? (managedSubscriptionRef.current?.companyId === createdCompanyId && managedSubscriptionRef.current.binding.provider === managedProvider ? managedSubscriptionRef.current.binding : undefined);
   }
   const connectionModelState = useConnectionModelsState(
-    effectiveOnboardingOpen && step === 4 && credentialMode === "api" ? createdCompanyId : null,
+    effectiveOnboardingOpen && step === 4 && (relaySourcePicked || credentialMode === "api") ? createdCompanyId : null,
     managedBindingForStep(), adapterType,
   );
   const connectionModels = connectionModelState.connectionModels;
-  const hasGatewaySelection = credentialMode === "api" && gatewayConnection?.companyId === createdCompanyId && gatewayConnection.adapterType === adapterType;
-  const connectionSelection = JSON.stringify([createdCompanyId, adapterType, runner, model, command, args, url, credentialMode, apiKey, selectedSavedKey, gatewayConnection]);
+  const hasGatewaySelection = gatewayConnection?.companyId === createdCompanyId && gatewayConnection.adapterType === adapterType;
+  const connectionSelection = JSON.stringify([createdCompanyId, adapterType, runner, model, command, args, url, credentialMode, apiKey, selectedSavedKey, gatewayConnection, connectionSource, relaySourcePicked]);
   const connectedSelectionRef = useRef<{ agentId: string; selection: string; defaultRevision: number } | null>(null);
   function rememberConnectedSelection(agentId: string) {
     connectedSelectionRef.current = { agentId, selection: connectionSelection,
@@ -779,9 +805,13 @@ function OnboardingWizardInner({
   }
   const gatewayLookupFailed = hasGatewaySelection && !connectionModelState.refreshing
     && Boolean(connectionModelState.error || (!connectionModels && !connectionModelState.loading));
-  const connectionModelReady = (!hasGatewaySelection && !connectionModels) || Boolean(connectionModels
-    && (!hasGatewaySelection || (!connectionModelState.error && !connectionModelState.refreshing))
-    && model.trim() && (connectionModels.models.length === 0 || connectionModels.models.some(entry => entry.id === model.trim())));
+  const connectionModelReady = relaySourcePicked
+    ? Boolean(hasGatewaySelection && connectionModels && !connectionModelState.error
+      && !connectionModelState.refreshing && model.trim()
+      && (connectionModels.models.length === 0 || connectionModels.models.some(entry => entry.id === model.trim())))
+    : (!hasGatewaySelection && !connectionModels) || Boolean(connectionModels
+      && (!hasGatewaySelection || (!connectionModelState.error && !connectionModelState.refreshing))
+      && model.trim() && (connectionModels.models.length === 0 || connectionModels.models.some(entry => entry.id === model.trim())));
   createdCompanyIdRef.current = createdCompanyId;
 
   // The step the request wants, mirrored for the same reason. `initialStep` is
@@ -811,6 +841,9 @@ function OnboardingWizardInner({
   function clearCompanyScopedState() {
     setRestoredSetup(null);
     setGatewayConnection(undefined);
+    setConnectionSource("official");
+    setSourcePicked(false);
+    setConnectPhase("idle");
     setAgentAppearance(randomAgentAppearance());
     setCreatedCompanyPrefix(null);
     setCompanyName("");
@@ -929,7 +962,10 @@ function OnboardingWizardInner({
       step, companyName,
       agentName, agentAppearance, agentRole, adapterType, runner, cwd, model, command, args, url,
       // The mode, never the key: this blob is localStorage.
-      credentialMode, credentialModeChoice,
+      credentialMode, credentialModeChoice, connectionSource,
+      gatewayConnection: gatewayConnection?.companyId === createdCompanyId
+        ? { companyId: gatewayConnection.companyId, adapterType: gatewayConnection.adapterType, binding: gatewayConnection.binding }
+        : undefined,
       createdCompanyId, createdCompanyPrefix, createdAgentId, setupAgentId,
       createdCompanyGoalId, createdProjectId, createdIssueRef,
     };
@@ -937,7 +973,7 @@ function OnboardingWizardInner({
   }, [
     effectiveOnboardingOpen, step, companyName,
     agentName, agentAppearance, agentRole, adapterType, runner, cwd, model, command, args, url,
-    credentialMode, credentialModeChoice,
+    credentialMode, credentialModeChoice, connectionSource, gatewayConnection,
     createdCompanyId, createdCompanyPrefix, createdAgentId, setupAgentId,
     createdCompanyGoalId, createdProjectId, createdIssueRef,
   ]);
@@ -1100,7 +1136,7 @@ function OnboardingWizardInner({
     provider: managedSubscriptionProvider ?? "anthropic", method: "subscription",
     name: `My ${CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider} subscription`,
     ownership: "personal", agentIds: [], allAgents: true,
-  }, sourcePicked && (setupPrepared || Boolean(createdAgentId)) && effectiveOnboardingOpen && step === 4 && canUseLocalLogin && credentialMode !== "api" &&
+  }, !relaySourcePicked && sourcePicked && (setupPrepared || Boolean(createdAgentId)) && effectiveOnboardingOpen && step === 4 && canUseLocalLogin && credentialMode !== "api" &&
     Boolean(managedProvider) && !savedSubscription && !savedKeys.storedLogin.data && !managedBindingForStep(),
   );
   useEffect(() => {
@@ -1180,10 +1216,10 @@ function OnboardingWizardInner({
       }
     },
     enabled:
-      Boolean(createdCompanyId) && effectiveOnboardingOpen && step === 4 && canShowAdapterLogin && !dismissedLoginResumes.current.has(loginResumeKey),
+      !relaySourcePicked && Boolean(createdCompanyId) && effectiveOnboardingOpen && step === 4 && canShowAdapterLogin && !dismissedLoginResumes.current.has(loginResumeKey),
   });
   useEffect(() => {
-    if (dismissedLoginResumes.current.has(loginResumeKey) || !activeLoginSessionQuery.data || credentialMode === "api" || savedSubscription || savedKeys.storedLogin.data) return;
+    if (relaySourcePicked || dismissedLoginResumes.current.has(loginResumeKey) || !activeLoginSessionQuery.data || credentialMode === "api" || savedSubscription || savedKeys.storedLogin.data) return;
     // Re-derive the row's answer along with the sequence: a resumed session
     // implies a source was already picked, and the row stays a question
     // otherwise (see `sourcePicked` above).
@@ -1194,7 +1230,7 @@ function OnboardingWizardInner({
     // prompt through `onPromptReady`, below, which is what moves this beat
     // from `loading` to `ready`, exactly as a fresh press would.
     setConnectPhase((phase) => (phase === "idle" ? "loading" : phase));
-  }, [activeLoginSessionQuery.data, credentialMode, savedSubscription, savedKeys.storedLogin.data]);
+  }, [activeLoginSessionQuery.data, credentialMode, relaySourcePicked, savedSubscription, savedKeys.storedLogin.data]);
   /**
    * The signal is being fetched and has not answered yet.
    *
@@ -1237,14 +1273,21 @@ function OnboardingWizardInner({
       moreAdapters: all.filter((a) => !a.recommended),
     };
   }, [disabledTypes]);
+  const relayAdapterTypes = useMemo(
+    () => recommendedAdapters
+      .map((adapter) => adapter.type)
+      .filter((type): type is RelayAdapterType =>
+        type === "claude_local" || type === "codex_local"),
+    [recommendedAdapters],
+  );
 
   /**
    * A source chosen from the visible row. Read off the row rather than off
    * `adapterType` alone, because a restored draft can name an adapter this step
    * no longer offers — a selection the customer cannot see.
    */
-  const sourceSelected =
-    sourcePicked && recommendedAdapters.some((opt) => opt.type === adapterType);
+  const sourceSelected = sourcePicked
+    && recommendedAdapters.some((opt) => opt.type === adapterType);
 
   /**
    * Whether the connect step may advance.
@@ -1266,7 +1309,10 @@ function OnboardingWizardInner({
   const restoredApiCredential = restoredSetup?.companyId === createdCompanyId
     && agentHarnessType(restoredSetup.adapterType, restoredSetup.adapterConfig) === agentHarnessType(adapterType)
     && !selectedSavedKey && (restoredSetup.adapterConfig.env as Record<string, unknown> | undefined)?.[apiKeyEnvKeyFor(adapterType)];
-  const connectStepReady = Boolean(setupPrepared || createdAgentId) && sourceSelected && !adapterEnvLoading && !savedKeys.loading && runnerDiscoveryReady && connectionModelReady;
+  const connectStepReady = Boolean(setupPrepared || createdAgentId) && sourceSelected
+    && (relaySourcePicked || !savedKeys.loading) && !adapterEnvLoading && runnerDiscoveryReady
+    && connectionModelReady
+    && (!relaySourcePicked || Boolean(managedBindingForStep()));
 
   useEffect(() => {
     if (step !== 4 || !createdCompanyId || !agentName.trim() || !adapterRegistryLoaded
@@ -1333,7 +1379,14 @@ function OnboardingWizardInner({
             setRunner(ONBOARDING_ADAPTER_TYPES.has(agentHarnessType(agent.adapterType, config))
               ? agent.adapterType === "paperclip_runner" ? "paperclip" : "legacy" : "auto");
             const binding = agent.runtimeConfig?.aiConnection as AiConnectionBinding | undefined;
-            if (binding) setCredentialMode(binding.method === "api_key" ? "api" : "subscription");
+            if (binding && saved?.connectionSource !== "relay") {
+              setCredentialMode(binding.method === "api_key" ? "api" : "subscription");
+              if ("connectionId" in binding) {
+                setConnectionSource("relay");
+                setSourcePicked(true);
+                setGatewayConnection({ companyId, adapterType: agentHarnessType(agent.adapterType, config), binding });
+              }
+            }
             else if ((config.env as Record<string, unknown> | undefined)?.[apiKeyEnvKeyFor(adapterType)]) setCredentialMode("api");
             else if ((config.env as Record<string, unknown> | undefined)?.[CLAUDE_OAUTH_TOKEN_ENV_KEY]
               || (config.env as Record<string, unknown> | undefined)?.CODEX_HOME) setCredentialMode("subscription");
@@ -1361,6 +1414,7 @@ function OnboardingWizardInner({
    * sandbox, or a local CLI account — Connect verifies credentials before the hire.
    */
   const connectStepNeedsLogin = Boolean(
+    !relaySourcePicked &&
     credentialMode !== "api" &&
       // Connection-list invalidation can arrive before the login's completion
       // poll. Keep its controller mounted until it reports success; otherwise
@@ -1390,7 +1444,7 @@ function OnboardingWizardInner({
 
   /** Without browser login, show instructions for the selected execution environment. */
   const connectStepHasNoSandbox =
-    credentialMode !== "api" && !canShowAdapterLogin && !authSignalUndecided;
+    !relaySourcePicked && credentialMode !== "api" && !canShowAdapterLogin && !authSignalUndecided;
 
   /*
     The sequence's derived state. Space and visibility are separate throughout:
@@ -1398,18 +1452,21 @@ function OnboardingWizardInner({
     second, and the card takes its space on the second but only appears on the
     third — so the column slides once, when there is a reason for it to.
   */
-  const connectCollapsed =
-    connectPhase !== "idle" && connectPhase !== "unwindRow" && sourceSelected;
   const connectProgress = sourceSelected && !setupPrepared && !createdAgentId && !setupError ? "Creating your agent…" : adapterEnvLoading ? "Testing connection…" : loading ? "Connecting…" : null;
-  const hasSavedSubscription = Boolean(savedSubscription || savedKeys.storedLogin.data ||
+  const hasSavedSubscription = !relaySourcePicked && Boolean(savedSubscription || savedKeys.storedLogin.data ||
     (credentialMode !== "api" && managedBindingForStep()));
-  const connectHasCard = credentialMode === "api" || connectStepNeedsLogin || connectStepHasNoSandbox || Boolean(connectProgress);
-  const connectCardLive =
-    connectHasCard &&
-    (connectPhase === "loading" ||
-    connectPhase === "ready" ||
-      connectPhase === "waiting" ||
-      connectPhase === "connecting");
+  const connectHasCard = relaySourcePicked
+    || (sourceSelected && credentialMode === "api")
+    || connectStepNeedsLogin || connectStepHasNoSandbox || Boolean(connectProgress);
+  const connectCardLive = connectHasCard && (
+    connectPhase === "loading" || connectPhase === "ready"
+    || connectPhase === "waiting" || connectPhase === "connecting"
+  );
+  /** A saved relay has no server session to unwind; its panel can stay visible. */
+  const relayCardLive = relaySourcePicked && connectHasCard;
+  const connectCollapsed = sourceSelected && (
+    (connectPhase !== "idle" && connectPhase !== "unwindRow") || relaySourcePicked
+  );
   const connectCardSpace = connectCardLive || (connectHasCard && connectPhase === "unwindCard");
   /**
    * Whether the card's contents are rendered at all.
@@ -1430,7 +1487,8 @@ function OnboardingWizardInner({
     connectPhase === "collapsing" ||
     connectPhase === "unwindRoom" ||
     connectPhase === "unwindRow";
-  const connectLinkVisible = connectPhase === "idle" || connectPhase === "unwindRow";
+  const connectLinkVisible = !relaySourcePicked && (connectPhase === "idle" || connectPhase === "unwindRow");
+  const relayPanelVisible = relayCardLive;
 
   /**
    * When "Connecting" started, and whether the login behind it has finished.
@@ -1455,7 +1513,7 @@ function OnboardingWizardInner({
   // chosen Claude or Codex. A saved-list refresh during that work is not a new
   // attempt, and a failed attempt waits for an explicit Connect retry.
   useEffect(() => {
-    if (!effectiveOnboardingOpen || step !== 4 || connectPhase !== "ready" ||
+    if (relaySourcePicked || !effectiveOnboardingOpen || step !== 4 || connectPhase !== "ready" ||
         !connectStepReady || connectStepNeedsLogin || connectCredentialStored ||
         credentialMode !== "subscription" ||
         (adapterType !== "claude_local" && adapterType !== "codex_local") ||
@@ -1464,7 +1522,7 @@ function OnboardingWizardInner({
     autoConnectStartedRef.current = true;
     void handleGiveHeartbeat();
   }, [effectiveOnboardingOpen, step, connectPhase, connectStepReady, connectStepNeedsLogin,
-    connectCredentialStored, credentialMode, adapterType, hasSavedSubscription, localLogin.status, loading]);
+    connectCredentialStored, credentialMode, adapterType, hasSavedSubscription, localLogin.status, loading, relaySourcePicked]);
 
   /**
    * The beats, each waiting for the animation before it.
@@ -1483,13 +1541,14 @@ function OnboardingWizardInner({
         // opens.
         () =>
           setConnectPhase(
-            credentialMode === "api" || !connectStepNeedsLogin ? "ready" : "loading",
+            relaySourcePicked || credentialMode === "api" || !connectStepNeedsLogin ? "ready" : "loading",
           ),
         beatDelay(SOURCE_COLLAPSE_MS),
       );
       return () => clearTimeout(t);
     }
     if (connectPhase === "connecting") {
+      if (relaySourcePicked) return;
       // Not before the login is stored. "Connecting" starts at the paste now,
       // ahead of the server confirming anything, so a hire from here would go
       // out against a source with no credential to run on.
@@ -1532,7 +1591,7 @@ function OnboardingWizardInner({
       return () => clearTimeout(t);
     }
     return;
-  }, [step, connectPhase, credentialMode, connectStepNeedsLogin, connectCredentialStored, runnerDiscoveryReady]);
+  }, [step, connectPhase, credentialMode, connectStepNeedsLogin, connectCredentialStored, runnerDiscoveryReady, relaySourcePicked]);
 
   /**
    * The button's four faces, and which of them can be pressed.
@@ -1543,6 +1602,32 @@ function OnboardingWizardInner({
    * easing width so those changes read as one control rather than four.
    */
   const connectSourceLabel = CONNECT_SOURCE_NAMES[adapterType] ?? adapterType;
+  function handleRelaySelection(selection: RelaySelection) {
+    if (!relayAdapterTypes.includes(selection.adapterType)) return;
+    const changed = gatewayConnection?.adapterType !== selection.adapterType
+      || ("connectionId" in selection.binding
+        ? !gatewayConnection?.binding || !("connectionId" in gatewayConnection.binding)
+          || gatewayConnection.binding.connectionId !== selection.binding.connectionId
+        : Boolean(gatewayConnection?.binding));
+    setGatewayConnection({
+      companyId: selection.companyId,
+      adapterType: selection.adapterType,
+      binding: selection.binding,
+    });
+    setAdapterType(selection.adapterType);
+    setRunner("auto");
+    setApiKey("");
+    setSelectedSavedKey(null);
+    if (changed) setModel("");
+    setError(null);
+    setConnectPhase("ready");
+  }
+  const relaySelection: RelaySelection | undefined = gatewayConnection?.companyId === createdCompanyId && createdCompanyId ? {
+    companyId: createdCompanyId,
+    adapterType: gatewayConnection.adapterType === "codex_local" ? "codex_local" : "claude_local",
+    protocol: gatewayConnection.adapterType === "codex_local" ? "responses" : "messages",
+    binding: gatewayConnection.binding,
+  } : undefined;
   const connectCta: { label: string; icon: FooterPrimaryIcon; disabled: boolean } =
     setupError ? { label: "Retry", icon: "arrow", disabled: false }
       : retryLogin ? { label: "Retry sign-in", icon: "arrow", disabled: false } : connectProgress
@@ -1551,10 +1636,11 @@ function OnboardingWizardInner({
       ? { label: "Submit code", icon: "arrow", disabled: false }
       : connectPhase === "waiting"
       ? { label: adapterType === "codex_local" ? "Waiting for auth…" : "Waiting for code…", icon: "spinner", disabled: true }
-      : connectPhase === "connecting"
+      : !relaySourcePicked && connectPhase === "connecting"
         ? { label: "Connecting", icon: "spinner", disabled: true }
-        : connectPhase === "ready"
-          ? connectStepNeedsLogin
+        : connectPhase === "ready" || (relayCardLive && connectPhase !== "unwindRow"
+          && connectPhase !== "unwindRoom" && connectPhase !== "unwindCard")
+          ? !relaySourcePicked && connectStepNeedsLogin
             ? {
                 label: `Sign in to ${connectSourceLabel}`,
                 icon: "none",
@@ -1564,18 +1650,26 @@ function OnboardingWizardInner({
                 label: "Connect",
                 icon: "arrow",
                 disabled:
-                  !connectStepReady || (credentialMode === "api" && !apiKey.trim() && !selectedApiKey && !restoredApiCredential && !managedBindingForStep()),
+                  !connectStepReady || (!relaySourcePicked && credentialMode === "api" && !apiKey.trim() && !selectedApiKey && !restoredApiCredential && !managedBindingForStep()),
               }
           : // Nothing is chosen on arrival, and the row is what chooses. Until
             // it has been answered the button has nothing to do.
             { label: "Next", icon: "arrow", disabled: true };
 
   function unwindConnectStep() {
+    if (relaySourcePicked) {
+      setSourcePicked(false);
+      setConnectionSource("official");
+      setGatewayConnection(undefined);
+      setModel("");
+      setConnectPhase("idle");
+      return;
+    }
     localLogin.cancel();
     dismissedLoginResumes.current.add(loginResumeKey);
     if (createdCompanyId) {
       void queryClient.cancelQueries({ queryKey: queryKeys.agents.activeLoginSession(createdCompanyId, adapterType) });
-      if (canShowAdapterLogin && credentialMode !== "api") void cancelPendingAdapterLogin(createdCompanyId, adapterType,
+      if (!relaySourcePicked && canShowAdapterLogin && credentialMode !== "api") void cancelPendingAdapterLogin(createdCompanyId, adapterType,
         adapterCaps.login?.panelMode === "submitted_browser_code", loginTarget);
     }
     connectAttemptRef.current++;
@@ -1590,7 +1684,7 @@ function OnboardingWizardInner({
     // Where the reverse starts depends on how far the sequence got. Backing out
     // during the collapse has no card to close and no room to give back.
     // With no card open, the row is the whole of the unwind.
-    setConnectPhase(connectCardLive ? "unwindCard" : "unwindRow");
+    setConnectPhase(connectCardLive || relayCardLive ? "unwindCard" : "unwindRow");
   }
 
   /**
@@ -1625,15 +1719,16 @@ function OnboardingWizardInner({
       return;
     }
     // Mid-sequence the button belongs to the sign-in, not to the step.
-    if (connectPhase === "ready" && connectStepNeedsLogin) {
+    if (!relaySourcePicked && connectPhase === "ready" && connectStepNeedsLogin) {
       openConnectAuthorization();
       return;
     }
     // The hold owns the hire once "Connecting" is showing. That now starts at
     // the paste, before the credential exists, so Cmd+Enter here would hire
     // against a source with nothing to run on.
-    if (connectPhase === "connecting") return;
-    if (connectStepLoggingIn) return;
+    if (!relaySourcePicked && connectPhase === "connecting") return;
+    if (!relaySourcePicked && connectPhase === "idle") return;
+    if (!relaySourcePicked && connectStepLoggingIn) return;
     void handleGiveHeartbeat();
   }
 
@@ -1665,7 +1760,7 @@ function OnboardingWizardInner({
    */
   const canvasOpen =
     sourceSelected &&
-    (credentialMode === "api" || connectCardSpace || connectStepHasNoSandbox);
+    (relaySourcePicked || credentialMode === "api" || connectCardSpace || connectStepHasNoSandbox);
 
   // The default (or a saved) adapterType can name an adapter the server has
   // since disabled — e.g. a cloud sandbox registry without claude_local. The
@@ -1680,6 +1775,7 @@ function OnboardingWizardInner({
     const visible = [...recommendedAdapters, ...moreAdapters].filter(
       (a) => !a.comingSoon,
     );
+    if (relaySourcePicked) return;
     if (visible.length === 0) {
       if (!ONBOARDING_ADAPTER_TYPES.has(adapterType)) { setAdapterType("claude_local"); setModel(""); setSourcePicked(false); }
       return;
@@ -1707,7 +1803,7 @@ function OnboardingWizardInner({
       return;
     }
     setModel("");
-  }, [adapterRegistryLoaded, recommendedAdapters, moreAdapters, adapterType]);
+  }, [adapterRegistryLoaded, recommendedAdapters, moreAdapters, adapterType, relaySourcePicked]);
 
   const COMMAND_PLACEHOLDERS: Record<string, string> = {
     claude_local: "claude",
@@ -1757,12 +1853,12 @@ function OnboardingWizardInner({
    */
   useEffect(() => {
     if (step === 4) return;
-    setConnectPhase("idle");
+    setConnectPhase(savedRelayDraft ? "ready" : "idle");
     setConnectAuthUrl(null);
-    setSourcePicked(false);
+    setSourcePicked(Boolean(savedRelayDraft));
     connectingSinceRef.current = null;
     setConnectCredentialStored(false);
-  }, [step]);
+  }, [step, savedRelayDraft]);
 
   const selectedModel = (adapterModels ?? []).find((m) => m.id === model);
   const hasAnthropicApiKeyOverrideCheck =
@@ -1824,6 +1920,10 @@ function OnboardingWizardInner({
     setAgentAppearance(randomAgentAppearance());
     setAgentRole(DEFAULT_AGENT_ROLE);
     setAdapterType("claude_local");
+    setConnectionSource("official");
+    setSourcePicked(false);
+    setGatewayConnection(undefined);
+    setConnectPhase("idle");
     setRunner("auto");
     setModel("");
     setCommand("");
@@ -2105,12 +2205,12 @@ function OnboardingWizardInner({
     });
     const savedEnv = { ...((savedConfig.env as Record<string, unknown>) ?? {}) };
     if (adapterType === "codex_local" && (existingAgent || managedBindingForStep())) {
-      if (credentialMode === "api" || managedBindingForStep()) delete savedEnv.CODEX_HOME;
-      if (credentialMode === "subscription" || managedBindingForStep()) delete savedEnv.OPENAI_API_KEY;
+      if (managedBindingForStep() || (!relaySourcePicked && credentialMode === "api")) delete savedEnv.CODEX_HOME;
+      if (managedBindingForStep() || (!relaySourcePicked && credentialMode === "subscription")) delete savedEnv.OPENAI_API_KEY;
     }
     if (adapterType === "claude_local") {
-      if (credentialMode === "api" || managedBindingForStep()) delete savedEnv[CLAUDE_OAUTH_TOKEN_ENV_KEY];
-      if (credentialMode === "subscription" || managedBindingForStep()) {
+      if (managedBindingForStep() || (!relaySourcePicked && credentialMode === "api")) delete savedEnv[CLAUDE_OAUTH_TOKEN_ENV_KEY];
+      if (managedBindingForStep() || (!relaySourcePicked && credentialMode === "subscription")) {
         delete savedEnv.ANTHROPIC_API_KEY;
         delete savedEnv.ANTHROPIC_AUTH_TOKEN;
       }
@@ -2144,7 +2244,7 @@ function OnboardingWizardInner({
     // present. If storing failed this stays false, and the right outcome is a
     // configuration with no credential — which the hire then blocks on — rather
     // than one that quietly falls back to embedding the value.
-    if (!managedBindingForStep() && credentialMode === "api" && (bindApiKey || selectedApiKey)
+    if (!relaySourcePicked && !managedBindingForStep() && credentialMode === "api" && (bindApiKey || selectedApiKey)
       && (!((savedConfig.env as Record<string, unknown> | undefined)?.[apiKeyEnvKeyFor(adapterType)])
         || selectedSavedKey || apiKey.trim())) {
       const env =
@@ -2154,7 +2254,7 @@ function OnboardingWizardInner({
       env[apiKeyEnvKeyFor(adapterType)] = selectedApiKey?.binding ?? apiKeySecretRef.current?.binding;
       config.env = env;
     }
-    if (credentialMode === "subscription" && savedSubscription?.binding && !(savedConfig.env as Record<string, unknown> | undefined)?.CODEX_HOME) {
+    if (!relaySourcePicked && credentialMode === "subscription" && savedSubscription?.binding && !(savedConfig.env as Record<string, unknown> | undefined)?.CODEX_HOME) {
       config.env = { ...((config.env as object) ?? {}), CODEX_HOME: savedSubscription.binding };
     }
     return config;
@@ -2396,6 +2496,10 @@ function OnboardingWizardInner({
       setError("Choose a model for this gateway connection before connecting your agent.");
       return;
     }
+    if (relaySourcePicked && !managedBindingForStep()) {
+      setError("Choose a connected relay before connecting your agent.");
+      return;
+    }
     const defaultSelection = defaultSelectionsRef.current.get(JSON.stringify([createdCompanyId, managedProvider]));
     if (createdAgentId && connectedSelectionRef.current?.selection === connectionSelection
       && !defaultSelection?.queued && connectedSelectionRef.current.defaultRevision === (defaultSelection?.revision ?? 0)) {
@@ -2467,21 +2571,21 @@ function OnboardingWizardInner({
       // hire describe it the same way — as a reference. A failure here stops the
       // hire rather than falling through to a configuration with no credential.
       let apiKeyStored = false;
-      if (credentialMode === "api" && !selectedApiKey && apiKey.trim()) {
+      if (!relaySourcePicked && credentialMode === "api" && !selectedApiKey && apiKey.trim()) {
         apiKeyStored = await storeApiKeyUserSecret(createdCompanyId, isCurrent);
         if (!apiKeyStored || !isCurrent()) return;
       }
-      if (credentialMode === "api" && selectedApiKey?.aiConnection?.mode === "responsible_user") {
+      if (!relaySourcePicked && credentialMode === "api" && selectedApiKey?.aiConnection?.mode === "responsible_user") {
         const grantId = selectedApiKey.id.startsWith("ai:") ? selectedApiKey.id.slice(3) : undefined;
         if (!grantId) throw new Error("Choose a connected API account before continuing.");
         if (!await selectManagedDefault(createdCompanyId, selectedApiKey.aiConnection.provider, grantId, isCurrent, grantId)) return;
       }
-      if (credentialMode !== "api" && canUseLocalLogin && managedProvider && !managedBindingForStep() && !savedSubscription && !savedKeys.storedLogin.data) {
+      if (!relaySourcePicked && credentialMode !== "api" && canUseLocalLogin && managedProvider && !managedBindingForStep() && !savedSubscription && !savedKeys.storedLogin.data) {
         const account = await localLogin.connect();
         if (!isCurrent()) return;
         managedSubscriptionRef.current = { companyId: createdCompanyId, binding: { provider: managedProvider, method: "subscription", mode: "responsible_user" }, grantId: account.grantId };
       }
-      if (credentialMode === "subscription") await selectManagedSubscription(createdCompanyId, isCurrent);
+      if (!relaySourcePicked && credentialMode === "subscription") await selectManagedSubscription(createdCompanyId, isCurrent);
       if (!isCurrent()) return;
       const managedBinding = managedBindingForStep();
       const existingAgent = createdAgentId ? await agentsApi.get(createdAgentId, createdCompanyId) : undefined;
@@ -3002,7 +3106,7 @@ function OnboardingWizardInner({
                       <p className="pt-2 text-base leading-relaxed text-muted-foreground">
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 4
-                            ? uiT("messages.paperclipWorksWithYour_d71eb161c4")
+                            ? uiT("messages.paperclipWorksWithSubscriptionKeysOrRelay", { defaultValue: "Paperclip works with subscriptions, API keys, or a saved relay." })
                             : uiT("messages.isReadyToWork_befb0de3bf", { value0: agentName.trim() || "Your first agent" })}
                         </motion.span>
                       </p>
@@ -3091,16 +3195,25 @@ function OnboardingWizardInner({
                   <div>
                     <ModelSourceTiles
                       label={uiT("common.modelSource")}
-                      sources={recommendedAdapters.map((opt) => ({
+                      sources={[...recommendedAdapters.map((opt) => ({
                         id: opt.type,
                         label: CONNECT_SOURCE_NAMES[opt.type] ?? opt.label,
                         icon: <ModelSourceMark type={opt.type} Fallback={opt.icon} />,
-                      }))}
+                      })), {
+                        id: RELAY_SOURCE_ID,
+                        label: uiT("messages.relaySource", { defaultValue: "Relay" }),
+                        icon: <RelaySourceIcon />,
+                        credentialMode: "advanced",
+                      }]}
                       mode={credentialMode}
+                      relayPicked={relaySourcePicked}
                       selectedId={
-                        sourcePicked &&
-                        recommendedAdapters.some((opt) => opt.type === adapterType)
-                          ? adapterType
+                        sourcePicked
+                          ? relaySourcePicked
+                            ? RELAY_SOURCE_ID
+                            : recommendedAdapters.some((opt) => opt.type === adapterType)
+                              ? adapterType
+                              : null
                           : null
                       }
                       collapsed={connectCollapsed}
@@ -3108,12 +3221,25 @@ function OnboardingWizardInner({
                       onSelect={(id) => {
                         if (connectPhase !== "idle") return;
                         autoConnectStartedRef.current = false;
+                        setConnectionSource(id === RELAY_SOURCE_ID ? "relay" : "official");
                         setSourcePicked(true);
-                        setAdapterType(id);
-                        if (id !== adapterType) setRunner("auto");
-                        if (id !== adapterType) {
-                          if (id === "opencode_local") setModel(DEFAULT_OPENCODE_LOCAL_MODEL);
-                          else if (id !== "codex_local") setModel("");
+                        if (id !== RELAY_SOURCE_ID) {
+                          setGatewayConnection(undefined);
+                          setAdapterType(id);
+                          if (id !== adapterType) setRunner("auto");
+                          if (id !== adapterType) {
+                            if (id === "opencode_local") setModel(DEFAULT_OPENCODE_LOCAL_MODEL);
+                            else if (id !== "codex_local") setModel("");
+                          }
+                        } else {
+                          const nextAdapter = relayAdapterTypes.includes(adapterType as RelayAdapterType)
+                            ? adapterType as RelayAdapterType
+                            : relayAdapterTypes[0];
+                          if (nextAdapter) {
+                            setAdapterType(nextAdapter);
+                            setRunner("auto");
+                          }
+                          setModel("");
                         }
                         setConnectPhase("collapsing");
                       }}
@@ -3141,7 +3267,7 @@ function OnboardingWizardInner({
                       initial={false}
                       animate={{
                         opacity: connectLinkVisible ? 1 : 0,
-                        height: connectLinkSpace ? "auto" : 0,
+                        height: !relaySourcePicked && connectLinkSpace ? "auto" : 0,
                       }}
                       transition={{ opacity: SOURCE_LINK_EXIT, height: MAKE_ROOM }}
                     >
@@ -3168,17 +3294,17 @@ function OnboardingWizardInner({
                   */}
                   <motion.div
                     className="overflow-hidden"
-                    inert={!connectCardLive}
+                    inert={!(connectCardLive || relayCardLive)}
                     initial={false}
                     animate={{
-                      height: connectCardSpace ? "auto" : 0,
-                      marginTop: connectCardSpace ? 20 : 0,
-                      opacity: connectCardLive ? 1 : 0,
+                      height: connectCardSpace || relayCardLive ? "auto" : 0,
+                      marginTop: connectCardSpace || relayCardLive ? 20 : 0,
+                      opacity: connectCardLive || relayCardLive ? 1 : 0,
                     }}
                     transition={{
                       height: MAKE_ROOM,
                       marginTop: MAKE_ROOM,
-                      opacity: connectCardLive
+                      opacity: connectCardLive || relayCardLive
                         ? { ...CARD_ENTER, delay: MAKE_ROOM.duration }
                         : CARD_EXIT,
                     }}
@@ -3189,12 +3315,31 @@ function OnboardingWizardInner({
                       not, and they outlive the space by a beat. See
                       `connectCardMounted`.
                     */}
-                    {!connectCardMounted ? null : connectProgress ? (
+                    {!(connectCardMounted || relayCardLive) ? null : connectProgress ? (
                       <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Loader2 className="size-4 animate-spin" />
                         {connectProgress}
                       </p>
-                    ) : credentialMode === "api" ? (
+                    ) : relayPanelVisible && createdCompanyId ? (
+                      <RelayConnectionsPanel
+                        companyId={createdCompanyId}
+                        agentId={setupAgentId ?? undefined}
+                        environmentId={resolvedLoginEnvironmentId ?? undefined}
+                        adapterType={adapterType === "codex_local" ? "codex_local" : "claude_local"}
+                        selection={relaySelection}
+                        availableAdapterTypes={relayAdapterTypes}
+                        lookupFailed={gatewayLookupFailed}
+                        connectionRefreshing={connectionModelState.refreshing}
+                        disabled={loading || adapterEnvLoading}
+                        onRetry={() => void connectionModelState.refresh()}
+                        onClear={() => {
+                          setGatewayConnection(undefined);
+                          setModel("");
+                          setError(null);
+                        }}
+                        onSelect={handleRelaySelection}
+                      />
+                    ) : !relaySourcePicked && credentialMode === "api" ? (
                       <OnboardingLoginCard
                         instruction={hasGatewaySelection || connectionModels ? "Choose a model for your saved connection" : savedKeys.options.length ? "Choose a saved API key or enter a new one" : `Provide your ${
                           CONNECT_SOURCE_NAMES[adapterType] ?? adapterType
@@ -3341,20 +3486,14 @@ function OnboardingWizardInner({
                     ) : null}
                   </motion.div>
 
-                  {sourceSelected && connectCardLive && connectCardMounted && !connectProgress && credentialMode === "api" && createdCompanyId && (adapterType === "codex_local" || adapterType === "claude_local") && (
-                    <details className="space-y-3">
-                      <summary className="cursor-pointer text-sm text-muted-foreground">{uiT("common.advanced")}</summary>
-                      <OnboardingGatewaySetup
-                        companyId={createdCompanyId} agentId={setupAgentId ?? undefined} environmentId={resolvedLoginEnvironmentId ?? undefined}
-                        adapterType={adapterType} disabled={loading || adapterEnvLoading}
-                        className="-ml-3"
-                        onComplete={binding => {
-                          setGatewayConnection({ companyId: createdCompanyId, adapterType, binding });
-                          setApiKey("");
-                          setModel("");
-                          setError(null);
-                        }} />
-                    </details>
+                  {relayPanelVisible && sourceSelected && hasGatewaySelection && connectionModels && (
+                    <div className="space-y-3">
+                      <p className="text-xs text-muted-foreground">{uiT("messages.chooseModel_f6e05dcfcf")}</p>
+                      <ModelDropdown models={connectionModels.models} value={model}
+                        onChange={setModel} open={modelOpen} onOpenChange={setModelOpen}
+                        allowDefault={false} required groupByProvider={false}
+                        creatable={connectionModels.models.length === 0} presentation="native" />
+                    </div>
                   )}
 
                   {/* Conditional adapter fields */}

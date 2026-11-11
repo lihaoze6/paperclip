@@ -78,6 +78,8 @@ export function AiProviderSetup({
   advancedOnly = false,
   submitLabel,
   reconnect,
+  allowedProtocols,
+  onCompleteDetails,
   onCancel,
   onComplete,
 }: {
@@ -90,6 +92,9 @@ export function AiProviderSetup({
   advancedOnly?: boolean;
   submitLabel?: string;
   reconnect?: AiManagedConnectionSummary;
+  /** Onboarding limits the first agent to the two compatible relay protocols. */
+  allowedProtocols?: readonly AiProviderRouting["protocol"][];
+  onCompleteDetails?: (details: { protocol: AiProviderRouting["protocol"] }) => void;
   onCancel: () => void;
   onComplete: (
     binding: Exclude<AiConnectionBinding, { mode: "responsible_user" }>,
@@ -111,8 +116,12 @@ export function AiProviderSetup({
   const [ownershipChoice, setOwnership] = useState<"personal" | "shared">();
   const [allAgentsChoice, setAllAgents] = useState<boolean>();
   const [agentIds, setAgentIds] = useState(new Set(agentId ? [agentId] : []));
+  const requestedProtocol = reconnect?.routing?.protocol ?? initialProtocol ?? "responses";
+  const initialConnectionProtocol = allowedProtocols && !allowedProtocols.includes(requestedProtocol)
+    ? allowedProtocols[0] ?? requestedProtocol
+    : requestedProtocol;
   const [protocol, setProtocol] = useState<AiProviderRouting["protocol"]>(
-    reconnect?.routing?.protocol ?? initialProtocol ?? "responses",
+    initialConnectionProtocol,
   );
   const [auth, setAuth] = useState<AiProviderRouting["auth"]>(
     reconnect?.routing?.auth ?? "bearer",
@@ -169,6 +178,7 @@ export function AiProviderSetup({
   }) => {
     void client.invalidateQueries({ queryKey: ["ai-connections", companyId] });
     void client.invalidateQueries({ queryKey: ["tools"] });
+    onCompleteDetails?.({ protocol });
     onComplete({
       provider: nativeProvider,
       method: result.method ?? "api_key",
@@ -343,15 +353,21 @@ export function AiProviderSetup({
                     if (v !== "messages" && auth === "api_key")
                       setAuth("bearer");
                   }}
-                  disabled={Boolean(reconnect) || Boolean(initialProtocol)}
+                  disabled={Boolean(reconnect) || (Boolean(initialProtocol) && !allowedProtocols)}
                 >
                   <SelectTrigger aria-label={uiT("common.apiFormat")} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="responses">{uiT("messages.openaiResponsesCodex_d0086ddd98")}</SelectItem>
-                    <SelectItem value="messages">{uiT("messages.anthropicMessagesClaude_136a636bf5")}</SelectItem>
-                    <SelectItem value="chat">{uiT("messages.chatCompletionsOpencodeHermes_cd5ff3940b")}</SelectItem>
+                    <SelectItem value="responses" disabled={Boolean(allowedProtocols && !allowedProtocols.includes("responses"))}>
+                      {uiT("messages.openaiResponsesCodex_d0086ddd98")}
+                    </SelectItem>
+                    <SelectItem value="messages" disabled={Boolean(allowedProtocols && !allowedProtocols.includes("messages"))}>
+                      {uiT("messages.anthropicMessagesClaude_136a636bf5")}
+                    </SelectItem>
+                    <SelectItem value="chat" disabled={Boolean(allowedProtocols && !allowedProtocols.includes("chat"))}>
+                      {uiT("messages.chatCompletionsOpencodeHermes_cd5ff3940b")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </label>
@@ -366,6 +382,9 @@ export function AiProviderSetup({
               />
             </label>
           )}
+          {allowedProtocols && !allowedProtocols.includes(protocol) ? (
+            <p role="alert" className="text-sm text-destructive">{uiT("messages.protocolUnavailableInOnboarding", { defaultValue: "This API protocol is unavailable because its adapter is disabled." })}</p>
+          ) : null}
           {provider !== "openrouter" && (
             <label className="block space-y-2 text-xs text-muted-foreground">{uiT("common.authentication")}<Select
                 value={auth}
@@ -426,6 +445,7 @@ export function AiProviderSetup({
               type="submit"
               disabled={
                 save.isPending || accounts.isPending || accountsView.kind === "reconnecting" || accountsView.kind === "error" ||
+                (allowedProtocols && !allowedProtocols.includes(protocol)) ||
                 (!reconnect && ownership === "shared" && !allAgents && agentIds.size === 0) ||
                 (auth !== "none" && !apiKey.trim())
               }

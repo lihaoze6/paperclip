@@ -346,9 +346,13 @@ function connectorAction(
   // AI accounts share the Connect action across subscription and key methods.
   // Tool connectors retain their capability-specific setup verbs.
   if (row.entry) {
+    const setupVerb = connectionSetupVerbForApp(row.entry);
+    const aiConnection = row.entry.methods?.every(method => method.purpose === "ai");
     return {
-      label: row.entry.methods?.every(method => method.purpose === "ai") ? "Connect" : connectionSetupVerbForApp(row.entry),
-      labelKey: row.entry.methods?.every(method => method.purpose === "ai") ? "messages.connectorConnect" : undefined,
+      label: aiConnection ? "Connect" : setupVerb,
+      labelKey: aiConnection
+        ? "messages.connectorConnect"
+        : setupVerb === "Add key" ? "messages.connectorAddKey" : "messages.connectorConnect",
       href: connectHrefFor(row.entry),
     };
   }
@@ -1193,6 +1197,7 @@ export function ConnectorCard({
     chatProviderVisible(row.slug, chatConnectorsEnabled, githubReviewBotsEnabled),
     preselectedAgentId,
   );
+  const actionLabel = localizedLabel(action);
   const copilotMethod = row.slug === "github"
     ? getAppStoreDefinition(row.slug)?.methods.find(method => method.purpose === "ai" && method.ai?.provider === "github")
     : undefined;
@@ -1267,9 +1272,9 @@ export function ConnectorCard({
             else if (action.href) onNavigate(row.slug === "agentmail"
               ? `${action.href}&setupId=${crypto.randomUUID()}` : action.href);
           }}
-          aria-label={`${action.label} ${row.name}`}
+          aria-label={`${actionLabel} ${row.name}`}
         >
-          {localizedLabel(action)}
+          {actionLabel}
         </Button>}
       </div>
 

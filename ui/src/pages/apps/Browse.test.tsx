@@ -10,6 +10,7 @@ import { aiConnectionRouterAppDefinition, CONNECTABLE_APP_DEFINITIONS, getAppSto
 import { queryKeys } from "@/lib/queryKeys";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { AggregatorAppCatalogEntry } from "@paperclipai/shared/aggregator-app-catalog";
+import { setLanguagePreference } from "@/i18n";
 
 const aggregatorCatalogMock = vi.hoisted(() => [] as AggregatorAppCatalogEntry[]);
 // Counts identity normalizations made by the page (not by the catalog module itself), as a
@@ -239,6 +240,7 @@ describe("Connectors landing page", () => {
 
   afterEach(() => {
     act(() => root?.unmount());
+    setLanguagePreference("system");
     container.remove();
     document.body.innerHTML = "";
     window.history.replaceState({}, "", "/");
@@ -286,6 +288,30 @@ describe("Connectors landing page", () => {
     const connect = Array.from(bedrock.querySelectorAll('button')).find(button => button.textContent?.includes("Connect"))!;
     await act(() => connect.click());
     expect(navigateMock).toHaveBeenCalledWith("/apps/connect?source=bedrock");
+  });
+
+  it("uses the localized connector action for both visible and accessible names", async () => {
+    await act(async () => {
+      setLanguagePreference("zh-CN");
+      await Promise.resolve();
+    });
+    listGalleryMock.mockResolvedValue({
+      apps: ["openrouter", "github"].map(slug => getAppStoreDefinition(slug)),
+    });
+    await renderBrowse();
+
+    const connect = container.querySelector<HTMLButtonElement>(
+      '[data-app-slug="openrouter"] button[aria-label="连接 OpenRouter"]',
+    );
+    expect(connect).toBeTruthy();
+    expect(connect?.textContent?.trim()).toBe("连接");
+    expect(connect?.getAttribute("aria-label")).toBe("连接 OpenRouter");
+
+    const addKey = container.querySelector<HTMLButtonElement>(
+      '[data-app-slug="github"] button[aria-label="添加密钥 GitHub"]',
+    );
+    expect(addKey).toBeTruthy();
+    expect(addKey?.textContent?.trim()).toBe("添加密钥");
   });
 
   it("offers assistant setup from Connections without choosing an agent", async () => {
