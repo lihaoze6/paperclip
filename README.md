@@ -428,7 +428,7 @@ Source development also builds the native Paperclip Runner when enabled (the sel
 
 <br/>
 
-智星云端口映射维护（公网地址变化、主机白名单与开机转发）：[README.zhixingyun.md](README.zhixingyun.md)。
+智星云访问指南（Windows SSH 隧道启动脚本、地址变化与公网端口映射维护）：[README.zhixingyun.md](README.zhixingyun.md)。
 
 ## FAQ
 
