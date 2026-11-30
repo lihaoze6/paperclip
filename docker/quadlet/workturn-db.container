@@ -1,0 +1,15 @@
+[Unit]
+Description=Workturn PostgreSQL
+
+[Container]
+ContainerName=workturn-db
+Image=postgres:17-alpine
+Environment=POSTGRES_USER=workturn
+Environment=POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+Environment=POSTGRES_DB=workturn
+PublishPort=127.0.0.1:5432:5432
+Volume=workturn-db:/var/lib/postgresql/data
+Network=workturn.network
+
+[Install]
+WantedBy=default.target

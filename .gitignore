@@ -107,3 +107,27 @@ test-results/
 # Content-addressed CI task results
 .turbo/
 scripts/scale-ramp/results/
+
+# Local environment overrides; keep distributable examples
+.env.*
+!.env.example
+!.env.*.example
+runtime.env
+
+# Private keys and per-user authentication state
+*.pem
+*.key
+*.p12
+*.pfx
+/.ssh/
+/.aws/
+/.config/gh/
+/.codex/auth.json
+/.codex/auth.json.*
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
