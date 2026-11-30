@@ -4,6 +4,7 @@ import type {
 } from "@paperclipai/shared";
 
 const PROVIDER_LABELS: Record<ChatProvider, string> = {
+  "nextcloud-local": "nextcloud-local",
   speko: "Speko",
   "imessage-photon": "iMessage Photon",
   agentmail: "AgentMail",
@@ -15,6 +16,7 @@ const PROVIDER_LABELS: Record<ChatProvider, string> = {
 };
 
 const CAPABILITIES: Record<ChatProvider, ChatAdapterCapabilities> = {
+  "nextcloud-local": { threads: false, directMessages: false, nativeStreaming: false, messageEdits: false, messageDeletes: false, reactions: false, files: false, cards: false, actions: false, modals: false, slashCommands: false, ephemeralMessages: false, proactiveDirectMessages: false },
   speko: { threads: false, directMessages: true, nativeStreaming: false, messageEdits: false, messageDeletes: false, reactions: false, files: false, cards: false, actions: false, modals: false, slashCommands: false, ephemeralMessages: false, proactiveDirectMessages: false },
   "imessage-photon": { threads: false, directMessages: true, nativeStreaming: false, messageEdits: true, messageDeletes: false, reactions: false, files: true, cards: false, actions: true, modals: false, slashCommands: false, ephemeralMessages: false, proactiveDirectMessages: false },
   agentmail: { threads: true, directMessages: true, nativeStreaming: false, messageEdits: false, messageDeletes: false, reactions: false, files: true, cards: false, actions: false, modals: false, slashCommands: false, ephemeralMessages: false, proactiveDirectMessages: true },

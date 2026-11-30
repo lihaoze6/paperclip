@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { TaskVoiceLauncher } from "@/components/voice/TaskVoiceLauncher";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -44,6 +46,7 @@ import { LegacyBoardSendNotice } from "./LegacyBoardSendNotice";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 const providerNames: Record<ChatProvider, string> = {
+  "nextcloud-local": "nextcloud-local",
   speko: "Speko",
   slack: "Slack",
   github: "GitHub",
@@ -63,7 +66,7 @@ type PublicationFeedback = {
 const publicationFeedback: Record<ChatPublicationState, PublicationFeedback> = {
   awaiting_consent: {
     title: "Waiting for file consent",
-    body: "The recipient must accept the file card in Microsoft Teams. The file is not delivered yet; this send identity is kept while Paperclip waits.",
+    body: "The recipient must accept the file card in Microsoft Teams. The file is not delivered yet; this send identity is kept while Workturn waits.",
     tone: "info",
   },
   published: {
@@ -73,17 +76,17 @@ const publicationFeedback: Record<ChatPublicationState, PublicationFeedback> = {
   },
   pending: {
     title: "Queued for channel",
-    body: "Delivery is still pending. Your draft is kept until Paperclip confirms publication.",
+    body: "Delivery is still pending. Your draft is kept until Workturn confirms publication.",
     tone: "info",
   },
   streaming: {
     title: "Publishing to channel",
-    body: "Delivery is still in progress. Your draft is kept until Paperclip confirms publication.",
+    body: "Delivery is still in progress. Your draft is kept until Workturn confirms publication.",
     tone: "info",
   },
   retry: {
     title: "Delivery retry scheduled",
-    body: "Paperclip will retry this publication. Your draft and retry identity are kept.",
+    body: "Workturn will retry this publication. Your draft and retry identity are kept.",
     tone: "warn",
   },
   delivery_unknown: {
@@ -167,6 +170,7 @@ function ConnectedTaskComposer({
   binding,
   draftOwner,
 }: ConnectedTaskProps & { binding: ExternalChannelBindingSummary; draftOwner: string }) {
+  const { t: uiT } = useUiTranslation();
   const readOwner = useDraftOwnerReader();
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
@@ -187,13 +191,13 @@ function ConnectedTaskComposer({
     [],
   );
   const [selectionNotice, setSelectionNotice] = useState(false);
-  const [storageError, setStorageError] = useState<string | null>(null);
+  const [storageError, setStorageError, renderStorageErrorText] = useLocalizedTextState<string | null>(null);
   const [unownedRequest, setUnownedRequest] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInFlight = useRef(false);
   const mounted = useRef(true);
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadError, setUploadError, renderUploadErrorText] = useLocalizedTextState<string | null>(null);
   const [uploadedAttachments, setUploadedAttachments] = useState<
     IssueAttachment[]
   >([]);
@@ -220,7 +224,7 @@ function ConnectedTaskComposer({
     try {
       if (sessionStorage.getItem(legacyStorageKey) !== null) {
         setUnownedRequest(true);
-        setStorageError("An earlier update has an unknown sender. Open Activity to check its delivery before starting a new update.");
+        setStorageError.fromSource({ value: "An earlier update has an unknown sender. Open Activity to check its delivery before starting a new update.", key: "messages.anEarlierUpdateHas_894b34278c" });
         setComposing(true);
         return;
       }
@@ -238,9 +242,7 @@ function ConnectedTaskComposer({
       setComposing(Boolean(saved));
       setStorageError(null);
     } catch {
-      setStorageError(
-        "Saved delivery identity could not be read. Check Activity and restore browser storage before starting another send.",
-      );
+      setStorageError.fromSource({ value: "Saved delivery identity could not be read. Check Activity and restore browser storage before starting another send.", key: "messages.savedDeliveryIdentityCould_809ec9e54e" });
       setComposing(true);
     }
   }, [legacyStorageKey, storageKey, unownedRequest]);
@@ -380,9 +382,7 @@ function ConnectedTaskComposer({
           // Keep the negative receipt through reload before offering a new key.
           writeBoardSendDraft(storageKey, saved);
         } catch {
-          setStorageError(
-            "The rejected send could not be saved. Restore browser storage, then retry this same request to recover its receipt.",
-          );
+          setStorageError.fromSource({ value: "The rejected send could not be saved. Restore browser storage, then retry this same request to recover its receipt.", key: "messages.theRejectedSendCould_c77bf4ad66" });
           return;
         }
         retainedSend.current = saved;
@@ -390,8 +390,8 @@ function ConnectedTaskComposer({
         setUnconfirmedRequest(false);
         invalidateTask();
         pushToast({
-          title: "Update was not sent",
-          body: "A selected file already belongs to another comment. Edit the rejected send to correct the selection.",
+          title: "Update was not sent", titleKey: "messages.updateWasNotSent_313813f302",
+          body: "A selected file already belongs to another comment. Edit the rejected send to correct the selection.", bodyKey: "messages.aSelectedFileAlready_2c699a370d",
           tone: "error",
         });
         return;
@@ -400,7 +400,7 @@ function ConnectedTaskComposer({
       // identity; the inline notice covers them.
       if (classifySendFailure(error) === "pending") return;
       pushToast({
-        title: "Couldn't confirm channel delivery",
+        title: "Couldn't confirm channel delivery", titleKey: "messages.couldnTConfirmChannel_c3e0510dff",
         body: `${describeError(error).body} Your draft is kept; retrying here reuses the same request identity.`,
         tone: "error",
       });
@@ -468,9 +468,7 @@ function ConnectedTaskComposer({
       idempotencyKey.current = null;
     } catch (error) {
       if (mounted.current) {
-        setUploadError(
-          `${describeError(error).body} No channel message was sent. Check task files before retrying the upload.`,
-        );
+        setUploadError.fromSource({ key: "messages.noChannelMessageWas_72979ce61b", values: { value0: `${describeError(error).body}` } });
       }
     } finally {
       uploadInFlight.current = false;
@@ -549,28 +547,26 @@ function ConnectedTaskComposer({
   const activityPath = `/apps/chat/${binding.endpointId}/activity`;
   return (
     <section
-      aria-label="External conversation"
+      aria-label={uiT("messages.externalConversation_051d5bb3be")}
       className={cn("task-context-notice space-y-3", className)}
     >
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
           <Radio className="h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              Connected to {providerNames[binding.provider]}
+            <p className="font-medium">{uiT("messages.connectedTo_34e3fb3910")}{" "}{providerNames[binding.provider]}
             </p>
             <p className={cn("truncate text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
               {binding.externalLabel} · {binding.provider === "slack"
-                ? "Messages you send here and agent replies are also posted to Slack."
-                : "Agent assignment is fixed for this external task."}
+                ? uiT("messages.messagesYouSendHere_900b0ca479")
+                : uiT("messages.agentAssignmentIsFixed_74099745c3")}
             </p>
           </div>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {binding.externalUrl && (
             <Button asChild size="sm" variant="outline">
-              <a href={binding.externalUrl} target="_blank" rel="noreferrer">
-                Open {providerNames[binding.provider]} <ExternalLink />
+              <a href={binding.externalUrl} target="_blank" rel="noreferrer">{uiT("common.open")}{" "}{providerNames[binding.provider]} <ExternalLink />
               </a>
             </Button>
           )}
@@ -578,13 +574,9 @@ function ConnectedTaskComposer({
             size="sm"
             variant="outline"
             onClick={() => setComposing((value) => !value)}
-          >
-            Send to channel
-          </Button>
+          >{uiT("messages.sendToChannel_dface7aaaa")}</Button>
           <Button asChild size="sm" variant="ghost">
-            <Link to={`/apps/chat/${binding.endpointId}/conversations`}>
-              Connection
-            </Link>
+            <Link to={`/apps/chat/${binding.endpointId}/conversations`}>{uiT("common.connection")}</Link>
           </Button>
         </div>
       </div>
@@ -593,9 +585,7 @@ function ConnectedTaskComposer({
           <label
             className="text-xs font-medium"
             htmlFor="external-board-update"
-          >
-            Board update
-          </label>
+          >{uiT("messages.boardUpdate_6e1dcf6a78")}</label>
           <Textarea
             id="external-board-update"
             value={body}
@@ -612,19 +602,17 @@ function ConnectedTaskComposer({
               idempotencyKey.current = null;
               publish.reset();
             }}
-            placeholder="Write only what should be visible in the provider conversation."
+            placeholder={uiT("messages.writeOnlyWhatShould_c5a8ffd5cb")}
           />
           {selectedAttachmentIds.length > 0 && !body.trim() && (
-            <p className="text-xs text-muted-foreground">
-              Add a message to send with your files.
-            </p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.addAMessageTo_680f3ab6f7")}</p>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInput}
               type="file"
               className="hidden"
-              aria-label="Attach file to channel update"
+              aria-label={uiT("messages.attachFileToChannel_59a735f695")}
               disabled={uploadDisabled}
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -640,23 +628,17 @@ function ConnectedTaskComposer({
               onClick={() => fileInput.current?.click()}
             >
               <Paperclip />
-              {uploading ? "Uploading…" : "Attach file"}
+              {uploading ? uiT("common.uploading_5ce44d") : uiT("common.attachFile")}
             </Button>
-            <p className="text-xs text-muted-foreground">
-              Files stay on this task until you send them to the channel.
-            </p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.filesStayOnThis_c68a82b033")}</p>
           </div>
           {uploadError && (
             <p role="alert" className="text-xs text-destructive">
-              {uploadError}
+              {renderUploadErrorText(uploadError)}
             </p>
           )}
           {selectionNotice && (
-            <p role="status" className="text-xs text-muted-foreground">
-              A file already attached to another comment was removed from this
-              selection. Attach a new copy or share the task link; your message
-              is unchanged.
-            </p>
+            <p role="status" className="text-xs text-muted-foreground">{uiT("messages.aFileAlreadyAttached_1571728815")}</p>
           )}
           {visibleAttachments.length > 0 && (
             <fieldset
@@ -672,18 +654,18 @@ function ConnectedTaskComposer({
             >
               <legend className="px-1 text-xs font-medium">
                 {showingRetainedFiles
-                  ? "Files in this send"
-                  : "Include task files"}
+                  ? uiT("messages.filesInThisSend_7674c3b4a4")
+                  : uiT("messages.includeTaskFiles_47c29c1f59")}
               </legend>
               <p className="text-xs text-muted-foreground">
                 {binding.provider === "github"
-                  ? "GitHub Apps cannot upload file bytes in comments. Checked files stay on the Paperclip task; GitHub receives an authenticated task link when this Board has a public URL, or a private-task notice otherwise."
+                  ? uiT("messages.githubAppsCannotUpload_82e71ca771")
                   : binding.provider === "microsoft-teams" &&
                       !showingRetainedFiles
-                    ? "In personal Teams chats, recipients accept each file before upload. Channels and group chats receive supported images directly; other files stay on the task, with a task link or private-task notice."
+                    ? uiT("messages.inPersonalTeamsChats_53b1a2a804")
                     : showingRetainedFiles
-                      ? "These are the files selected for this send. Selection is locked until delivery is resolved."
-                      : "Only checked files will be published to the external conversation."}
+                      ? uiT("messages.theseAreTheFiles_3b09f25686")
+                      : uiT("messages.onlyCheckedFilesWill_53a7b5b74d")}
               </p>
               <div className="space-y-2">
                 {visibleAttachments.map((attachment) => {
@@ -717,15 +699,15 @@ function ConnectedTaskComposer({
           )}
           {storageError && (
             <p role="alert" className="text-xs text-destructive">
-              {storageError}{" "}
-              <Link className="underline underline-offset-4" to={activityPath}>Open Activity</Link>
+              {renderStorageErrorText(storageError)}{" "}
+              <Link className="underline underline-offset-4" to={activityPath}>{uiT("common.openActivity")}</Link>
             </p>
           )}
           {unownedRequest && <LegacyBoardSendNotice onDiscard={() => {
             if (readOwner() !== draftOwner) return;
             try { clearBoardSendDraft(legacyStorageKey); }
             catch {
-              setStorageError("Saved delivery record could not be discarded. Restore browser storage, then try again.");
+              setStorageError.fromSource({ value: "Saved delivery record could not be discarded. Restore browser storage, then try again.", key: "messages.savedDeliveryRecordCould_507ff17eb4" });
               return;
             }
             loadedStorageKey.current = null;
@@ -737,12 +719,8 @@ function ConnectedTaskComposer({
               role="alert"
               className="space-y-1 rounded-md border border-border bg-background p-3 text-xs"
             >
-              <p className="font-medium">Update was not sent</p>
-              <p className="text-muted-foreground">
-                A selected file already belongs to another comment. This request
-                was rejected before any channel message was queued. Your exact
-                draft is kept.
-              </p>
+              <p className="font-medium">{uiT("messages.updateWasNotSent_313813f302")}</p>
+              <p className="text-muted-foreground">{uiT("messages.aSelectedFileAlready_c22adf1551")}</p>
               <Button
                 size="sm"
                 variant="outline"
@@ -752,9 +730,7 @@ function ConnectedTaskComposer({
                   try {
                     clearBoardSendDraft(storageKey);
                   } catch {
-                    setStorageError(
-                      "Saved rejection could not be cleared. Restore browser storage before editing this send.",
-                    );
+                    setStorageError.fromSource({ value: "Saved rejection could not be cleared. Restore browser storage before editing this send.", key: "messages.savedRejectionCouldNot_9d82a13255" });
                     return;
                   }
                   const invalidIds =
@@ -775,9 +751,7 @@ function ConnectedTaskComposer({
                   setSelectionNotice(true);
                   publish.reset();
                 }}
-              >
-                Edit rejected send
-              </Button>
+              >{uiT("messages.editRejectedSend_c342fb93ad")}</Button>
             </div>
           )}
           {!rejection &&
@@ -791,24 +765,22 @@ function ConnectedTaskComposer({
               >
                 <p className="font-medium">
                   {resendStalled
-                    ? "Couldn’t send this update yet."
+                    ? uiT("messages.couldnTSendThis_0df18df049")
                     : resendWaiting || autoResend.resending
-                      ? "Sending when reconnected…"
-                      : "Delivery result not confirmed"}
+                      ? uiT("messages.sendingWhenReconnected_8639e646e6")
+                      : uiT("messages.deliveryResultNotConfirmed_68d563e385")}
                 </p>
                 <p className="text-muted-foreground">
                   {resendStalled
-                    ? "Your exact draft and request identity are kept. Automatic resends stopped; choose Resend now to try again without creating a duplicate."
+                    ? uiT("messages.yourExactDraftAnd_227ee75a0d")
                     : resendWaiting || autoResend.resending
-                      ? "Your exact draft and request identity are kept. It resends on its own without creating a duplicate."
-                      : "Your exact draft and request identity are kept. Retry safely to learn the authoritative publication state without creating a duplicate."}
+                      ? uiT("messages.yourExactDraftAnd_debcdc300a")
+                      : uiT("messages.yourExactDraftAnd_876c543e37")}
                 </p>
                 <Link
                   className="inline-block font-medium underline underline-offset-4"
                   to={activityPath}
-                >
-                  Open Activity
-                </Link>
+                >{uiT("common.openActivity")}</Link>
               </div>
             )}
           {publication && currentPublication && currentFeedback && (
@@ -842,13 +814,13 @@ function ConnectedTaskComposer({
                           ? [`${batch.cancelled} cancelled`]
                           : []),
                       ].join(" · ")
-                    : `${batch.published} of ${batch.total} parts published.`}
+                    : uiT("messages.ofPartsPublished_3d31a51ef4", { value0: batch.published, value1: batch.total })}
                 </p>
               )}
               {batch?.parts?.some((part) => part.fileTransfer) && (
                 <ul
                   className="space-y-1 text-muted-foreground"
-                  aria-label="File delivery outcomes"
+                  aria-label={uiT("messages.fileDeliveryOutcomes_e0229aa59e")}
                 >
                   {batch.parts
                     .filter((part) => part.fileTransfer)
@@ -861,22 +833,16 @@ function ConnectedTaskComposer({
                 </ul>
               )}
               {publicationStatusView.kind === "error" && (
-                <p role="alert" className="text-muted-foreground">
-                  Delivery status could not be refreshed. Your draft is kept;
-                  Paperclip will check again without sending another update.
-                </p>
+                <p role="alert" className="text-muted-foreground">{uiT("messages.deliveryStatusCouldNot_2c58b83f06")}</p>
               )}
               {currentPublication.redactedError && (
-                <p className="text-muted-foreground">
-                  Provider detail: {currentPublication.redactedError}
+                <p className="text-muted-foreground">{uiT("messages.providerDetail_2c23fae418")}{" "}{currentPublication.redactedError}
                 </p>
               )}
               <Link
                 className="inline-block font-medium underline underline-offset-4"
                 to={activityPath}
-              >
-                Open Activity
-              </Link>
+              >{uiT("common.openActivity")}</Link>
               {dismissible && (
                 <Button
                   className="ml-3"
@@ -887,9 +853,7 @@ function ConnectedTaskComposer({
                       try {
                         clearBoardSendDraft(storageKey);
                       } catch {
-                        setStorageError(
-                          "Saved delivery identity could not be cleared. Restore browser storage before starting another send.",
-                        );
+                        setStorageError.fromSource({ value: "Saved delivery identity could not be cleared. Restore browser storage before starting another send.", key: "messages.savedDeliveryIdentityCould_9302ae1b5e" });
                         return;
                       }
                     }
@@ -904,17 +868,15 @@ function ConnectedTaskComposer({
                     idempotencyKey.current = null;
                     publish.reset();
                   }}
-                >
-                  Dismiss delivery receipt
-                </Button>
+                >{uiT("messages.dismissDeliveryReceipt_e6d60fbc84")}</Button>
               )}
             </div>
           )}
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
               {binding.provider === "slack"
-                ? "Your message is posted to Slack with your name and starts the agent."
-                : "Ordinary board comments remain Paperclip-only."}
+                ? uiT("messages.yourMessageIsPosted_fe11e393ae")
+                : uiT("messages.ordinaryBoardCommentsRemain_9add383460")}
             </p>
             <Button
               size="sm"
@@ -958,9 +920,7 @@ function ConnectedTaskComposer({
                   if (!storageKey) throw new Error("Missing delivery scope");
                   writeBoardSendDraft(storageKey, input);
                 } catch {
-                  setStorageError(
-                    "Browser storage could not preserve this delivery identity. No update was sent. Restore browser storage, then reload to try again.",
-                  );
+                  setStorageError.fromSource({ value: "Browser storage could not preserve this delivery identity. No update was sent. Restore browser storage, then reload to try again.", key: "messages.browserStorageCouldNot_093cb7431f" });
                   return;
                 }
                 retainedSend.current = input;
@@ -973,12 +933,12 @@ function ConnectedTaskComposer({
               }}
             >
               {publish.isPending
-                ? "Sending…"
+                ? uiT("common.sending_b8ed52")
                 : resendWaiting
-                  ? "Resend now"
+                  ? uiT("messages.resendNow_a4fab5c812")
                   : !rejection && (publish.isError || unconfirmedRequest)
-                  ? "Retry safely"
-                  : "Send to channel"}
+                  ? uiT("messages.retrySafely_aea7359da3")
+                  : uiT("messages.sendToChannel_dface7aaaa")}
             </Button>
           </div>
         </div>

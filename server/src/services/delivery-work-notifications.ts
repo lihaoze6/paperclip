@@ -112,6 +112,7 @@ export const DELIVERY_QUEUES = {
   chatGitHubAcknowledgements: "chat-github-acknowledgements",
   chatFailedRunRetries: "chat-failed-run-retries",
   chatTelegramMaintenance: "chat-telegram-maintenance",
+  chatNextcloudLocalRecovery: "chat-nextcloud-local-recovery",
   chatReceivers: "chat-receivers",
   voiceSessionRecovery: "voice-session-recovery",
   voiceReports: "voice-call-reports",

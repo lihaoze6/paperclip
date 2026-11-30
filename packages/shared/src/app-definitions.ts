@@ -46,6 +46,7 @@ export const CONNECTABLE_APP_SLUGS = new Set([
   "speko",
   "microsoft-teams",
   "telegram",
+  "nextcloud-local",
   "imessage-photon",
 ]);
 

@@ -2,6 +2,7 @@ import { notifyChatEndpointConfiguration } from "./configuration-work-notificati
 import { prepareSlackInventory } from "./slack/inventory.js";
 import { prepareGitHubInventory } from "./github/inventory.js";
 import { prepareDiscordInventory } from "./discord/inventory.js";
+import { verifyNextcloudLocalCredentials, prepareNextcloudLocalInventory, assertNextcloudLocalIdentityUnchanged } from "./nextcloud-local/setup.js";
 import type { VerifiedProviderIdentity } from "./runtime-types.js";
 import { verifySlackCredentials } from "./slack/credentials.js";
 import { verifyDiscordCredentials } from "./discord/credentials.js";
@@ -100,6 +101,10 @@ export function createChatCredentials(db: Db, options: ChatCredentialsOptions) {
       if (typeof rawValue === "string" && rawValue.trim())
         values[key] = key === "privateKey" ? rawValue : rawValue.trim();
     }
+    if (endpoint.provider === "nextcloud-local" && endpoint.botExternalId) {
+      const current = await resolveCredentials(endpoint);
+      assertNextcloudLocalIdentityUnchanged(current, values);
+    }
     if (endpoint.provider === "telegram" && !values.webhookSecret) {
       values.webhookSecret = randomBytes(32).toString("hex");
     }
@@ -122,6 +127,7 @@ export function createChatCredentials(db: Db, options: ChatCredentialsOptions) {
     provider: ChatProvider,
     credentials: Record<string, string>,
   ): Promise<VerifiedProviderIdentity> {
+    if (provider === "nextcloud-local") return verifyNextcloudLocalCredentials(credentials, fetchImpl);
     if (provider === "imessage-photon") return verifyPhotonCredentials(credentials);
     if (provider === "slack") return verifySlackCredentials(credentials, fetchImpl, PROVIDER_CREDENTIAL_CHECK_TIMEOUT_MS);
     if (provider === "discord") return verifyDiscordCredentials(credentials, fetchImpl, redactError);
@@ -233,7 +239,7 @@ export function createChatCredentials(db: Db, options: ChatCredentialsOptions) {
     });
     if (conflictEndpoint) {
       throw conflict(
-        `This ${PROVIDER_LABELS[endpoint.provider]} bot already represents another Paperclip agent connection`,
+        `This ${PROVIDER_LABELS[endpoint.provider]} bot already represents another Workturn agent connection`,
         conflictEndpoint.companyId === endpoint.companyId
           ? {
               code: "chat_bot_identity_in_use",
@@ -260,7 +266,7 @@ export function createChatCredentials(db: Db, options: ChatCredentialsOptions) {
 
   function nativeBotIdentityConflict(provider: ChatProvider) {
     return conflict(
-      `This ${PROVIDER_LABELS[provider]} bot already represents another Paperclip agent connection`,
+      `This ${PROVIDER_LABELS[provider]} bot already represents another Workturn agent connection`,
       { code: "chat_bot_identity_in_use" },
     );
   }
@@ -551,6 +557,7 @@ export function createChatCredentials(db: Db, options: ChatCredentialsOptions) {
     managementUrl?: string;
   }> {
     try {
+      if (endpoint.provider === "nextcloud-local") return await prepareNextcloudLocalInventory(credentials, fetchImpl);
       if (endpoint.provider === "slack") return await prepareSlackInventory(credentials, fetchImpl);
       if (endpoint.provider === "github") return await prepareGitHubInventory(credentials, fetchImpl);
       if (endpoint.provider === "discord") return await prepareDiscordInventory(credentials, fetchImpl);

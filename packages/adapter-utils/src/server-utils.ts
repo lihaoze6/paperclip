@@ -799,7 +799,7 @@ type PaperclipWakeRecovery = {
 };
 
 export type PaperclipExternalChatProvider =
-  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "speko";
+  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "nextcloud-local" | "speko";
 
 type PaperclipWakePayload = {
   githubReviewConfigurations: Array<{ key: string; instructions: string }>;
@@ -1701,6 +1701,7 @@ const PAPERCLIP_EXTERNAL_CHAT_PROVIDERS =
     "microsoft-teams",
     "telegram",
     "speko",
+    "nextcloud-local",
     "imessage-photon",
   ]);
 

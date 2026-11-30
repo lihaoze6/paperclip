@@ -1,3 +1,5 @@
+import { publishNextcloudLocalInteraction } from "../nextcloud-local/interactions.js";
+import { NextcloudLocalAdapter } from "../nextcloud-local/adapter.js";
 import { slackPublicationCard } from "../slack/cards.js";
 import type { PublicationTransportInput } from "./types.js";
 import { createPhotonPublicationDelivery } from "../imessage-photon/publications.js";
@@ -201,7 +203,7 @@ function safeCardForPublication(
       const receipt = await githubResponseCommentService(db, fetchImpl).failRun({
         companyId: input.publication.companyId, endpointId: input.endpoint.id,
         issueId: input.publication.issueId, runId, body: input.payload.progressState === "completed"
-          ? "This turn ended without publishing a final response. See the Paperclip task for details."
+          ? "This turn ended without publishing a final response. See the Workturn task for details."
           : renderPublicationTransportText(input.payload),
       });
       if (!receipt) throw conflict("GitHub response publication is busy");
@@ -267,24 +269,29 @@ function safeCardForPublication(
               : "Direct file delivery isn't available for this Teams conversation.";
           if (generatedFileLabel) {
             const saved = taskUrl
-              ? `File saved on the Paperclip task: ${generatedFileLabel}.`
-              : `File saved on the private Paperclip task: ${generatedFileLabel}.`;
+              ? `File saved on the Workturn task: ${generatedFileLabel}.`
+              : `File saved on the private Workturn task: ${generatedFileLabel}.`;
             text = taskUrl
               ? `${saved} ${limitation} Download it: ${taskUrl}`
               : `${saved} ${limitation}`;
           } else {
             const handoff = taskUrl
-              ? `Open the file on its Paperclip task: ${taskUrl}`
-              : "The file remains available only on the private Paperclip task.";
+              ? `Open the file on its Workturn task: ${taskUrl}`
+              : "The file remains available only on the private Workturn task.";
             text = `${text}\n\n${limitation} ${handoff}`;
           }
         } else {
           const attachmentFallback = taskUrl
-            ? `Open the task in Paperclip: ${taskUrl}`
-            : "Open the task in Paperclip to download the attachment.";
+            ? `Open the task in Workturn: ${taskUrl}`
+            : "Open the task in Workturn to download the attachment.";
           text = `${text}\n\n${attachmentFallback}`;
         }
       }
+    }
+    if (input.endpoint.provider === "nextcloud-local") {
+      const adapter = endpointRuntime.getProviderAdapter();
+      if (!(adapter instanceof NextcloudLocalAdapter)) throw new Error("nextcloud-local runtime unavailable");
+      return publishNextcloudLocalInteraction(db, input, adapter, text);
     }
     if (input.endpoint.provider === "imessage-photon") {
       return deliverPhotonPublication(input, endpointRuntime, thread, text, files);
@@ -297,7 +304,7 @@ function safeCardForPublication(
       text =
         input.payload.transportPart.count > 1
           ? "Complete response attached."
-          : "Paperclip attached the complete response because it exceeds Discord’s message limit.";
+          : "Workturn attached the complete response because it exceeds Discord’s message limit.";
     }
     if (
       input.endpoint.provider === "telegram" &&
@@ -307,7 +314,7 @@ function safeCardForPublication(
       text =
         input.payload.transportPart.count > 1
           ? "Complete response attached."
-          : "Paperclip attached the complete response to preserve its Markdown formatting.";
+          : "Workturn attached the complete response to preserve its Markdown formatting.";
     }
     if (card && CAPABILITIES[input.endpoint.provider].cards) {
       return await attemptProviderPublication(async () =>

@@ -571,9 +571,9 @@ export function createChatConfiguration(db: Db, options: ChatConfigurationOption
     ) {
       throw unprocessable("Unsupported chat endpoint setup action");
     }
-    if (!getWebhookPublicBaseUrl() && endpoint.provider !== "discord" && endpoint.provider !== "imessage-photon" && !(endpoint.provider === "github" && endpoint.setup.github?.cloudRegistrationId)) {
+    if (!getWebhookPublicBaseUrl() && endpoint.provider !== "nextcloud-local" && endpoint.provider !== "discord" && endpoint.provider !== "imessage-photon" && !(endpoint.provider === "github" && endpoint.setup.github?.cloudRegistrationId)) {
       throw unprocessable(
-        `A public HTTPS Paperclip URL is required before connecting ${PROVIDER_LABELS[endpoint.provider]}`,
+        `A public HTTPS Workturn URL is required before connecting ${PROVIDER_LABELS[endpoint.provider]}`,
       );
     }
     if (
@@ -604,7 +604,7 @@ export function createChatConfiguration(db: Db, options: ChatConfigurationOption
         );
       }
       if (!endpoint.setup.webhookVerifiedAt) {
-        throw conflict("Paperclip has not received a verified Slack callback yet", {
+        throw conflict("Workturn has not received a verified Slack callback yet", {
           code: "chat_webhook_not_verified",
         });
       }
@@ -954,6 +954,7 @@ export function createChatConfiguration(db: Db, options: ChatConfigurationOption
     userName: string,
     credentials: Record<string, string>,
   ): ResolvedChatSdkProviderConfig {
+    if (endpoint.provider === "nextcloud-local") return { provider: "nextcloud-local", userName, credentials };
     if (endpoint.provider === "speko") throw conflict("Speko uses the voice runtime");
     if (endpoint.provider === "imessage-photon") return {
       provider: "imessage-photon", userName,

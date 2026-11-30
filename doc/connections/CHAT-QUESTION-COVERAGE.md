@@ -23,6 +23,7 @@ its existing implementation is broken.
 | Telegram | Not yet indexed | Audit all applicable question paths; no qualification claim here. |
 | Speko | Not yet indexed | Establish applicable conversational paths and equivalents for controls; no qualification claim here. |
 | AgentMail | Not yet indexed | Include email reply and authenticated handoff behavior; no qualification claim here. |
+| nextcloud-local | Not yet indexed | Text answers, per-person drafts and ordinary confirmations are implemented; real-provider Q01–Q11 qualification must be recorded separately. |
 | iMessage Photon | Not yet indexed | Audit all applicable question paths; no qualification claim here. |
 
 Do not turn an untested native path into “unsupported” or “not applicable.”

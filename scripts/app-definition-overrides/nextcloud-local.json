@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "slug": "nextcloud-local",
+  "name": "nextcloud-local",
+  "description": "Chat with a Workturn agent through the local Nextcloud Talk installation.",
+  "categories": [
+    "communication"
+  ],
+  "featured": false,
+  "branding": {
+    "logoUrl": "/brands/apps/nextcloud-local.svg",
+    "darkLogoUrl": "/brands/apps/nextcloud-local-dark.svg"
+  },
+  "urlPatterns": [
+    "http://127.0.0.1:8080/*"
+  ],
+  "methods": [
+    {
+      "key": "chat-agent",
+      "label": "Chat with an agent",
+      "purpose": "channel",
+      "provider": "nextcloud-local",
+      "transport": "chat_sdk",
+      "auth": "api_key",
+      "ownershipModes": [
+        "customer"
+      ],
+      "whenToUse": "Connect the local Nextcloud Talk installation to one agent.",
+      "credentialFields": [
+        {
+          "key": "baseUrl",
+          "label": "Local Nextcloud URL",
+          "type": "text",
+          "required": true,
+          "secret": true,
+          "placeholder": "http://127.0.0.1:8080/"
+        },
+        {
+          "key": "roomToken",
+          "label": "Conversation token",
+          "type": "text",
+          "required": true,
+          "secret": true,
+          "placeholder": "abcd1234"
+        },
+        {
+          "key": "readerUser",
+          "label": "Reader account",
+          "type": "text",
+          "required": true,
+          "secret": true,
+          "placeholder": "workturn-reader"
+        },
+        {
+          "key": "appPassword",
+          "label": "Reader application password",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "Application password"
+        },
+        {
+          "key": "signingSecret",
+          "label": "Bot signing secret",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "Bot shared secret"
+        },
+        {
+          "key": "botExternalId",
+          "label": "Bot identity",
+          "type": "text",
+          "required": true,
+          "secret": true,
+          "placeholder": "bot-\u2026"
+        },
+        {
+          "key": "callbackUrl",
+          "label": "Local callback URL",
+          "type": "text",
+          "required": true,
+          "secret": true,
+          "placeholder": "http://172.18.0.1:39101/api/chat-webhooks/\u2026/nextcloud-local"
+        }
+      ],
+      "guidanceMd": "Run the nextcloud-local setup script to create a dedicated reader, Bot and conversation. Link your Nextcloud identity before starting work.",
+      "consoleLinks": {
+        "docs": "https://nextcloud-talk.readthedocs.io/en/stable/bots/"
+      },
+      "riskTier": "S3",
+      "requiredResourceFilters": [
+        "channel"
+      ]
+    }
+  ]
+}

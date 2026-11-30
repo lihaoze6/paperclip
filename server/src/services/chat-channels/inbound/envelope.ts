@@ -100,6 +100,7 @@ export function createInboundEnvelope(db: Db, options: InboundEnvelopeOptions) {
     const providerEventId = `${durableExternalThreadIdentity(thread.id)}:${message.id}`;
     const surfaceKind = chatSurfaceKind(endpoint.provider, thread);
     const addressed =
+      endpoint.provider === "nextcloud-local" ||
       endpoint.provider === "imessage-photon" ||
       trigger === "mention" ||
       trigger === "direct_message" ||

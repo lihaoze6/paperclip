@@ -1,3 +1,5 @@
+import { NextcloudLocalAdapter, NextcloudLocalState } from "./chat-channels/nextcloud-local/adapter.js";
+import { NextcloudLocalClient } from "./chat-channels/nextcloud-local/client.js";
 import { isPassiveSlackAction, normalizeSlackSelectionAction, slackSelectionValues } from "./chat-channels/slack/cards.js";
 import { PhotonChatAdapter, parsePhotonThreadId } from "./photon/adapter.js";
 import { PhotonLineAuthentication } from "./photon/cloud.js";
@@ -137,8 +139,8 @@ const DISCORD_GATEWAY_HEALTHY_SESSION_MS = 60_000;
 
 /** Public Paperclip provider ids. The Teams SDK name remains an internal detail. */
 export type ChatSdkProvider =
-  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon";
-type ChatSdkAdapterKey = "slack" | "github" | "discord" | "teams" | "telegram" | "imessage-photon";
+  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "nextcloud-local";
+type ChatSdkAdapterKey = "slack" | "github" | "discord" | "teams" | "telegram" | "imessage-photon" | "nextcloud-local";
 
 interface ProviderConfigBase {
   /** Agent-derived native bot display/mention name. */
@@ -213,6 +215,7 @@ export interface ResolvedPhotonChatConfig extends ProviderConfigBase {
   credentials: { allocation?: "dedicated" | "shared"; projectId: string; projectSecret: string; lineId: string; phoneNumber: string };
 }
 export type ResolvedChatSdkProviderConfig =
+  | { provider: "nextcloud-local"; userName: string; credentials: Record<string, string> }
   | ResolvedPhotonChatConfig
   | ResolvedSlackChatConfig
   | ResolvedGitHubChatConfig
@@ -469,6 +472,7 @@ export interface DiscordGatewayCallbackEvent extends ChatSdkCallbackEvent<Discor
  * Chat SDK event escape hatches; callers must never publish them directly.
  */
 export interface ChatSdkRuntimeCallbacks {
+  onNextcloudLocalRecovery?(): void;
   onPhotonEvent?(event: PhotonEvent): Promise<void>;
   onPhotonAssertOwned?(activeThreadId?: string): Promise<void>;
   onPhotonCheckpoint?(sequence: number): Promise<void>;
@@ -738,9 +742,9 @@ function installDiscordNativeCommands(
   const snowflake = (value: unknown): value is string =>
     typeof value === "string" && /^[1-9][0-9]{16,19}$/.test(value);
   const denied =
-    "This command is not available here. Open the Paperclip task or ask an operator to check your chat access.";
+    "This command is not available here. Open the Workturn task or ask an operator to check your chat access.";
   const unconfirmed =
-    "This command could not be confirmed. Check the Paperclip task before trying again.";
+    "This command could not be confirmed. Check the Workturn task before trying again.";
   discord.handleGatewayInteraction = async (interaction) => {
     if (!interaction.isChatInputCommand()) return await original(interaction);
     const startedAt = Date.now();
@@ -884,7 +888,7 @@ function assertDiscordAdapterCompatibility(adapter: Adapter, chat: Chat): void {
   const discord = adapter as unknown as DiscordAdapterInternals;
   if (discord.paperclipCompatibilityRevision !== "paperclip-discord-v6") {
     throw new DiscordAdapterCompatibilityError(
-      "Paperclip patch revision paperclip-discord-v6 is unavailable",
+      "Workturn patch revision paperclip-discord-v6 is unavailable",
     );
   }
   if (typeof discord.startGatewayListener !== "function") {
@@ -1359,6 +1363,7 @@ function createProviderAdapter(
 ): Adapter {
   const resolvedLogger = adapterLogger(logger);
   switch (config.provider) {
+    case "nextcloud-local": throw new Error("nextcloud-local requires scoped persistence");
     case "imessage-photon": throw new Error("Photon adapter requires scoped persistence");
     case "slack": {
       const adapterConfig: SlackAdapterConfig = {
@@ -2111,7 +2116,9 @@ export class ChatSdkEndpointRuntime {
       1,
       Math.min(options.webhookIngressTimeoutMs ?? 2_500, 10_000),
     );
-    this.adapter = options.providerConfig.provider === "imessage-photon"
+    this.adapter = options.providerConfig.provider === "nextcloud-local"
+      ? new NextcloudLocalAdapter(new NextcloudLocalClient(options.providerConfig.credentials), new NextcloudLocalState({ companyId: options.companyId, endpointId: options.endpointId }, options.persistence), options.providerConfig.userName, options.callbacks.onNextcloudLocalRecovery)
+      : options.providerConfig.provider === "imessage-photon"
       ? new PhotonChatAdapter(options.providerConfig.userName,
           new PhotonLineAuthentication(options.providerConfig.credentials, options.providerConfig.credentials.projectSecret),
           new PhotonState({ companyId: options.companyId, endpointId: options.endpointId }, options.persistence))
@@ -2420,7 +2427,7 @@ export class ChatSdkEndpointRuntime {
       responseDeadlineAt ?? Number.POSITIVE_INFINITY,
     );
     const retryableTimeout = () =>
-      new Response("Paperclip could not durably accept the event in time", {
+      new Response("Workturn could not durably accept the event in time", {
         status: 503,
         headers: {
           "content-type": "text/plain; charset=utf-8",
@@ -2481,7 +2488,7 @@ export class ChatSdkEndpointRuntime {
           return retryableTimeout();
       }
       if (response.ok && attempt.callbackError !== undefined) {
-        return new Response("Paperclip could not durably accept the event", {
+        return new Response("Workturn could not durably accept the event", {
           status: 503,
           headers: {
             "content-type": "text/plain; charset=utf-8",

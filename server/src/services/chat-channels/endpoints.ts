@@ -90,6 +90,7 @@ function providerSetupState(
   const step = endpoint.status === "active" ? "complete" : endpoint.setup.step;
   const rotationId: unknown = Reflect.get(endpoint.setup, "credentialRotationId");
   switch (endpoint.provider) {
+    case "nextcloud-local": return { step, providerUrl: "http://127.0.0.1:8080/", testStartedAt: endpoint.setup.testStartedAt } as const;
     case "speko":
       return { step, providerUrl: "https://platform.speko.ai/", webhookUrl } as const;
     case "imessage-photon": return { step, providerUrl: "https://photon.codes/", testStartedAt: endpoint.setup.testStartedAt } as const;
@@ -356,9 +357,10 @@ function providerSetupState(
         // destination toggle. Keep it closed until the operator explicitly
         // enables that surface, even when this process is running against a
         // database created before the column default was hardened.
+        allowDirectMessages: input.provider !== "nextcloud-local",
         requireAtMention: input.provider === "slack",
         allowGroupChats: !["microsoft-teams", "speko"].includes(input.provider),
-        allowUnlinkedPeople: !["slack", "imessage-photon", "speko"].includes(input.provider),
+        allowUnlinkedPeople: !["slack", "imessage-photon", "speko", "nextcloud-local"].includes(input.provider),
         capabilities: CAPABILITIES[input.provider],
         setup: {
           step: "provider_setup",

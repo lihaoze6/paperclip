@@ -487,12 +487,13 @@ function parseTelegramLifecycle(
 /**
  * Parse provider installation and membership events only after the native
  * adapter has verified the webhook. The returned effects contain no provider
- * credentials and are safe to persist in Paperclip's lifecycle ledger.
+ * credentials and are safe to persist in Workturn's lifecycle ledger.
  */
 export function parseChatProviderLifecycle(
   input: ParseChatProviderLifecycleInput,
 ): ChatProviderLifecycleEffect[] {
   switch (input.provider) {
+    case "nextcloud-local": return []; // Local Talk reach is checked by its adapter.
     case "speko":
       return []; // Voice lifecycle is reconciled against persisted sessions.
     case "imessage-photon": return []; // Authenticated gRPC events own lifecycle.

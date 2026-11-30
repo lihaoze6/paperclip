@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "providers": [
     {
+      "slug": "nextcloud-local",
+      "provider": "nextcloud-local",
+      "catalogVisible": true,
+      "localAsset": "/brands/apps/nextcloud-local.svg",
+      "darkAsset": "/brands/apps/nextcloud-local-dark.svg"
+    },
+    {
       "slug": "1password",
       "provider": "1Password",
       "catalogVisible": true,

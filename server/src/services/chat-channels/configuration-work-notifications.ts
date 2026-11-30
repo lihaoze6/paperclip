@@ -7,6 +7,7 @@ import { notifyDiscordCommandRegistration } from "./discord/command-work-notific
 
 export async function notifyChatEndpointConfiguration(transaction: object, endpoint: { id: string; provider: ChatProvider }) {
   if (endpoint.provider === "speko") await notifyVoiceChange(transaction, { kind: "endpoint", id: endpoint.id });
+  if (endpoint.provider === "nextcloud-local") await notifyDeliveryWork(transaction, DELIVERY_QUEUES.chatNextcloudLocalRecovery, endpoint.id);
   await notifyChatReceiver(transaction, endpoint);
   if (endpoint.provider === "github") {
     await notifyDeliveryWork(transaction, DELIVERY_QUEUES.connectionEvents);

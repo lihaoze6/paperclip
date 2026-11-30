@@ -4,6 +4,7 @@ import { completedGithubAction } from "./github/idle-history-proof.js";
 import { completedSlackAction } from "./slack/idle-history-proof.js";
 import { completedExpiredChatControl, completedQuestionFormAction } from "../chat-question-form-idle-proof.js";
 import { completedPhotonAction } from "./imessage-photon/idle-history-proof.js";
+import { completedNextcloudLocalPrompt } from "./nextcloud-local/idle-history-proof.js";
 import { completedDiscordAction } from "./discord/idle-history-proof.js";
 import { completedVoiceAction } from "../voice/idle-history-proof.js";
 import { completedTeamsAction } from "./microsoft-teams/idle-history-proof.js";
@@ -63,6 +64,7 @@ function completedAction(a: string): string {
         AND EXISTS (SELECT 1 FROM chat_publications p WHERE p.company_id = ${a}.company_id AND p.endpoint_id = ${a}.endpoint_id
           AND p.conversation_id = ${a}.conversation_id AND ${a}.provider_action_id = 'task-control-authorization:' || p.id::text
           AND ((p.state = 'published' AND p.published_at IS NOT NULL) OR p.state = 'cancelled'))
+      WHEN ${a}.kind = 'nextcloud_local_prompt' THEN (${completedNextcloudLocalPrompt(a)})
       ELSE (${[completedGithubAction, completedSlackAction, completedTelegramAction, completedTeamsAction, completedPhotonAction, completedDiscordAction, completedVoiceAction]
     .map(proof => `(${proof(a)})`).join(' OR ')}) END`;
 }

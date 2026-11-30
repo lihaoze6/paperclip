@@ -5,6 +5,8 @@ import { createSlackFormPublicationStage } from "./chat-channels/slack/form-publ
 import { withSlackCloudAcceptedAt, SlackCloudReceiptError } from "./chat-channels/slack/cloud-event.js";
 import { currentSlackFormOwnerBinding, withSlackFormSubmissionEvidence } from "./chat-channels/slack/cloud-forms.js";
 import { githubReviewCheckService } from "./chat-github-checks.js";
+import { createNextcloudLocalInteractions } from "./chat-channels/nextcloud-local/interactions.js";
+import { createNextcloudLocalRecovery } from "./chat-channels/nextcloud-local/recovery-work.js";
 import { createSlackCloudEventIngress } from "./chat-channels/slack/cloud-ingress.js";
 import { createSlackCloudEnrollment, stageSlackCloudEnrollmentIntent, registerSlackCloudEnrollmentOwner } from "./chat-channels/slack/cloud-enrollment.js";
 import { leasedChatProvider } from "./chat-channels/runtime/receiver-policy.js";
@@ -260,6 +262,7 @@ const REQUIRED_CREDENTIALS: Record<
   Exclude<ChatProvider, "github">,
   readonly string[]
 > = {
+  "nextcloud-local": ["baseUrl", "roomToken", "readerUser", "appPassword", "signingSecret", "botExternalId", "callbackUrl"],
   speko: ["apiKey", "signingSecret", "agentId"],
   "imessage-photon": ["projectSecret"],
   agentmail: [],
@@ -279,6 +282,7 @@ const SUPPORTED_GITHUB_WEBHOOK_EVENTS = new Set<string>([
 ]);
 
 const SUPPLIED_CREDENTIAL_KEYS: Record<ChatProvider, readonly string[]> = {
+  "nextcloud-local": ["baseUrl", "roomToken", "readerUser", "appPassword", "signingSecret", "botExternalId", "callbackUrl"],
   speko: ["apiKey", "signingSecret", "agentId"],
   "imessage-photon": ["projectSecret"],
   agentmail: [],
@@ -534,6 +538,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
     runtimeInitializations.size > 0 || runtime.hasUnsettledLifecycle() ? "present" : "none");
   const { recordCurrentMicrosoftTeamsRoute } = createTeamsRoutes(db, { runtime, runtimeCallbackEndpoint });
   const persistence = createChatSdkStatePersistence(db);
+  const nextcloudLocalRecovery = createNextcloudLocalRecovery(db, runtimeFor);
   const fetchImpl = options.fetch ?? globalThis.fetch;
   const { inspectPhotonCredentials, verifyPhotonCredentials } = createPhotonCredentialChecks(fetchImpl);
   const { hydrateSlackResourceLabel } = createSlackInventory(db, { endpointRecord, resolveCredentials: (...args) => resolveCredentials(...args), fetchImpl });
@@ -586,7 +591,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
   const { discordGatewayNotOwnedError, isDiscordGatewayNotOwnedError, releaseDiscordGatewayLeaseRow, stopDiscordGatewayOwnership, renewDiscordGatewayOwnershipForMessageAdmission, ensureDiscordGatewayRuntimeIsCurrent, acquireDiscordGatewayOwnership, discordGatewayRuntimeIsCurrent } = createChatReceiverOwnership(db, { runtime, runtimeVersions, runtimeCallbackEndpoint, redactError, leasedChatProvider, discordGatewayOwnerships, discordGatewayStopTasks, isShuttingDown: () => shuttingDown, isRuntimeInitializing: (endpointId, context) => { const pending = runtimeInitializations.get(endpointId); return pending?.context === context && pending.discordGatewayOwned; }, onStopped: id => receiverWork?.changed(id), get discordGatewayLeaseTtlMs() { return options.discordGatewayLeaseTtlMs; }, get discordGatewayLeaseRenewalIntervalMs() { return options.discordGatewayLeaseRenewalIntervalMs; }, get discordGatewayLeaseWaitMs() { return options.discordGatewayLeaseWaitMs; }, get renewDiscordGatewayLease() { return options.renewDiscordGatewayLease; } });
   const { receiveSdkMessages } = createChatSdkMessageReceiver({
     endpointRecord, processMessage,
-    ingressOnly: (provider) => provider === "imessage-photon"
+    ingressOnly: (provider) => provider === "nextcloud-local" || provider === "imessage-photon"
       ? PHOTON_MESSAGE_INGRESS_ONLY
       : options.deferWebhookProcessing === true,
   });
@@ -904,6 +909,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
   const { stageReceiptReaction, addReceiptReaction, processReceiptReaction, processPendingReceiptReactions } = createReceiptReactions(db, { endpointRecord, runtimeContextForRecord, withCredentialMutationLease, runtimeFor, fetchImpl, runtime, runtimeGeneration, credentialFingerprint, redactError, MAX_ERROR_TEXT, receiptReactionTransportBarrier: () => options.receiptReactionTransportBarrier?.() ?? Promise.resolve() });
   const { admitDiscordRootMention, discordRootThreadPending, reconcileDiscordRootThread, promoteDiscordRootReceipt } = createDiscordRootThreads(db, { ensureDiscordGatewayRuntimeIsCurrent, withCredentialMutationLease, runtimeCallbackEndpoint, lockCurrentPrincipalAuthorization, processMessage, redactError, scheduleConversationDrain, lifecycleRuntimeFence, runtimeFor, DISCORD_ROOT_THREAD_CONFIRMATION_DELAY_MS, discordRootThreadTransportBarrier: () => options.discordRootThreadTransportBarrier?.() ?? Promise.resolve() });
   const { handleDiscordGatewayEvent } = createDiscordGatewayEvents(db, { ensureDiscordGatewayRuntimeIsCurrent, discordGatewayRuntimeIsCurrent, runtimeCallbackRecord, runtimeCallbackEndpoint, applyProviderLifecycleEffect, runtimeGeneration, discordGatewayEventBarrier: (event) => options.discordGatewayEventBarrier?.(event) ?? Promise.resolve() });
+  const handleNextcloudLocalInteraction = createNextcloudLocalInteractions(db, { ensurePrincipal, requireCurrentExternalActionAuthorization, questionResponses });
   const { handlePhotonFailure, handlePhotonEvent } = createPhotonEvents(db, { runtimeCallbackRecord, runtimeCallbackEndpoint, invalidateRuntime, ensurePrincipal, requireCurrentExternalActionAuthorization, isExternalActionAuthorizationChange, scheduleMessageProcessing, processPendingPublications, questionResponses, redactError, renewDiscordGatewayOwnershipForMessageAdmission, handleSdkMessage });
   const { handleTelegramGenerationStopped, reserveTelegramPublicationDraft } = createTelegramPublicationDrafts(db, { runtimeCallbackRecord, runtimeCallbackEndpoint, runtimeFor, runtime, runtimeContexts, credentialFingerprint, authorizeRetainedChatSourcePublication });
   const { recordSlackFileUploadReceipt, stageSlackFilePublicationSuccess, processPendingSlackFileUploadReceipts, nextSlackReceiptAt } = createSlackFileReceipts(db, { endpointRecord, withCredentialMutationLease, runtimeCallbackEndpoint, nonDirectDestinationAllowed, runtimeFor, isExplicitOperatorPublication, recordExactOutboundPublicationLink });
@@ -1073,7 +1079,11 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
             concurrency: record.endpoint.concurrencyPolicy,
             enableDiscordGateway: discordOwnership !== null,
             callbacks: {
-              onMessage: (event) => handleSdkMessage(event, context),
+              onNextcloudLocalRecovery: record.endpoint.provider === "nextcloud-local" ? () => nextcloudLocalRecovery.changed(endpoint.id) : undefined,
+              onMessage: async (event) => {
+                if (event.provider === "nextcloud-local" && await handleNextcloudLocalInteraction(event, context)) return;
+                await handleSdkMessage(event, context, event.provider === "nextcloud-local" ? { receiptReactionSupported: false } : undefined);
+              },
               ...createPhotonRuntimeCallbacks(db, { endpointId: endpoint.id, connectionId: endpoint.connectionId, companyId: record.endpoint.companyId, assignedAgentId: record.endpoint.assignedAgentId, context, lineId: credentials.lineId, runtimeCallbackRecord, runtimeCallbackEndpoint, renewDiscordGatewayOwnershipForMessageAdmission }),
               onPhotonEvent: (event) => handlePhotonEvent(endpoint.id, event, context),
               onPhotonFailure: (error) => handlePhotonFailure(endpoint.id, error, context),
@@ -1883,13 +1893,13 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
         const filteredReason = !endpointAllowed
           ? "Connection is not active"
           : !destinationAllowed
-            ? "Destination is not enabled in Paperclip"
+            ? "Destination is not enabled in Workturn"
             : principalResolution.linkedDenied
-              ? "Linked Paperclip account is not currently permitted"
+              ? "Linked Workturn account is not currently permitted"
               : !principalAllowed
                 ? endpoint.allowUnlinkedPeople
                   ? "Endpoint sponsor can no longer authorize external guests"
-                  : "External identity must be linked to a Paperclip account"
+                  : "External identity must be linked to a Workturn account"
                 : "Message did not address the agent or an active task thread";
         await db.transaction(async (tx) => {
           await notifyChatDeliveryWork(tx);
@@ -2076,7 +2086,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
             : controlCommand === "new"
               ? isTelegramForumTopic
                 ? telegramForumControlResponse("new", taskLabel, Boolean(existingIssue), Boolean(existingConversation))
-                : "Send your request to start a new Paperclip task."
+                : "Send your request to start a new Workturn task."
               : existingConversation
                 ? isTelegramForumTopic
                   ? telegramForumControlResponse("close", taskLabel, Boolean(existingIssue), true)
@@ -2258,7 +2268,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
         }
         if (!conversation)
           throw conflict(
-            "Could not bind external conversation to a Paperclip task",
+            "Could not bind external conversation to a Workturn task",
           );
 
         const issue =
@@ -2347,7 +2357,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
                       type: "key_value",
                       label: "Authority",
                       value: taskUserId
-                        ? "Linked Paperclip user"
+                        ? "Linked Workturn user"
                         : "Sponsored external guest (restricted)",
                     },
                   ],
@@ -2503,11 +2513,11 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
                 : endpointStillAllowed
                   ? destinationStillAllowed
                     ? currentPrincipalAuthorization.linkedDenied
-                      ? "Linked Paperclip account is not currently permitted"
+                      ? "Linked Workturn account is not currently permitted"
                       : currentEndpoint.allowUnlinkedPeople
                         ? "Endpoint sponsor can no longer authorize external guests"
-                        : "External identity must be linked to a Paperclip account"
-                    : "Destination is not enabled in Paperclip"
+                        : "External identity must be linked to a Workturn account"
+                    : "Destination is not enabled in Workturn"
                   : "Connection is not active",
               updatedAt: filteredAt,
             })
@@ -3581,6 +3591,7 @@ return {
     registerTeamsConsentExpiryWork,
     registerCommandWork,
     registerReceiverWork,
+    registerNextcloudLocalRecoveryWork: nextcloudLocalRecovery.register,
     voice,
     authorizeFastResponse,
     slackRegistration,

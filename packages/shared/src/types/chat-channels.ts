@@ -14,6 +14,7 @@ export const CHAT_PROVIDERS = [
   "telegram",
   "speko",
   "agentmail",
+  "nextcloud-local",
   "imessage-photon",
 ] as const;
 export type ChatProvider = (typeof CHAT_PROVIDERS)[number];
