@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { EmailMessageCard } from "./EmailMessageCard";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ export function EmailTaskActivity({
   companyId: string;
   issueId: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const cache = useQueryClient();
   const threadKey = ["email-thread", companyId, issueId];
   const queryEnabled = Boolean(companyId && issueId) && !issueId.startsWith("chat:");
@@ -66,7 +68,7 @@ export function EmailTaskActivity({
       <QueryErrorState
         size="inline"
         error={threadView.error}
-        action="load email activity"
+        action={uiT("messages.loadEmailActivity_c154d0689f")}
         onRetry={threadView.retry}
         retrying={threadView.isFetching}
       />
@@ -84,6 +86,7 @@ function EmailDelivery({
   publication: EmailPublicationSummary;
   onResolved: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [messageId, setMessageId] = useState("");
   const resolve = useMutation({
     mutationFn: (outcome: "sent" | "failed") =>
@@ -94,35 +97,29 @@ function EmailDelivery({
     <div className="space-y-2 text-xs text-muted-foreground">
       {p.request && !p.providerMessageId && (
         <article
-          aria-label="Email send intent"
+          aria-label={uiT("messages.emailSendIntent_5cd558440d")}
           className={cn("task-context-notice space-y-3", ANALYTICS_MASK_CLASS)}
         >
-          <p className="font-semibold">{p.request.subject ?? "Email reply"}</p>
-          {p.request.to && <p>To: {p.request.to.join(", ")}</p>}
+          <p className="font-semibold">{p.request.subject ?? uiT("messages.emailReply_ef902e3860")}</p>
+          {p.request.to && <p>{uiT("messages.to_2b5fc5c94f")}{" "}{p.request.to.join(", ")}</p>}
           <div className="whitespace-pre-wrap break-words text-sm text-foreground">
             {p.request.text}
           </div>
         </article>
       )}
-      <p>
-        Email {p.outcome}
+      <p>{uiT("common.email")}{" "}{p.outcome}
         {p.error ? ` — ${p.error}` : ""}
       </p>
       {p.outcome === "uncertain" && (
         <details>
-          <summary className="cursor-pointer">
-            Resolve delivery after checking AgentMail
-          </summary>
+          <summary className="cursor-pointer">{uiT("messages.resolveDeliveryAfterChecking_457318724b")}</summary>
           <div className="space-y-2 py-2">
-            <p>
-              Confirm the outcome in AgentMail before resolving. This action
-              does not resend.
-            </p>
+            <p>{uiT("messages.confirmTheOutcomeIn_0e87040135")}</p>
             <Input
-              aria-label="Provider message ID"
+              aria-label={uiT("messages.providerMessageId_c250cfdf99")}
               value={messageId}
               onChange={(e) => setMessageId(e.target.value)}
-              placeholder="Provider message ID"
+              placeholder={uiT("messages.providerMessageId_c250cfdf99")}
             />
             <div className="flex gap-2">
               <Button
@@ -130,17 +127,13 @@ function EmailDelivery({
                 variant="outline"
                 disabled={!messageId || resolve.isPending}
                 onClick={() => resolve.mutate("sent")}
-              >
-                Confirm sent
-              </Button>
+              >{uiT("messages.confirmSent_a1913b58f2")}</Button>
               <Button
                 size="sm"
                 variant="outline"
                 disabled={resolve.isPending}
                 onClick={() => resolve.mutate("failed")}
-              >
-                Confirm not sent
-              </Button>
+              >{uiT("messages.confirmNotSent_e948b4c3c1")}</Button>
             </div>
             {resolve.isError && ( // query-error-ok: mutation result
               <p role="alert" className="text-destructive">

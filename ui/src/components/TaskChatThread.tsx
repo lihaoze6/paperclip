@@ -1,3 +1,5 @@
+import { pluralSuffix } from "@/i18n";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import {
   hasVisibleRunAnswer,
   LEGACY_WITHHELD_RUN_COMMENT,
@@ -7,6 +9,7 @@ import {
 import { preparationReceiptIds, runFileCardAttachments } from "./task-chat/image-resources";
 import { RunFileCardsContext } from "./task-chat/RunFileCardsContext";
 import type { ScrollingHistory } from "@/components/task-chat/TaskMessageScroller";
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
 import { TaskChatShimmerScope } from "@/components/task-chat/TaskChatShimmer";
 import { useRunnerSubmission } from "@/hooks/useRunnerSubmission";
 import { TaskChatLoadingShell } from "@/components/task-chat/TaskChatLoadingShell";
@@ -500,6 +503,7 @@ function durableInputLabel(
  * folded row. flag-OFF remains byte-for-byte IssueChatThread.
  */
 export function TaskChatThread(props: TaskChatThreadProps) {
+  const { t: uiT } = useUiTranslation();
   const coordinatorEnabled = useCoordinatorPresentation();
   const { status: connectionStatus } = useConnectivity();
   const { enabled: streamlinedPreference } = useStreamlinedUiEnabled();
@@ -1846,7 +1850,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             : source.status === "interrupted"
               ? `The run was interrupted${responseBoundary}.`
               : code === "native_provider_runtime_missing"
-                ? "The selected provider runtime is missing a required package. Reinstall or rebuild Paperclip with its bundled provider dependencies, restart the server, then test the agent's runtime before retrying."
+                ? "The selected provider runtime is missing a required package. Reinstall or rebuild Workturn with its bundled provider dependencies, restart the server, then test the agent's runtime before retrying."
               : code === "native_provider_approval_required"
                 ? "This operation requires approval, but this runner has no interactive approval handler. Review the operation and update the agent's permission setting before retrying."
                 : code === "native_provider_model_rejected"
@@ -2808,7 +2812,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
     input.kind === "durable"
       ? Boolean(input.interaction.dismissedAt) || dismissedInputIds.has(input.interaction.id) || dismissedInputIds.has(input.key)
       : dismissedInputIds.has(input.key), [dismissedInputIds]);
-  const [dismissError, setDismissError] = useState<string | null>(null);
+  const [dismissError, setDismissError, renderDismissErrorText] = useLocalizedTextState<string | null>(null);
   const latestUserComment = useMemo(() => comments
     .filter(comment => !comment.deletedAt && comment.authorUserId && !comment.authorAgentId && !comment.createdByRunId)
     .reduce<(typeof comments)[number] | null>((latest, comment) =>
@@ -3003,11 +3007,11 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           disabled={isInterrupting}
           onClick={() => void onInterruptQueued(runId)}
         >
-          {isInterrupting ? "Interrupting…" : "Interrupt"}
+          {isInterrupting ? uiT("messages.interrupting_3b4ddf08b8") : uiT("messages.interrupt_b625231412")}
         </Button>
       );
     },
-    [composerPause, interruptingQueuedRunId, onInterruptQueued],
+    [composerPause, interruptingQueuedRunId, onInterruptQueued, uiT],
   );
 
   const reopenToolReview = useCallback((interactionId: string) => {
@@ -3071,7 +3075,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
   const historyControl = props.historyControl ?? (
     props.compactHistory && props.onExpandHistory
     && (deferredTranscriptRunIds.size > 0 || logRuns.some((run) => truncatedRunIds?.has(run.id)))
-      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>More run output</Button>
+      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>{uiT("messages.moreRunOutput_0404cb36df")}</Button>
       : null
   );
   const renderBrief = useCallback(
@@ -3146,7 +3150,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   setTakeoverMode("normal");
                 }
               } catch (error) {
-                setDismissError(error instanceof Error ? error.message : "Unable to dismiss this request. Try again.");
+                setDismissError.fromSource((error instanceof Error ? { value: error.message } : { value: "Unable to dismiss this request. Try again.", key: "messages.unableToDismissThis_84c847e214" }));
               }
             })();
           },
@@ -3400,11 +3404,9 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   role="status"
                   className="absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-(--tc-shell-max-w) items-center gap-2 border border-border bg-background px-4 py-2 text-sm text-muted-foreground"
                 >
-                  {historyError ? "Some task history could not be loaded." : "Some task history is still loading."}
+                  {historyError ? uiT("messages.someTaskHistoryCould_5ab4957354") : uiT("messages.someTaskHistoryIs_c5d6fd360e")}
                   {historyError ? (
-                    <Button variant="ghost" size="sm" onClick={retryHistory}>
-                      Retry
-                    </Button>
+                    <Button variant="ghost" size="sm" onClick={retryHistory}>{uiT("common.retry")}</Button>
                   ) : null}
                 </div>
               ) : null}
@@ -3437,7 +3439,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           </div>
                         ) : null}
                         <div role={historyPending ? "status" : undefined} className="px-3 py-10 text-center text-sm text-muted-foreground">
-                          {historyPending ? "Loading task history…" : emptyMessage}
+                          {historyPending ? uiT("messages.loadingTaskHistory_ac0617d900") : emptyMessage}
                         </div>
                         {bottomBlockerLinks ? (
                           <div
@@ -3556,9 +3558,9 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                                 : null) ||
                                               (tailStatus === "failed"
                                                 ? linkedRunMetaById.get(tailRunId ?? "")?.errorCode?.startsWith("workspace_git_scan_")
-                                                  ? "Workspace setup failed before the agent started."
-                                                  : "This run stopped before a response was available. Review the task’s connection or recovery action below."
-                                                : "Waiting for transcript...")
+                                                  ? uiT("messages.workspaceSetupFailedBefore_619a14c668")
+                                                  : uiT("messages.thisRunStoppedBefore_e432c4b12d")
+                                                : uiT("messages.waitingForTranscript_8f7d4ad656"))
                                         }
                                       />
                                     </TaskChatShimmerScope>
@@ -3601,7 +3603,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                 {prepareInitialContent ? (
                   <>
                     {composerAccessory}
-                    {dismissError ? <p role="alert" className="text-sm text-destructive">{dismissError}</p> : null}
+                    {dismissError ? <p role="alert" className="text-sm text-destructive">{renderDismissErrorText(dismissError)}</p> : null}
                     {tailTurnStatus ? (
                       <TaskChatTurnStatusIsland
                         key={tailRunId ?? "turn-status"}
@@ -3703,7 +3705,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                             pendingReminderInputs.length > 0
                               ? {
                                   count: pendingReminderInputs.length,
-                                  label: `${pendingReminderInputs.length} pending input${pendingReminderInputs.length === 1 ? "" : "s"}`,
+                                  label: `${pendingReminderInputs.length} pending input${pluralSuffix(pendingReminderInputs.length)}`,
                                   onOpen: openPendingTakeover,
                                 }
                               : null

@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useId, useState, type ReactNode } from "react";
 import {
   ChevronDown,
@@ -112,10 +114,11 @@ function formatTimestamp(ts: string) {
 }
 
 function MetadataRow({ row, tone }: { row: SystemNoticeMetadataRow; tone: ToneTokens }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="grid grid-cols-(--gtc-8) gap-x-3 gap-y-0.5 px-3 py-1.5 text-xs">
       <div className="truncate text-(length:--text-micro) font-medium uppercase tracking-(--tracking-label) text-muted-foreground">
-        {row.label}
+        {localizedLabel(row)}
       </div>
       <div className="min-w-0 break-words text-foreground/90">
         {(() => {
@@ -248,6 +251,7 @@ export function SystemNotice({
   timestamp,
   className,
 }: SystemNoticeProps) {
+  const { t: uiT } = useUiTranslation();
   const tokens = TONE_TOKENS[tone];
   const ToneIcon = tokens.icon;
   const [open, setOpen] = useState(detailsDefaultOpen);
@@ -294,11 +298,11 @@ export function SystemNotice({
                     href={source.href}
                     className="rounded-sm font-medium normal-case tracking-normal text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                   >
-                    {source.label}
+                    {localizedLabel(source)}
                   </a>
                 ) : (
                   <span className="font-medium normal-case tracking-normal text-muted-foreground">
-                    {source.label}
+                    {localizedLabel(source)}
                   </span>
                 )}
               </>
@@ -326,7 +330,7 @@ export function SystemNotice({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             )}
           >
-            <span>{open ? "Hide details" : "Details"}</span>
+            <span>{open ? uiT("common.hideDetails") : uiT("common.details")}</span>
             <ChevronDown
               className={cn(
                 "h-3.5 w-3.5 transition-transform duration-150",

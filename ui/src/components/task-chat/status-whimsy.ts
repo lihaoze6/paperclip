@@ -1,7 +1,7 @@
 /**
  * Whimsical gerunds for the live status pill when the label carries no real
- * signal ("Running"/"Working"). Two curated pools: Paperclip's analog-office
- * vocabulary (led by the "Clipping" brand nod) and Claude-Code-style whimsy.
+ * signal ("Running"/"Working"). Two curated pools: Workturn's analog-office
+ * vocabulary (led by the "Turning" brand nod) and Claude-Code-style whimsy.
  * Every word is chosen to still read sensibly after-the-fact — a settled turn
  * that once said "Collating…" shouldn't feel like a lie.
  *
@@ -10,11 +10,11 @@
  * ~10s of elapsed run time.
  */
 
-/** Paperclip / analog-office pool — "Clipping" is the guaranteed brand nod.
+/** Workturn / analog-office pool — "Turning" is the guaranteed brand nod.
  * Board-curated round 2 (PAP-349): dropped Cataloguing / Carbon-copying /
  * Archiving, added the workshop-and-whiteboard verbs. */
 export const ANALOG_OFFICE_WORDS: readonly string[] = [
-  "Clipping",
+  "Turning",
   "Organizing",
   "Sorting",
   "Synthesizing",

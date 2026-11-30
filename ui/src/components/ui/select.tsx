@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import * as React from "react"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
@@ -51,6 +53,7 @@ export function SelectPopover({
   onCloseAutoFocus?: React.ComponentProps<typeof PopoverContent>["onCloseAutoFocus"];
   children?: React.ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [localOpen, setLocalOpen] = React.useState(false);
   const open = controlledOpen ?? localOpen;
   const setOpen = (next: boolean) => {
@@ -103,7 +106,7 @@ export function SelectPopover({
             {option.group && option.group !== options[index - 1]?.group && <div className="px-2 py-1 text-xs text-muted-foreground">{option.group}</div>}
             <SelectPopoverItem data-value={option.value} selected={option.value === value}
             disabled={option.disabled} onClick={() => { if (option.value !== value) onValueChange?.(option.value); setOpen(false); }}>
-            <span className="min-w-0 truncate">{option.label}</span>
+            <span className="min-w-0 truncate">{localizedLabel(option)}</span>
             {option.suffix}
           </SelectPopoverItem></React.Fragment>)}
         </div>}

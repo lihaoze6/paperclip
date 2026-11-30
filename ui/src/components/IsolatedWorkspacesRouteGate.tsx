@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Outlet } from "@/lib/router";
 import { CompanyHomeRedirect } from "@/components/CompanyHomeRedirect";
@@ -22,6 +23,7 @@ import { queryKeys } from "@/lib/queryKeys";
  * there is no flag to redirect on.
  */
 export function IsolatedWorkspacesRouteGate() {
+  const { t: uiT } = useUiTranslation();
   const query = useQuery({
     queryKey: queryKeys.instance.experimentalSettings,
     queryFn: () => instanceSettingsApi.getExperimental(),
@@ -34,7 +36,7 @@ export function IsolatedWorkspacesRouteGate() {
         <QueryErrorState
           size="page"
           error={view.error}
-          action="load workspaces"
+          action={uiT("messages.loadWorkspaces_71cd415469")}
           onRetry={view.retry}
           retrying={view.isFetching}
         />

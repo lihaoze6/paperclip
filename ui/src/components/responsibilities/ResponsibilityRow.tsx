@@ -19,6 +19,7 @@ import { AreaRadioItems, useMoveToArea } from "./MoveToArea";
 import { ResponsibilityHealthBadge } from "./ResponsibilityHealthBadge";
 import { AgentsWorkingLabel } from "./AgentsWorking";
 import { WorkSignalList } from "./WorkSignalList";
+import { useTranslation } from "@/i18n";
 
 type AreaRef = Pick<ResponsibilityArea, "id" | "title" | "status">;
 
@@ -41,6 +42,7 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
   areas,
   now,
 }: ResponsibilityRowProps) {
+  const { t } = useTranslation();
   const { rollup } = responsibility;
   const letGo = responsibility.status === "let_go";
   const signals = topWorkSignals(rollup);
@@ -59,14 +61,14 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
             {responsibility.title}
           </Link>
           <ResponsibilityHealthBadge health={rollup.health} overridden={rollup.healthOverridden} />
-          {letGo ? <span className="text-xs text-muted-foreground">Let go</span> : null}
+          {letGo ? <span className="text-xs text-muted-foreground">{t("messages.letGo_afa4294dc1")}</span> : null}
         </div>
         <p className="text-sm text-muted-foreground">{rollup.statusSentence}</p>
         {signals.length > 0 ? (
           <WorkSignalList signals={signals} size="xs" responsibilityHref={responsibilityPath} className="pt-1" />
         ) : null}
         {move.error ? (
-          <p role="alert" className="text-xs text-destructive">Couldn’t move it. {describeError(move.error).body}</p>
+          <p role="alert" className="text-xs text-destructive">{t("messages.couldnTMoveIt_e4b74a588c")} {describeError(move.error).body}</p>
         ) : null}
       </div>
       <MetricGlance metric={rollup.metric} health={rollup.health} now={now} className="md:w-48 md:shrink-0" />
@@ -74,13 +76,13 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
         <AgentsWorkingLabel agentIds={agentIdsFromSignals(rollup)} agentsById={agentsById} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon-xs" variant="ghost" aria-label={`More for ${responsibility.title}`}>
+            <Button size="icon-xs" variant="ghost" aria-label={t("messages.moreForName_68c2b899d2", { name: responsibility.title })}>
               <MoreHorizontal aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger disabled={move.isPending}>Move to area</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger disabled={move.isPending}>{t("messages.moveToArea_d93b026f71")}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-(--sz-50vh) overflow-y-auto">
                 <AreaRadioItems
                   areas={areas}

@@ -12,6 +12,8 @@ import { queryKeys } from "@/lib/queryKeys";
 import { documentDisplayTitle } from "@/lib/issue-artifacts";
 import { createIssueDetailPath } from "@/lib/issueDetailBreadcrumb";
 import { Link, useLocation } from "@/lib/router";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 type HeadingNode = { type: string; value?: string; children?: HeadingNode[] };
 
@@ -56,6 +58,7 @@ export function TaskDocumentPanel({
   documentIssueId?: string;
   currentIssueId?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const location = useLocation();
   const [annotationPanelOpen, setAnnotationPanelOpen] = useState(false);
   const query = useQuery<IssueDocument | null>({
@@ -85,15 +88,13 @@ export function TaskDocumentPanel({
   if (query.isLoading || view.kind === "reconnecting") {
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        Loading document…
-      </div>
+        <Loader2 className="size-4 animate-spin" aria-hidden />{uiT("messages.loadingDocument_d71a0adaa5")}</div>
     );
   }
   if (view.kind === "error") {
     return (
       <div className="py-6">
-        <QueryErrorState error={query.error} action="load the document" onRetry={view.retry} retrying={view.isFetching} />
+        <QueryErrorState error={query.error} action={uiT("messages.loadTheDocument_82b33a5f8a")} onRetry={view.retry} retrying={view.isFetching} />
       </div>
     );
   }
@@ -102,9 +103,9 @@ export function TaskDocumentPanel({
       <div className="flex items-start gap-3 py-8 text-sm" role="status">
         <FileQuestion className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="space-y-1">
-          <p className="font-medium">{revisionId ? "Reviewed revision unavailable" : "Document no longer available"}</p>
+          <p className="font-medium">{revisionId ? uiT("messages.reviewedRevisionUnavailable_a189552a82") : uiT("messages.documentNoLongerAvailable_d368fef9fa")}</p>
           <p className="text-muted-foreground">
-            {revisionId ? "The exact reviewed revision could not be found. The current version has not been substituted." : "Close this tab or choose another document."}
+            {revisionId ? uiT("messages.theExactReviewedRevision_cf438729e9") : uiT("messages.closeThisTabOr_be3fcdc9c6")}
           </p>
         </div>
       </div>
@@ -116,15 +117,15 @@ export function TaskDocumentPanel({
       <header className="space-y-1">
         {!hasMatchingHeading ? <h2 className="text-lg font-semibold">{title}</h2> : null}
         <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-          <span>{`Revision ${document.latestRevisionNumber ?? 1}`}</span>
+          <span>{uiT("messages.revision_86873588d0", { value0: document.latestRevisionNumber ?? 1 })}</span>
           <span aria-hidden>·</span>
-          <span>{`Updated ${new Date(document.updatedAt).toLocaleString()}`}</span>
+          <span>{uiT("messages.updated_8f124f40e9", { value0: new Date(document.updatedAt).toLocaleString() })}</span>
           {!revisionId ? <DocumentAnnotationsCountChip
             issueId={issueId}
             docKey={document.key}
             panelOpen={annotationPanelOpen}
             onToggle={() => setAnnotationPanelOpen((open) => !open)}
-          /> : <span>· Reviewed version</span>}
+          /> : <span>{uiT("messages.reviewedVersion_36363885f6")}</span>}
         </div>
       </header>
       {document.body.trim() ? (
@@ -146,7 +147,7 @@ export function TaskDocumentPanel({
           </DocumentMarkdownBody>
         </IssueDocumentAnnotations>
       ) : (
-        <p className="text-sm text-muted-foreground">Document is empty.</p>
+        <p className="text-sm text-muted-foreground">{uiT("common.documentIsEmpty")}</p>
       )}
     </article>
   );

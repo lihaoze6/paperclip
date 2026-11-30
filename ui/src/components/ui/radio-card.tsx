@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n";
+import { localizedDescription } from "@/i18n/labels";
 import * as React from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -5,7 +7,9 @@ import { cn } from "@/lib/utils";
 export type RadioCardOption = {
   value: string;
   title: string;
+  titleKey?: string;
   description?: string;
+  descriptionKey?: string;
   icon?: React.ReactNode;
   accessibleLabel?: string;
   tooltip?: string;
@@ -94,6 +98,7 @@ export function RadioCardGroup({
   disabled?: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
     const idx = options.findIndex((option) => option.value === value);
@@ -131,8 +136,8 @@ export function RadioCardGroup({
         <RadioCard
           key={option.value}
           selected={option.value === value}
-          title={option.title}
-          description={option.description}
+          title={option.titleKey ? t(option.titleKey, { defaultValue: option.title }) : option.title}
+          description={localizedDescription(option)}
           icon={option.icon}
           tooltip={option.tooltip}
           aria-label={option.accessibleLabel}

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Agent } from "@paperclipai/shared";
 import { AgentIdentityChipContent, agentIdentityChipClass } from "@/components/agents/AgentIdentityChip";
@@ -31,6 +32,7 @@ export function fitReports(widths: number[], available: number, gap: number, mor
 }
 
 export function AgentDirectReports({ reports }: { reports: Agent[] }) {
+  const { t: uiT } = useUiTranslation();
   const listRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(reports.length);
@@ -72,13 +74,10 @@ export function AgentDirectReports({ reports }: { reports: Agent[] }) {
         ))}
         {hidden > 0 ? (
           <button type="button" className={toggleClass} onClick={() => setExpanded(true)}>
-            +{hidden} more
-          </button>
+            +{hidden}{" "}{uiT("messages.more_187897ce0a")}</button>
         ) : null}
         {expanded && shown < reports.length ? (
-          <button type="button" className={toggleClass} onClick={() => setExpanded(false)}>
-            Show less
-          </button>
+          <button type="button" className={toggleClass} onClick={() => setExpanded(false)}>{uiT("common.showLess")}</button>
         ) : null}
       </div>
       <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
@@ -88,7 +87,7 @@ export function AgentDirectReports({ reports }: { reports: Agent[] }) {
               <AgentIdentityChipContent agent={report} />
             </span>
           ))}
-          <span>+{reports.length} more</span>
+          <span>+{reports.length}{" "}{uiT("messages.more_187897ce0a")}</span>
         </div>
       </div>
     </div>

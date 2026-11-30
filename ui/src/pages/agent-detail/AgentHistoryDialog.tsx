@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -76,6 +77,7 @@ export function AgentHistoryDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [pending, setPending] = useState<AgentConfigRevision | null>(null);
@@ -106,21 +108,21 @@ export function AgentHistoryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-(--agent-detail-dialog-max-h) flex-col gap-5 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="text-base">Agent history</DialogTitle>
-          <DialogDescription>Every saved change to {agent.name}&rsquo;s identity and configuration. Restore any version.</DialogDescription>
+          <DialogTitle className="text-base">{uiT("messages.agentHistory_9679fc2fd7")}</DialogTitle>
+          <DialogDescription>{uiT("messages.everySavedChangeTo_4088f34e07")}{" "}{agent.name}{uiT("messages.sIdentityAndConfiguration_372a9e7a3f")}</DialogDescription>
         </DialogHeader>
         {error ? (
-          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Could not load agent history."}</p>
+          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : uiT("messages.couldNotLoadAgent_1aa4228d5a")}</p>
         ) : isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">Loading agent history…</p>
+          <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingAgentHistory_3c2aeff397")}</p>
         ) : (revisions ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">No saved changes yet.</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.noSavedChangesYet_7749bed6bf")}</p>
         ) : (
           <div className="min-h-0 overflow-y-auto rounded-lg border border-border">
             <div className={`${agentTableHeadClass} grid-cols-(--agent-detail-history-cols)`}>
-              <span>Configuration</span>
-              <span>Team member</span>
-              <span>Date configured</span>
+              <span>{uiT("common.configuration")}</span>
+              <span>{uiT("messages.teamMember_8062dbb50d")}</span>
+              <span>{uiT("messages.dateConfigured_dbbca0b90c")}</span>
               <span aria-hidden />
             </div>
             {(revisions ?? []).map((revision) => (
@@ -149,9 +151,7 @@ export function AgentHistoryDialog({
                   }}
                   disabled={rollback.isPending}
                 >
-                  <RotateCcw />
-                  Restore
-                </Button>
+                  <RotateCcw />{uiT("common.restore")}</Button>
               </div>
             ))}
           </div>
@@ -163,17 +163,17 @@ export function AgentHistoryDialog({
       <AlertDialog open={pending !== null} onOpenChange={(next) => (next ? undefined : setPending(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore this version?</AlertDialogTitle>
+            <AlertDialogTitle>{uiT("messages.restoreThisVersion_2bfce226cd")}</AlertDialogTitle>
             <AlertDialogDescription>
               {pending
-                ? `Continuing will restore ${agent.name}’s identity and configuration to the version saved on ${formatDate(pending.createdAt)}. Anything changed since then will be replaced. The current version stays in Agent history.`
+                ? uiT("messages.continuingWillRestoreS_e203edcead", { value0: agent.name, value1: formatDate(pending.createdAt) })
                 : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {pending ? (
             <div className="flex flex-col gap-2 rounded-lg bg-(--agent-detail-tile) p-4">
               <span className="text-xs text-muted-foreground">
-                {formatDate(pending.createdAt)} · By: {authorOf(pending)}
+                {formatDate(pending.createdAt)}{" "}{uiT("messages.by_73e9b787a2")}{" "}{authorOf(pending)}
               </span>
               <span className="text-sm text-foreground">{revisionSummary(pending)}</span>
               {pending.changedKeys.length > 0 ? (
@@ -191,7 +191,7 @@ export function AgentHistoryDialog({
             <p role="alert" className="text-sm text-destructive">{restoreError}</p>
           ) : null}
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{uiT("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={rollback.isPending}
               onClick={(event) => {
@@ -200,7 +200,7 @@ export function AgentHistoryDialog({
               }}
             >
               <RotateCcw />
-              {rollback.isPending ? "Restoring…" : "Restore version"}
+              {rollback.isPending ? uiT("messages.restoring_5a4918e020") : uiT("messages.restoreVersion_523c5d0e94")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -18,6 +19,7 @@ import { useReviewQueue } from "./useReviewCount";
  * "Needs attention"; decisions live here.
  */
 export function AppsReview() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const queue = useReviewQueue();
@@ -31,7 +33,7 @@ export function AppsReview() {
   }, [setBreadcrumbs]);
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to review approvals.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_85763bcfb3")}</div>;
   }
 
   return (

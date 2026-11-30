@@ -20,7 +20,7 @@ const PAPERCLIP_MARK_PATH =
  */
 export function PaperclipLockup({
   decorative = false,
-  title = "Paperclip",
+  title = "Workturn",
   className,
   ...rest
 }: PaperclipLockupProps) {
@@ -28,7 +28,7 @@ export function PaperclipLockup({
     <svg
       {...rest}
       className={className}
-      viewBox="22.5 22.5 121 27"
+      viewBox="0 0 154 32"
       fill="currentColor"
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}

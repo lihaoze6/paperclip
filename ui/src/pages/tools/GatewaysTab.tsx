@@ -20,6 +20,9 @@ import { LoadingState, RelativeTime, ToolsPageHeader } from "./shared";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 type CreateGatewayDraft = {
   name: string;
@@ -117,6 +120,7 @@ function buildTokenExpiresAt(value: string) {
 }
 
 export function GatewaysTab({ companyId }: { companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const [creating, setCreating] = useState(false);
@@ -175,11 +179,11 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
     onSuccess: async (gateway) => {
       setCreateDraft({ name: "", description: "", profileId: activeProfiles[0]?.id ?? "" });
       setCreating(false);
-      pushToast({ title: "Gateway created", body: gateway.name, tone: "success" });
+      pushToast({ title: "Gateway created", titleKey: "messages.gatewayCreated_bf088b7fd8", body: gateway.name, tone: "success" });
       await invalidateGateways();
     },
     onError: (error) => {
-      pushToast({ title: "Gateway was not created", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "Gateway was not created", titleKey: "messages.gatewayWasNotCreated_449e74ea73", body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -198,11 +202,11 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
       setCreatedTokens((current) => ({ ...current, [token.gatewayId]: token }));
       setIssuingGatewayId(null);
       setTokenDrafts((current) => ({ ...current, [token.gatewayId]: defaultTokenDraft() }));
-      pushToast({ title: "Token issued", body: `${token.name} was created. Copy it now; it will not be shown again.`, tone: "success" });
+      pushToast({ title: "Token issued", titleKey: "messages.tokenIssued_819e5d266a", body: `${token.name} was created. Copy it now; it will not be shown again.`, tone: "success" });
       await invalidateGateways();
     },
     onError: (error) => {
-      pushToast({ title: "Token was not issued", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "Token was not issued", titleKey: "messages.tokenWasNotIssued_2f956f6dd2", body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -210,20 +214,20 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
     mutationFn: (tokenId: string) => toolsApi.revokeGatewayToken(companyId, tokenId),
     onSuccess: async (token) => {
       setConfirmingRevokeTokenId(null);
-      pushToast({ title: "Token revoked", body: token.name, tone: "success" });
+      pushToast({ title: "Token revoked", titleKey: "messages.tokenRevoked_cd7e9dbe5e", body: token.name, tone: "success" });
       await invalidateGateways();
     },
     onError: (error) => {
-      pushToast({ title: "Token was not revoked", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "Token was not revoked", titleKey: "messages.tokenWasNotRevoked_bae52f7107", body: describeError(error).body, tone: "error" });
     },
   });
 
   async function copyText(value: string, label: string) {
     try {
       await copyTextToClipboard(value);
-      pushToast({ title: "Copied to clipboard", body: label, tone: "success" });
+      pushToast({ title: "Copied to clipboard", titleKey: "messages.copiedToClipboard_d37078fe6a", body: label, tone: "success" });
     } catch (error) {
-      pushToast({ title: "Copy failed", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "Copy failed", titleKey: "messages.copyFailed_5b50e7a693", body: describeError(error).body, tone: "error" });
     }
   }
 
@@ -240,7 +244,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
   function submitCreateGateway(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!createDraft.profileId) {
-      pushToast({ title: "Pick a profile", body: "A gateway needs an access profile before it can be created.", tone: "warn" });
+      pushToast({ title: "Pick a profile", titleKey: "messages.pickAProfile_e705084c80", body: "A gateway needs an access profile before it can be created.", bodyKey: "messages.aGatewayNeedsAn_5f1de4873c", tone: "warn" });
       return;
     }
     createGatewayMutation.mutate();
@@ -250,18 +254,18 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
     event.preventDefault();
     const draft = tokenDrafts[gatewayId] ?? defaultTokenDraft();
     if (draft.allowedActions.length === 0) {
-      pushToast({ title: "Pick token actions", body: "Gateway tokens need at least one allowed MCP action.", tone: "warn" });
+      pushToast({ title: "Pick token actions", titleKey: "messages.pickTokenActions_7f05413be1", body: "Gateway tokens need at least one allowed MCP action.", bodyKey: "messages.gatewayTokensNeedAt_1b30a64439", tone: "warn" });
       return;
     }
     createTokenMutation.mutate(gatewayId);
   }
 
-  if (gatewaysQuery.isLoading || gatewaysView.kind === "reconnecting") return <LoadingState label="Loading gateways..." />;
+  if (gatewaysQuery.isLoading || gatewaysView.kind === "reconnecting") return <LoadingState label={uiT("messages.loadingGateways_ed4b4d36ec")} />;
   if (gatewaysView.kind === "error") {
     return (
       <QueryErrorState
         error={gatewaysQuery.error}
-        action="load gateways"
+        action={uiT("messages.loadGateways_7ede726f46")}
         onRetry={gatewaysView.retry}
         retrying={gatewaysView.isFetching}
       />
@@ -276,8 +280,8 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <ToolsPageHeader
-          title="Named MCP gateways"
-          description="Stable endpoints for external clients that use the same profiles, rules, and audit trail as agent tool access."
+          title={uiT("messages.namedMcpGateways_62ac58f590")}
+          description={uiT("messages.stableEndpointsForExternal_d79cfff71f")}
         />
         <Button
           type="button"
@@ -288,26 +292,24 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
           }}
           disabled={profileLoading}
         >
-          <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Create gateway
-        </Button>
+          <Plus className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.createGateway_f1d4a6bb0e")}</Button>
       </div>
 
       {creating ? (
         <form className="space-y-3 rounded-md border border-border p-4" onSubmit={submitCreateGateway}>
           <div className="grid gap-3 md:grid-cols-(--gtc-60)">
             <label className="space-y-1.5 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Gateway name</span>
+              <span className="text-xs font-medium text-muted-foreground">{uiT("messages.gatewayName_51b04389b8")}</span>
               <input
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 value={createDraft.name}
                 onChange={(event) => setCreateDraft((current) => ({ ...current, name: event.target.value }))}
-                placeholder="Engineering laptops"
+                placeholder={uiT("messages.engineeringLaptops_2256176586")}
                 required
               />
             </label>
             <label className="space-y-1.5 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Access profile</span>
+              <span className="text-xs font-medium text-muted-foreground">{uiT("messages.accessProfile_0ffe9da7f6")}</span>
               <select
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 value={createDraft.profileId}
@@ -316,7 +318,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                 disabled={activeProfiles.length === 0}
               >
                 <option value="" disabled>
-                  {profileLoading ? "Loading profiles..." : "Choose a profile"}
+                  {profileLoading ? uiT("messages.loadingProfiles_12a7541833") : uiT("messages.chooseAProfile_416c3478ef")}
                 </option>
                 {activeProfiles.map((profile) => (
                   <option key={profile.id} value={profile.id}>
@@ -327,32 +329,28 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
             </label>
           </div>
           <label className="space-y-1.5 text-sm">
-            <span className="text-xs font-medium text-muted-foreground">Description</span>
+            <span className="text-xs font-medium text-muted-foreground">{uiT("common.description")}</span>
             <textarea
               className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               value={createDraft.description}
               onChange={(event) => setCreateDraft((current) => ({ ...current, description: event.target.value }))}
-              placeholder="Who this endpoint is for and when it should be rotated."
+              placeholder={uiT("messages.whoThisEndpointIs_1f1384e32c")}
             />
           </label>
           {activeProfiles.length === 0 && !profileLoading ? (
-            <p className="text-xs text-muted-foreground">Create an access profile before adding a gateway.</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.createAnAccessProfile_f6cca9f9f0")}</p>
           ) : null}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setCreating(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setCreating(false)}>{uiT("common.cancel")}</Button>
             <Button type="submit" size="sm" disabled={createDisabled || !createDraft.name.trim() || !createDraft.profileId}>
-              {createGatewayMutation.isPending ? "Creating..." : "Create gateway"}
+              {createGatewayMutation.isPending ? uiT("common.creating") : uiT("messages.createGateway_f1d4a6bb0e")}
             </Button>
           </div>
         </form>
       ) : null}
 
       {gateways.length === 0 ? (
-        <div className="rounded-md border border-dashed border-border p-5 text-sm text-muted-foreground">
-          No named gateways yet. Create one here, then issue a token for the client that will connect to it.
-        </div>
+        <div className="rounded-md border border-dashed border-border p-5 text-sm text-muted-foreground">{uiT("messages.noNamedGatewaysYet_77cd75426c")}</div>
       ) : (
         <div className="divide-y divide-border rounded-md border border-border">
           {gateways.map((gateway) => {
@@ -377,13 +375,9 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={() => void copyText(endpoint, "Gateway endpoint")}>
-                      <Copy className="mr-1.5 h-3.5 w-3.5" />
-                      Copy endpoint
-                    </Button>
+                      <Copy className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.copyEndpoint_ae2b823a01")}</Button>
                     <Button type="button" variant="outline" size="sm" onClick={() => startIssuing(gateway.id)}>
-                      <KeyRound className="mr-1.5 h-3.5 w-3.5" />
-                      Issue token
-                    </Button>
+                      <KeyRound className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.issueToken_3f03f9be7b")}</Button>
                   </div>
                 </div>
 
@@ -393,23 +387,23 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
 
                 <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <dt className="text-xs font-medium text-muted-foreground">Owner</dt>
+                    <dt className="text-xs font-medium text-muted-foreground">{uiT("common.owner")}</dt>
                     <dd className="mt-0.5 text-foreground">{formatOwner(gateway, agentNames)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-medium text-muted-foreground">Scope</dt>
+                    <dt className="text-xs font-medium text-muted-foreground">{uiT("common.scope")}</dt>
                     <dd className="mt-0.5 text-foreground">{formatScope(gateway, projectNames, agentNames)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-medium text-muted-foreground">Allowed tools</dt>
+                    <dt className="text-xs font-medium text-muted-foreground">{uiT("common.allowedTools")}</dt>
                     <dd className="mt-0.5 text-foreground">
-                      {profile ? `${formatAllowedTools(profile)} via ${profile.name}` : `Profile ${shortId(gateway.profileId)}`}
+                      {profile ? uiT("messages.via_d607145ecf", { value0: formatAllowedTools(profile), value1: profile.name }) : uiT("messages.profile_5bdc7c33f2", { value0: shortId(gateway.profileId) })}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-medium text-muted-foreground">Last activity</dt>
+                    <dt className="text-xs font-medium text-muted-foreground">{uiT("messages.lastActivity_06475633ed")}</dt>
                     <dd className="mt-0.5 text-foreground">
-                      {lastActivity ? <RelativeTime value={lastActivity} /> : "Never used"}
+                      {lastActivity ? <RelativeTime value={lastActivity} /> : uiT("messages.neverUsed_24d3236c3a")}
                     </dd>
                   </div>
                 </dl>
@@ -418,7 +412,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                   <form className="space-y-3 rounded-md border border-border p-3" onSubmit={(event) => submitCreateToken(event, gateway.id)}>
                     <div className="grid gap-3 md:grid-cols-2">
                       <label className="space-y-1.5 text-sm">
-                        <span className="text-xs font-medium text-muted-foreground">Token name</span>
+                        <span className="text-xs font-medium text-muted-foreground">{uiT("messages.tokenName_2e4186244b")}</span>
                         <input
                           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                           value={tokenDraft.name}
@@ -428,12 +422,12 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                               [gateway.id]: { ...tokenDraft, name: event.target.value },
                             }))
                           }
-                          placeholder="Dotta's MacBook"
+                          placeholder={uiT("messages.dottaSMacbook_a2d8cd4f02")}
                           required
                         />
                       </label>
                       <label className="space-y-1.5 text-sm">
-                        <span className="text-xs font-medium text-muted-foreground">Client label</span>
+                        <span className="text-xs font-medium text-muted-foreground">{uiT("messages.clientLabel_e661202864")}</span>
                         <input
                           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                           value={tokenDraft.clientLabel}
@@ -443,14 +437,14 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                               [gateway.id]: { ...tokenDraft, clientLabel: event.target.value },
                             }))
                           }
-                          placeholder="Cursor on work laptop"
+                          placeholder={uiT("messages.cursorOnWorkLaptop_ceeb2f9e07")}
                           required
                         />
                       </label>
                     </div>
                     <div className="grid gap-3 md:grid-cols-[1fr_auto]">
                       <label className="space-y-1.5 text-sm">
-                        <span className="text-xs font-medium text-muted-foreground">Owner note</span>
+                        <span className="text-xs font-medium text-muted-foreground">{uiT("messages.ownerNote_863302c01f")}</span>
                         <input
                           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                           value={tokenDraft.ownerNote}
@@ -460,12 +454,12 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                               [gateway.id]: { ...tokenDraft, ownerNote: event.target.value },
                             }))
                           }
-                          placeholder="Who owns this token and why it exists"
+                          placeholder={uiT("messages.whoOwnsThisToken_d28e03a01a")}
                           required
                         />
                       </label>
                       <label className="space-y-1.5 text-sm">
-                        <span className="text-xs font-medium text-muted-foreground">Expires</span>
+                        <span className="text-xs font-medium text-muted-foreground">{uiT("common.expires")}</span>
                         <input
                           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                           type="date"
@@ -498,9 +492,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                       ))}
                     </div>
                     <div className="flex flex-wrap justify-end gap-2">
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setIssuingGatewayId(null)}>
-                        Cancel
-                      </Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setIssuingGatewayId(null)}>{uiT("common.cancel")}</Button>
                       <Button
                         type="submit"
                         size="sm"
@@ -512,7 +504,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                           !tokenDraft.expiresAt
                         }
                       >
-                        {createTokenMutation.isPending ? "Issuing..." : "Issue token"}
+                        {createTokenMutation.isPending ? uiT("messages.issuing_88cfef9c37") : uiT("messages.issueToken_3f03f9be7b")}
                       </Button>
                     </div>
                   </form>
@@ -521,11 +513,9 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                 {createdToken ? (
                   <div className="space-y-2 rounded-md border border-border bg-muted/40 p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-medium text-foreground">New token for {createdToken.name}</div>
+                      <div className="font-medium text-foreground">{uiT("messages.newTokenFor_e049eb94f3")}{" "}{createdToken.name}</div>
                       <Button type="button" variant="outline" size="sm" onClick={() => void copyText(createdToken.token, "Gateway bearer token")}>
-                        <Copy className="mr-1.5 h-3.5 w-3.5" />
-                        Copy token
-                      </Button>
+                        <Copy className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.copyToken_d35b4ef7c6")}</Button>
                     </div>
                     <div className={cn("break-all rounded bg-background px-3 py-2 font-mono text-xs text-muted-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
                       {createdToken.token}
@@ -536,12 +526,10 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                 <div className="grid gap-3 md:grid-cols-2">
                   <div>
                     <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                      <KeyRound className="h-3.5 w-3.5" />
-                      Tokens
-                    </div>
+                      <KeyRound className="h-3.5 w-3.5" />{uiT("common.tokens")}</div>
                     <div className="space-y-1 text-sm">
                       {gateway.tokens.length === 0 ? (
-                        <p className="text-muted-foreground">No tokens issued.</p>
+                        <p className="text-muted-foreground">{uiT("messages.noTokensIssued_96bebe0947")}</p>
                       ) : (
                         gateway.tokens.map((token) => {
                           const revoked = Boolean(token.revokedAt);
@@ -558,15 +546,13 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                 <div className="flex shrink-0 items-center gap-2">
                                   <span className="text-xs text-muted-foreground">
                                     {token.revokedAt ? (
-                                      <>
-                                        revoked <RelativeTime value={token.revokedAt} />
+                                      <>{uiT("messages.revoked_4bb47f186d")}{" "}<RelativeTime value={token.revokedAt} />
                                       </>
                                     ) : token.expiresAt ? (
-                                      <>
-                                        expires <RelativeTime value={token.expiresAt} />
+                                      <>{uiT("messages.expires_ab8a2845f1")}{" "}<RelativeTime value={token.expiresAt} />
                                       </>
                                     ) : (
-                                      "no expiry"
+                                      uiT("messages.noExpiry_dd848d4323")
                                     )}
                                   </span>
                                   {!revoked ? (
@@ -576,17 +562,15 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                       size="sm"
                                       className="h-7 px-2 text-xs text-destructive hover:text-destructive"
                                       onClick={() => setConfirmingRevokeTokenId(token.id)}
-                                      aria-label={`Revoke ${token.name}`}
+                                      aria-label={uiT("messages.revoke_3bede3573e", { value0: token.name })}
                                     >
-                                      <RotateCcw className="mr-1 h-3.5 w-3.5" />
-                                      Revoke
-                                    </Button>
+                                      <RotateCcw className="mr-1 h-3.5 w-3.5" />{uiT("common.revoke")}</Button>
                                   ) : null}
                                 </div>
                               </div>
                               {confirming ? (
                                 <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground">
-                                  <span>Revoke this token now?</span>
+                                  <span>{uiT("messages.revokeThisTokenNow_3f7a72255a")}</span>
                                   <Button
                                     type="button"
                                     variant="ghost"
@@ -594,9 +578,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                     className="h-7 px-2"
                                     onClick={() => setConfirmingRevokeTokenId(null)}
                                   >
-                                    <X className="mr-1 h-3.5 w-3.5" />
-                                    Cancel
-                                  </Button>
+                                    <X className="mr-1 h-3.5 w-3.5" />{uiT("common.cancel")}</Button>
                                   <Button
                                     type="button"
                                     variant="destructive"
@@ -605,9 +587,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                     onClick={() => revokeTokenMutation.mutate(token.id)}
                                     disabled={revokeTokenMutation.isPending}
                                   >
-                                    <Check className="mr-1 h-3.5 w-3.5" />
-                                    Confirm
-                                  </Button>
+                                    <Check className="mr-1 h-3.5 w-3.5" />{uiT("common.confirm")}</Button>
                                 </div>
                               ) : null}
                             </div>
@@ -618,17 +598,17 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                   </div>
 
                   <div>
-                    <div className="mb-1.5 text-xs font-medium text-muted-foreground">Client snippets</div>
+                    <div className="mb-1.5 text-xs font-medium text-muted-foreground">{uiT("messages.clientSnippets_e79437e88b")}</div>
                     <div className="space-y-1 text-sm">
                       {snippets.length === 0 ? (
-                        <p className="text-muted-foreground">No snippets available.</p>
+                        <p className="text-muted-foreground">{uiT("messages.noSnippetsAvailable_6e34ccc589")}</p>
                       ) : (
                         snippets.map((snippet) => (
                           <details key={snippet.client} className="rounded px-2 py-1 open:bg-muted/40">
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-left">
                               <span className="flex min-w-0 items-center gap-2 text-foreground">
                                 <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                <span className="truncate">{snippet.label}</span>
+                                <span className="truncate">{localizedLabel(snippet)}</span>
                               </span>
                               <Button
                                 type="button"
@@ -640,9 +620,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                   void copyText(formatSnippetConfig(snippet.config), `${snippet.label} snippet`);
                                 }}
                               >
-                                <Copy className="mr-1 h-3.5 w-3.5" />
-                                Copy
-                              </Button>
+                                <Copy className="mr-1 h-3.5 w-3.5" />{uiT("common.copy")}</Button>
                             </summary>
                             <pre className={cn("mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-background p-3 text-xs text-muted-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
                               {formatSnippetConfig(snippet.config)}

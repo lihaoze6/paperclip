@@ -1,3 +1,7 @@
+import { t } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
+import { UiMessage } from "@/i18n/UiMessage";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import { Clock, Pencil, ShieldCheck } from "lucide-react";
 import type { ToolRiskLevel } from "@paperclipai/shared";
@@ -49,6 +53,7 @@ export function BindingsTable({
   labelWidth?: number;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <dl className={cn("divide-y divide-border rounded-md border border-border text-sm", className)}>
       {rows.map((row) => (
@@ -57,7 +62,7 @@ export function BindingsTable({
             className="shrink-0 pt-0.5 text-xs font-medium uppercase tracking-normal text-muted-foreground"
             style={{ width: labelWidth }}
           >
-            {row.label}
+            {localizedLabel(row)}
           </dt>
           <dd className={cn("min-w-0 flex-1 break-all text-foreground", row.mono && "font-mono text-xs")}>
             {row.value}
@@ -134,10 +139,10 @@ function initials(name: string): string {
 function bindingRows(binding: ActionCardBinding, isStale: boolean): BindingRow[] {
   const catalogValue = isStale && binding.previousCatalogSha256 ? (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <span className="text-muted-foreground line-through decoration-amber-500" title="Previous catalog hash">
+      <span className="text-muted-foreground line-through decoration-amber-500" title={t("messages.previousCatalogHash_ba0cd6985b")}>
         {shortSha(binding.previousCatalogSha256)}
       </span>
-      <span className="text-amber-600 dark:text-amber-400" title="Current catalog hash">
+      <span className="text-amber-600 dark:text-amber-400" title={t("messages.currentCatalogHash_540922c913")}>
         {shortSha(binding.catalogSha256)}
       </span>
     </span>
@@ -151,7 +156,7 @@ function bindingRows(binding: ActionCardBinding, isStale: boolean): BindingRow[]
       value: (
         <span>
           {binding.application}
-          <span className="ml-1.5 text-xs text-muted-foreground">manifest v{binding.manifestVersion}</span>
+          <span className="ml-1.5 text-xs text-muted-foreground"><UiMessage id="messages.manifestV_a5aac0c893" />{binding.manifestVersion}</span>
         </span>
       ),
     },
@@ -163,7 +168,7 @@ function bindingRows(binding: ActionCardBinding, isStale: boolean): BindingRow[]
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>{shortSha(binding.payloadSha256)}</span>
-          <span className="font-sans text-(length:--text-micro) uppercase tracking-normal text-muted-foreground">signed</span>
+          <span className="font-sans text-(length:--text-micro) uppercase tracking-normal text-muted-foreground"><UiMessage id="messages.signed_4a3cdfae6f" /></span>
         </span>
       ),
       mono: true,
@@ -191,6 +196,7 @@ export function ActionCard({
   onEditResign,
   className,
 }: ActionCardProps) {
+  const { t: uiT } = useUiTranslation();
   const isStale = variant === "stale";
   const json = typeof input === "string" ? input : JSON.stringify(input, null, 2);
 
@@ -202,21 +208,15 @@ export function ActionCard({
       onClick={onApprove}
       disabled={isStale}
       className={mobile ? "w-full" : undefined}
-      title={isStale ? "Re-issue the request before approving — the catalog hash changed." : undefined}
-    >
-      Approve
-    </Button>
+      title={isStale ? uiT("messages.reIssueTheRequest_09773d0a1d") : undefined}
+    >{uiT("common.approve")}</Button>
   );
   const denyButton = (
-    <Button size="sm" variant="outline" onClick={onDeny} className={mobile ? "w-full" : undefined}>
-      Deny
-    </Button>
+    <Button size="sm" variant="outline" onClick={onDeny} className={mobile ? "w-full" : undefined}>{uiT("common.deny")}</Button>
   );
   const editButton = (
     <Button size="sm" variant="outline" onClick={onEditResign} className={mobile ? "w-full" : undefined}>
-      <Pencil className="mr-1 h-3.5 w-3.5" />
-      Edit &amp; re-sign
-    </Button>
+      <Pencil className="mr-1 h-3.5 w-3.5" />{uiT("messages.editReSign_6da7aeb419")}</Button>
   );
 
   return (
@@ -237,8 +237,7 @@ export function ActionCard({
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-foreground">
-              <span className="font-medium">{agentName}</span> requested approval to call
-            </p>
+              <span className="font-medium">{agentName}</span>{" "}{uiT("messages.requestedApprovalToCall_2258c9ee61")}</p>
             <p className="mt-0.5 font-mono text-xs text-muted-foreground break-all">{toolName}</p>
           </div>
           <div className="shrink-0">
@@ -257,7 +256,7 @@ export function ActionCard({
         {isStale ? (
           <EnforcementBanner
             tone="warning"
-            title="Catalog changed since this request was signed."
+            title={uiT("messages.catalogChangedSinceThis_5c01858afd")}
             body="The application's tool catalog hash no longer matches the one this approval was issued against. Approval is disabled — the agent must edit & re-sign to request again."
           />
         ) : null}
@@ -267,7 +266,7 @@ export function ActionCard({
 
         {/* JSON input */}
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Input</p>
+          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{uiT("common.input")}</p>
           <pre className={cn("overflow-x-auto rounded-md border border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed text-foreground", ANALYTICS_MASK_CLASS)}>
             {json}
           </pre>
@@ -275,14 +274,13 @@ export function ActionCard({
 
         {/* Why I'm asking */}
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Why I&apos;m asking</p>
+          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{uiT("messages.whyIMAsking_9484d18850")}</p>
           <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
             {reason}
             {policyNumber != null ? (
               <>
                 {" "}
-                <span className="font-medium text-foreground">Policy #{policyNumber}</span> requires approval here.
-              </>
+                <span className="font-medium text-foreground">{uiT("messages.policy_feca2a1711")}{policyNumber}</span>{" "}{uiT("messages.requiresApprovalHere_c7e3768a99")}</>
             ) : null}
           </p>
         </div>
@@ -297,7 +295,7 @@ export function ActionCard({
       >
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5 shrink-0" />
-          {expiresInLabel ?? "no expiry set"}
+          {expiresInLabel ?? uiT("messages.noExpirySet_fcbeaba82c")}
         </span>
         {mobile ? (
           <div className="flex flex-col gap-2">

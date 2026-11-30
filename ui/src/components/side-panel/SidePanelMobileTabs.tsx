@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ interface SidePanelMobileTabsProps {
 
 /** A readable title and a vertical overview replace crowded desktop tabs. */
 export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCloseTab, addControl }: SidePanelMobileTabsProps) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -42,16 +45,16 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
           <Button
             variant="ghost"
             className="h-(--sz-44px) min-w-0 flex-1 justify-start gap-2 px-2"
-            aria-label={`Switch tabs, ${tabs.length} open`}
+            aria-label={uiT("messages.switchTabsOpen_88ea325548", { value0: tabs.length })}
             disabled={tabs.length === 0}
           >
-            <span id={activeTab ? `side-panel-tab-${activeTab.id}` : undefined} className="min-w-0 flex-1 truncate text-left">{activeTab?.label ?? "Choose a tab"}</span>
+            <span id={activeTab ? `side-panel-tab-${activeTab.id}` : undefined} className="min-w-0 flex-1 truncate text-left">{activeTab?.label ?? uiT("messages.chooseATab_f3af270a91")}</span>
             <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{tabs.length}</span>
             <ChevronDown aria-hidden className="shrink-0" />
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          aria-label="Open tabs"
+          aria-label={uiT("messages.openTabs_33c2eb40cc")}
           align="start"
           className="w-(--side-panel-mobile-tabs-width) max-w-(--radix-popover-content-available-width) p-2"
           onOpenAutoFocus={(event) => {
@@ -66,8 +69,8 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
             if (addButton) { event.preventDefault(); addButton.focus(); }
           }}
         >
-          <p className="px-2 py-2 text-xs font-medium text-muted-foreground">Open tabs</p>
-          <ul ref={listRef} aria-label="Open tabs" className="max-h-(--side-panel-mobile-tabs-max-height) overflow-y-auto overscroll-contain">
+          <p className="px-2 py-2 text-xs font-medium text-muted-foreground">{uiT("messages.openTabs_33c2eb40cc")}</p>
+          <ul ref={listRef} aria-label={uiT("messages.openTabs_33c2eb40cc")} className="max-h-(--side-panel-mobile-tabs-max-height) overflow-y-auto overscroll-contain">
             {tabs.map((tab) => (
               <li key={tab.id} className={cn("flex items-center rounded-md", tab.id === activeTabId && "bg-muted")}>
                 <button
@@ -75,13 +78,13 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
                   data-mobile-tab-select={tab.id}
                   disabled={tab.disabled}
                   aria-current={tab.id === activeTabId ? "true" : undefined}
-                  aria-label={tab.ariaLabel ?? tab.label}
+                  aria-label={tab.ariaLabel ?? localizedLabel(tab)}
                   onKeyDown={(event) => moveFocus(event, tab.id)}
                   onClick={() => { onActiveTabChange(tab.id); setOpen(false); }}
                   className="flex min-h-(--sz-44px) min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-3 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                 >
                   <span aria-hidden className="shrink-0 text-muted-foreground [&_svg]:size-4">{tab.icon}</span>
-                  <span className="min-w-0 flex-1 break-words">{tab.label}</span>
+                  <span className="min-w-0 flex-1 break-words">{localizedLabel(tab)}</span>
                   {tab.id === activeTabId ? <Check aria-hidden className="size-4 shrink-0" /> : null}
                 </button>
                 {tab.closable !== false ? (
@@ -89,7 +92,7 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
                     variant="ghost"
                     size="icon"
                     className="size-(--sz-44px) shrink-0"
-                    aria-label={`Close ${tab.label}`}
+                    aria-label={uiT("messages.close_a5ce1b790b", { value0: tab.label })}
                     disabled={tab.disabled}
                     onClick={() => {
                       // Focus the neighboring selector before removing the

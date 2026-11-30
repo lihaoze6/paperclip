@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import {
@@ -35,6 +37,7 @@ function LauncherContent({
   emptyMessage,
   panel,
 }: Pick<SidePanelLauncherProps, "sections" | "onSelect" | "placeholder" | "emptyMessage"> & { panel: boolean }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Command className={cn(panel && "border border-border shadow-sm")}>
       <CommandInput placeholder={placeholder} aria-label={placeholder} />
@@ -46,9 +49,7 @@ function LauncherContent({
             <CommandGroup heading={section.label}>
               {section.loading ? (
                 <div className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground" role="status">
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                  Loading…
-                </div>
+                  <Loader2 className="size-4 animate-spin" aria-hidden />{uiT("common.loading")}</div>
               ) : null}
               {section.error ? (
                 <div className="flex items-start gap-2 px-2 py-3 text-sm text-muted-foreground" role="status">
@@ -67,14 +68,14 @@ function LauncherContent({
                 >
                   {item.icon ? <span className="flex size-4 shrink-0 items-center justify-center">{item.icon}</span> : null}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{item.label}</span>
+                    <span className="block truncate">{localizedLabel(item)}</span>
                     {(item.description || item.disabledReason) ? (
                       <span className="block truncate text-xs text-muted-foreground">
                         {item.disabledReason ?? item.description}
                       </span>
                     ) : null}
                   </span>
-                  {item.alreadyOpen ? <Check className="size-4 text-muted-foreground" aria-label="Already open" /> : null}
+                  {item.alreadyOpen ? <Check className="size-4 text-muted-foreground" aria-label={uiT("messages.alreadyOpen_390a958f3b")} /> : null}
                   {item.shortcut ? <CommandShortcut>{item.shortcut}</CommandShortcut> : null}
                 </CommandItem>
               ))}

@@ -23,6 +23,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import type { Goal, Project } from "@paperclipai/shared";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 interface GoalPropertiesToggleButtonProps {
   panelVisible: boolean;
@@ -33,6 +35,7 @@ export function GoalPropertiesToggleButton({
   panelVisible,
   onShowProperties,
 }: GoalPropertiesToggleButtonProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Button
       variant="ghost"
@@ -43,7 +46,7 @@ export function GoalPropertiesToggleButton({
       )}
       onClick={onShowProperties}
       aria-label="Show properties"
-      title="Show properties"
+      title={uiT("messages.showProperties_ae4293fcd7")}
     >
       <SlidersHorizontal className="h-4 w-4" />
     </Button>
@@ -51,6 +54,7 @@ export function GoalPropertiesToggleButton({
 }
 
 export function GoalDetail() {
+  const { t: uiT } = useUiTranslation();
   const { goalId } = useParams<{ goalId: string }>();
   const { selectedCompanyId, setSelectedCompanyId } = useCompany();
   const { openNewGoal } = useDialogActions();
@@ -120,7 +124,7 @@ export function GoalDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Goals", href: "/goals" },
+      { label: "Goals", labelKey: "common.goals", href: "/goals" },
       { label: goal?.title ?? goalId ?? "Goal" }
     ]);
   }, [setBreadcrumbs, goal, goalId]);
@@ -139,7 +143,7 @@ export function GoalDetail() {
 
   if (isLoading || goalView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (goalView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this goal" onRetry={goalView.retry} retrying={goalView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action={uiT("messages.loadThisGoal_3bf2d4b6de")} onRetry={goalView.retry} retrying={goalView.isFetching} />;
   }
   if (!goal) return null;
 
@@ -181,7 +185,7 @@ export function GoalDetail() {
           onSave={(description) => updateGoal.mutate({ description })}
           as="p"
           className="text-sm text-muted-foreground"
-          placeholder="Add a description..."
+          placeholder={uiT("common.addADescription")}
           multiline
           imageUploadHandler={async (file) => {
             const asset = await uploadImage.mutateAsync(file);
@@ -192,11 +196,9 @@ export function GoalDetail() {
 
       <Tabs defaultValue="children">
         <TabsList>
-          <TabsTrigger value="children">
-            Sub-Goals ({childGoals.length})
+          <TabsTrigger value="children">{uiT("messages.subGoals_e8b1ab99d0")}{childGoals.length})
           </TabsTrigger>
-          <TabsTrigger value="projects">
-            Projects ({linkedProjects.length})
+          <TabsTrigger value="projects">{uiT("messages.projects_fd2a4674bb")}{linkedProjects.length})
           </TabsTrigger>
         </TabsList>
 
@@ -207,12 +209,10 @@ export function GoalDetail() {
               variant="outline"
               onClick={() => openNewGoal({ parentId: goalId })}
             >
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Sub Goal
-            </Button>
+              <Plus className="h-3.5 w-3.5 mr-1.5" />{uiT("messages.subGoal_7e686a3cdd")}</Button>
           </div>
           {childGoals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No sub-goals.</p>
+            <p className="text-sm text-muted-foreground">{uiT("messages.noSubGoals_87edd3680e")}</p>
           ) : (
             <GoalTree goals={childGoals} goalLink={(g) => `/goals/${g.id}`} />
           )}
@@ -220,7 +220,7 @@ export function GoalDetail() {
 
         <TabsContent value="projects" className="mt-4">
           {linkedProjects.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No linked projects.</p>
+            <p className="text-sm text-muted-foreground">{uiT("messages.noLinkedProjects_ad16a25792")}</p>
           ) : (
             <div className="border border-border">
               {linkedProjects.map((project) => (

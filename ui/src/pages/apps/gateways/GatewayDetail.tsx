@@ -26,8 +26,12 @@ import { GatewayActivityPanel } from "./panels/GatewayActivityPanel";
 import { GatewayAdvancedPanel } from "./panels/GatewayAdvancedPanel";
 import { CopyableGatewayUrl } from "./CopyableGatewayUrl";
 import { describeError } from "@/api/errors";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 export function GatewayDetail() {
+  const { t: uiT } = useUiTranslation();
   const { gatewayId = "", tab } = useParams<{ gatewayId: string; tab?: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -105,7 +109,7 @@ export function GatewayDetail() {
     if (!gateway) return;
     setBreadcrumbs([
       { label: "Plugins", href: "/apps" },
-      { label: "Gateways", href: "/apps/gateways" },
+      { label: "Gateways", labelKey: "messages.gateways_9e4635769f", href: "/apps/gateways" },
       { label: gateway.name },
     ]);
     return () => setBreadcrumbs([]);
@@ -129,14 +133,14 @@ export function GatewayDetail() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the gateway",
+        title: "Couldn't update the gateway", titleKey: "messages.couldnTUpdateThe_539a9ea1ac",
         body: describeError(error).body,
         tone: "error",
       }),
   });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage gateways.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_3ae455c08f")}</div>;
   }
   if (!activeTab) {
     return <Navigate replace to={gatewayTabHref(gatewayId, "overview")} />;
@@ -155,7 +159,7 @@ export function GatewayDetail() {
       <QueryErrorState
         size="page"
         error={gatewaysQuery.error}
-        action="load the gateway"
+        action={uiT("messages.loadTheGateway_e258e92a83")}
         onRetry={gatewaysView.retry}
         retrying={gatewaysView.isFetching}
       />
@@ -164,10 +168,8 @@ export function GatewayDetail() {
   if (!gateway) {
     return (
       <div className="max-w-3xl p-6">
-        <p className="text-sm text-muted-foreground">We couldn’t find that gateway.</p>
-        <Button className="mt-4" variant="outline" onClick={() => navigate("/apps/gateways")}>
-          Back to gateways
-        </Button>
+        <p className="text-sm text-muted-foreground">{uiT("messages.weCouldnTFind_247482e85b")}</p>
+        <Button className="mt-4" variant="outline" onClick={() => navigate("/apps/gateways")}>{uiT("messages.backToGateways_3bfa4b0936")}</Button>
       </div>
     );
   }
@@ -177,26 +179,20 @@ export function GatewayDetail() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs text-muted-foreground">
-            <Link to="/apps/gateways" className="hover:underline">
-              Apps · Gateways
-            </Link>
+            <Link to="/apps/gateways" className="hover:underline">{uiT("messages.appsGateways_c16cf2e705")}</Link>
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{gateway.name}</h1>
           <CopyableGatewayUrl endpointPath={gateway.endpointPath} className="mt-1 max-w-xl" />
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => setEditing(true)}>
-            <Pencil className="mr-1.5 h-4 w-4" />
-            Edit
-          </Button>
+            <Pencil className="mr-1.5 h-4 w-4" />{uiT("common.edit")}</Button>
           <Button onClick={() => setSnippetOpen(true)}>
-            <Send className="mr-1.5 h-4 w-4" />
-            Client snippets
-          </Button>
+            <Send className="mr-1.5 h-4 w-4" />{uiT("messages.clientSnippets_e79437e88b")}</Button>
         </div>
       </div>
 
-      <nav className="flex items-center gap-6 overflow-x-auto border-b border-border text-sm" aria-label="Gateway tabs">
+      <nav className="flex items-center gap-6 overflow-x-auto border-b border-border text-sm" aria-label={uiT("messages.gatewayTabs_f4560e4f65")}>
         {GATEWAY_TABS.map((item) => {
           const isActive = item.key === activeTab;
           return (
@@ -211,7 +207,7 @@ export function GatewayDetail() {
               )}
               aria-current={isActive ? "page" : undefined}
             >
-              {item.label}
+              {localizedLabel(item)}
             </Link>
           );
         })}

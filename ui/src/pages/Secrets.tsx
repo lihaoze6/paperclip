@@ -1,3 +1,6 @@
+import { pluralSuffix } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -156,6 +159,8 @@ import {
 import type { MyUserSecretEntry } from "../api/secrets";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 type CreateMode = "managed" | "external";
 // "value" writes a new secret value (for external references: through to the
@@ -371,16 +376,16 @@ function normalizeUserSecretKeyForPreview(input: string) {
 
 
 function modeLabel(managedMode: SecretManagedMode) {
-  return managedMode === "paperclip_managed" ? "Paperclip-managed" : "Linked external";
+  return managedMode === "paperclip_managed" ? "Workturn-managed" : "Linked external";
 }
 
 function modeDescription(managedMode: SecretManagedMode, canWriteExternalValue = false) {
   if (managedMode === "paperclip_managed") {
-    return "Paperclip owns create and rotation writes for this provider secret.";
+    return "Workturn owns create and rotation writes for this provider secret.";
   }
   return canWriteExternalValue
-    ? "Paperclip resolves this provider reference and can write new values to it via Update value."
-    : "Paperclip resolves this provider reference but does not rotate the provider value.";
+    ? "Workturn resolves this provider reference and can write new values to it via Update value."
+    : "Workturn resolves this provider reference but does not rotate the provider value.";
 }
 
 function statusLabel(status: SecretStatus) {
@@ -499,7 +504,7 @@ export function getCreateProviderBlockReason(
 ) {
   if (!provider) return "Select a provider.";
   if (mode === "managed" && provider.supportsManagedValues === false) {
-    return `${provider.label} does not support Paperclip-managed secret values.`;
+    return `${provider.label} does not support Workturn-managed secret values.`;
   }
   if (mode === "external" && provider.supportsExternalReferences === false) {
     return `${provider.label} does not support linked external references.`;
@@ -725,6 +730,7 @@ export function getAwsManagedPathPreview(input: {
 }
 
 export function Secrets() {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
@@ -811,7 +817,7 @@ export function Secrets() {
   const [newFolderError, setNewFolderError] = useState<string | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Secrets" }]);
+    setBreadcrumbs([{ label: "Secrets", labelKey: "common.secrets" }]);
   }, [setBreadcrumbs]);
 
   const secretsQuery = useQuery({
@@ -1400,7 +1406,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Status update failed",
+        title: "Status update failed", titleKey: "messages.statusUpdateFailed_5a7dca4ae0",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1416,7 +1422,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Status update failed",
+        title: "Status update failed", titleKey: "messages.statusUpdateFailed_5a7dca4ae0",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1426,14 +1432,14 @@ export function Secrets() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => secretsApi.remove(id),
     onSuccess: (_response, id) => {
-      pushToast({ title: "Secret deleted", tone: "info" });
+      pushToast({ title: "Secret deleted", titleKey: "messages.secretDeleted_50c9e2de86", tone: "info" });
       setDeleteConfirm(null);
       if (selectedSecretId === id) setDetailSelection(null);
       invalidateAll([id]);
     },
     onError: (error) => {
       pushToast({
-        title: "Delete failed",
+        title: "Delete failed", titleKey: "messages.deleteFailed_8727e2ba36",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1451,7 +1457,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Delete failed",
+        title: "Delete failed", titleKey: "messages.deleteFailed_8727e2ba36",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1532,7 +1538,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Disable failed",
+        title: "Disable failed", titleKey: "messages.disableFailed_33f64992d5",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1568,7 +1574,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Remove failed",
+        title: "Remove failed", titleKey: "messages.removeFailed_7a91db72b7",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1578,12 +1584,12 @@ export function Secrets() {
   const defaultVaultMutation = useMutation({
     mutationFn: (id: string) => secretsApi.setDefaultProviderConfig(id),
     onSuccess: (updated) => {
-      pushToast({ title: "Default vault set", body: updated.displayName, tone: "success" });
+      pushToast({ title: "Default vault set", titleKey: "messages.defaultVaultSet_f7b8341ef0", body: updated.displayName, tone: "success" });
       invalidateAll();
     },
     onError: (error) => {
       pushToast({
-        title: "Default update failed",
+        title: "Default update failed", titleKey: "messages.defaultUpdateFailed_8e4849d8ba",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1602,7 +1608,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Health check failed",
+        title: "Health check failed", titleKey: "messages.healthCheckFailed_ce5ed1e695",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1735,10 +1741,10 @@ export function Secrets() {
 
   function copyDetailLink() {
     void copyTextToClipboard(window.location.href)
-      .then(() => pushToast({ title: "Link copied", body: "Deep link to this secret", tone: "success" }))
+      .then(() => pushToast({ title: "Link copied", titleKey: "messages.linkCopied_d12860c21e", body: "Deep link to this secret", bodyKey: "messages.deepLinkToThis_113e14cd9d", tone: "success" }))
       .catch((error) =>
         pushToast({
-          title: "Copy failed",
+          title: "Copy failed", titleKey: "messages.copyFailed_5b50e7a693",
           body: describeError(error).body,
           tone: "error",
         }),
@@ -1747,10 +1753,10 @@ export function Secrets() {
 
   function copySecretKey(key: string) {
     void copyTextToClipboard(key)
-      .then(() => pushToast({ title: "Secret key copied", body: key, tone: "success" }))
+      .then(() => pushToast({ title: "Secret key copied", titleKey: "messages.secretKeyCopied_7714707e61", body: key, tone: "success" }))
       .catch((error) =>
         pushToast({
-          title: "Copy failed",
+          title: "Copy failed", titleKey: "messages.copyFailed_5b50e7a693",
           body: describeError(error).body,
           tone: "error",
         }),
@@ -1765,7 +1771,7 @@ export function Secrets() {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${name}`}
+            aria-label={uiT("messages.actionsFor_ef2e647838", { value0: name })}
             onClick={(event) => event.stopPropagation()}
           >
             <MoreHorizontal className="h-4 w-4" />
@@ -1817,8 +1823,7 @@ export function Secrets() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDeleteConfirm(row.secret)}>
-                <Trash2 className="h-4 w-4" /> Delete secret
-              </DropdownMenuItem>
+                <Trash2 className="h-4 w-4" />{" "}{uiT("messages.deleteSecret_1a48c8c830")}</DropdownMenuItem>
             </>
           ) : (
             <>
@@ -1835,8 +1840,8 @@ export function Secrets() {
               >
                 <KeyRound className="h-4 w-4" />
                 {myUserSecrets.find((entry) => entry.definition.id === row.definition.id)?.secret
-                  ? "Update my value"
-                  : "Set my value"}
+                  ? uiT("messages.updateMyValue_730940e9ab")
+                  : uiT("messages.setMyValue_e36ebb6254")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openEditDefinition(row.definition)}>
                 <Pencil className="h-4 w-4" /> Edit
@@ -1963,7 +1968,7 @@ export function Secrets() {
         )}
       >
         <CornerLeftUp className="h-4 w-4 shrink-0" />
-        <span className="truncate">Up to {parentLabel}</span>
+        <span className="truncate">{uiT("messages.upTo_3e2884632c")}{" "}{parentLabel}</span>
       </Link>
     );
   }
@@ -1982,7 +1987,7 @@ export function Secrets() {
         : fullTrail;
 
     return (
-      <nav aria-label="Breadcrumb" className="min-w-0">
+      <nav aria-label={uiT("common.breadcrumb")} className="min-w-0">
         {/* Wide: full trail */}
         <ol className="hidden min-w-0 items-center gap-1 text-sm @min-[40rem]:flex">
           {collapsed.map((crumb, index) => {
@@ -2015,7 +2020,7 @@ export function Secrets() {
             <>
               <Link
                 to={folderLinkTo(parentFolderPath)}
-                aria-label="Up one folder"
+                aria-label={uiT("messages.upOneFolder_ef9a7ae0b5")}
                 className="shrink-0 text-muted-foreground hover:text-foreground"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -2028,9 +2033,7 @@ export function Secrets() {
               </span>
             </>
           ) : (
-            <span aria-current="page" className="truncate font-medium text-foreground">
-              All secrets
-            </span>
+            <span aria-current="page" className="truncate font-medium text-foreground">{uiT("messages.allSecrets_0b38e3daeb")}</span>
           )}
         </div>
       </nav>
@@ -2191,7 +2194,7 @@ export function Secrets() {
 
   if (!selectedCompanyId) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">Select an organization to manage secrets.</div>
+      <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_fc947a67bf")}</div>
     );
   }
 
@@ -2254,9 +2257,7 @@ export function Secrets() {
                   {
                     value: "proposals",
                     label: (
-                      <span className="inline-flex items-center gap-1.5">
-                        Proposals
-                        {pendingProposalCount > 0 ? (
+                      <span className="inline-flex items-center gap-1.5">{uiT("messages.proposals_834cfc1ee2")}{pendingProposalCount > 0 ? (
                           <Badge
                             variant="outline"
                             className="h-4 min-w-4 justify-center rounded-full border-amber-500/40 bg-amber-500/10 px-1 text-(length:--text-nano) font-medium text-amber-700 dark:text-amber-300"
@@ -2275,7 +2276,7 @@ export function Secrets() {
         />
 
         <TabsContent value="secrets" className="flex flex-col gap-3">
-          <div data-canonical-toolbar="secrets" role="toolbar" aria-label="Secrets controls" className="flex flex-wrap items-center gap-2">
+          <div data-canonical-toolbar="secrets" role="toolbar" aria-label={uiT("messages.secretsControls_75d0c25412")} className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-64 md:w-80">
               <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -2283,7 +2284,7 @@ export function Secrets() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search all secrets"
                 className="pl-7 text-xs sm:text-sm"
-                aria-label="Search secrets"
+                aria-label={uiT("messages.searchSecrets_b5814f05b9")}
                 data-page-search-target="true"
               />
             </div>
@@ -2311,7 +2312,7 @@ export function Secrets() {
             ))}
           </div>
           {newFolderOpen && showFolderView ? (
-            <div className="flex flex-wrap items-start gap-2" role="group" aria-label="Create folder">
+            <div className="flex flex-wrap items-start gap-2" role="group" aria-label={uiT("messages.createFolder_82b9e1ef0b")}>
               <div className="min-w-48 flex-1 sm:max-w-80">
                 <Input
                   value={newFolderName}
@@ -2323,8 +2324,8 @@ export function Secrets() {
                     if (event.key === "Enter") stageNewFolder();
                     if (event.key === "Escape") closeNewFolder();
                   }}
-                  placeholder="Folder name"
-                  aria-label="Folder name"
+                  placeholder={uiT("common.folderName")}
+                  aria-label={uiT("common.folderName")}
                   aria-invalid={Boolean(newFolderError)}
                   autoFocus
                 />
@@ -2334,12 +2335,8 @@ export function Secrets() {
                   </p>
                 ) : null}
               </div>
-              <Button type="button" size="sm" onClick={stageNewFolder}>
-                Create folder
-              </Button>
-              <Button type="button" variant="ghost" size="sm" onClick={closeNewFolder}>
-                Cancel
-              </Button>
+              <Button type="button" size="sm" onClick={stageNewFolder}>{uiT("messages.createFolder_82b9e1ef0b")}</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={closeNewFolder}>{uiT("common.cancel")}</Button>
             </div>
           ) : null}
           <div className="flex flex-1 flex-col">
@@ -2347,7 +2344,7 @@ export function Secrets() {
               <div className="py-4">
                 <QueryErrorState
                   error={secretsView.kind === "error" ? secretsQuery.error : userDefinitionsQuery.error}
-                  action="load secrets"
+                  action={uiT("messages.loadSecrets_386439a70a")}
                   onRetry={() => {
                     secretsView.retry();
                     userDefinitionsView.retry();
@@ -2362,7 +2359,7 @@ export function Secrets() {
                 icon={KeyRound}
                 title="No secrets yet"
                 message={"Add an API key or token once,\nthen choose which agents can use it."}
-                action="New secret"
+                action={uiT("messages.newSecret_1088a1c0fe")}
                 onAction={openCreateSecret}
               />
             ) : (
@@ -2389,8 +2386,8 @@ export function Secrets() {
                   ) : showFolderView && folderPath && activeSecretFilterCount === 0 ? (
                     <EmptyState placement="upper"
                       icon={FolderOpen}
-                      message="No secrets in this folder yet."
-                      action="New secret here"
+                      message={uiT("messages.noSecretsInThis_7de74d93ae")}
+                      action={uiT("messages.newSecretHere_9681c8fedd")}
                       onAction={openCreateSecret}
                     />
                   ) : showManagedSection ? (
@@ -2402,7 +2399,7 @@ export function Secrets() {
                   ) : (
                     <EmptyState placement="upper"
                       icon={Search}
-                      message={searching ? "No secrets match your search." : "No secrets match your filters."}
+                      message={searching ? uiT("messages.noSecretsMatchYour_2214342ed5") : uiT("messages.noSecretsMatchYour_2dcfde7c5b")}
                     />
                   )
                 ) : (
@@ -2555,7 +2552,7 @@ export function Secrets() {
                   ) : null}
                 </SheetTitle>
                 <SheetDescription className="sr-only">
-                  {providerLabel(providers, selectedSecret.provider)} secret {selectedSecret.key}
+                  {providerLabel(providers, selectedSecret.provider)}{" "}{uiT("messages.secret_2bb80d537b")}{" "}{selectedSecret.key}
                 </SheetDescription>
                 <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="shrink-0">Key</span>
@@ -2854,7 +2851,7 @@ export function Secrets() {
                     <button
                       type="button"
                       className="shrink-0 rounded-sm hover:text-foreground"
-                      aria-label="Remove folder prefix"
+                      aria-label={uiT("messages.removeFolderPrefix_611edd3027")}
                       onClick={() => setCreateNamePrefix(null)}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -3418,7 +3415,7 @@ export function Secrets() {
             <Tabs value={rotateMode} onValueChange={(value) => setRotateMode(value as RotateMode)}>
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="value">Replace value</TabsTrigger>
-                <TabsTrigger value="reference">Change reference</TabsTrigger>
+                <TabsTrigger value="reference">{uiT("messages.changeReference_72aba55bff")}</TabsTrigger>
               </TabsList>
             </Tabs>
           ) : null}
@@ -3436,7 +3433,7 @@ export function Secrets() {
                 return (
                   <option key={config.id} value={config.id} disabled={Boolean(blockReason)}>
                     {config.displayName}
-                    {config.isDefault ? " (default)" : ""}
+                    {config.isDefault ? (" " + uiT("messages.default_b3ffbbff2d")) : ""}
                     {blockReason ? ` (${blockReason})` : ""}
                   </option>
                 );
@@ -3457,7 +3454,7 @@ export function Secrets() {
                 id="rotate-ref"
                 value={rotateExternalRef}
                 onChange={(event) => setRotateExternalRef(event.target.value)}
-                placeholder={selectedSecret.externalRef ?? "Updated reference"}
+                placeholder={selectedSecret.externalRef ?? uiT("messages.updatedReference_08c44d76c0")}
                 className="font-mono text-xs"
               />
               <p className="mt-1 text-(length:--text-micro) text-muted-foreground">
@@ -3473,12 +3470,10 @@ export function Secrets() {
                 onChange={(event) => setRotateValue(event.target.value)}
                 rows={3}
                 className="font-mono text-xs"
-                placeholder="Paste the new value"
+                placeholder={uiT("messages.pasteTheNewValue_8601d2f49d")}
               />
               {selectedSecret?.managedMode === "external_reference" ? (
-                <p className="mt-1 text-(length:--text-micro) text-muted-foreground">
-                  Written to <code className="font-mono">{selectedSecret.externalRef}</code> in the provider.
-                </p>
+                <p className="mt-1 text-(length:--text-micro) text-muted-foreground">{uiT("messages.writtenTo_921098560f")}{" "}<code className="font-mono">{selectedSecret.externalRef}</code>{" "}{uiT("messages.inTheProvider_f7ce3252e5")}</p>
               ) : null}
             </div>
           )}
@@ -3724,12 +3719,13 @@ function providerFamilyIcon(provider: SecretProvider) {
 }
 
 function ProviderVaultInlineWarning({ config }: { config: CompanySecretProviderConfig }) {
+  const { t: uiT } = useUiTranslation();
   const blockReason = getProviderConfigBlockReason(config);
   const message = blockReason ?? config.healthMessage;
   if (!message) {
     return (
       <p className="mt-1 text-(length:--text-micro) text-muted-foreground">
-        {config.isDefault ? "Default vault" : "Vault"} · {config.status.replace("_", " ")}
+        {config.isDefault ? uiT("messages.defaultVault_653cc0631f") : uiT("messages.vault_5d55c415e3")} · {config.status.replace("_", " ")}
       </p>
     );
   }
@@ -3909,6 +3905,7 @@ function ProviderVaultCard({
   onHealthCheck: () => void;
   onImportSecrets: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const blockReason = getProviderConfigBlockReason(config);
   const details = config.healthDetails;
   const Icon = providerFamilyIcon(config.provider);
@@ -4035,6 +4032,7 @@ function ProviderVaultFields({
   form: ProviderVaultForm;
   onChange: React.Dispatch<React.SetStateAction<ProviderVaultForm>>;
 }) {
+  const { t: uiT } = useUiTranslation();
   const setField = (key: keyof ProviderVaultForm, value: string | boolean) => {
     onChange((current) => ({ ...current, [key]: value }));
   };
@@ -4057,11 +4055,11 @@ function ProviderVaultFields({
   if (form.provider === "aws_secrets_manager") {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField label="Namespace" value={form.namespace} onChange={(value) => setField("namespace", value)} placeholder="production" />
-        <TextField label="Secret name prefix" value={form.secretNamePrefix} onChange={(value) => setField("secretNamePrefix", value)} placeholder="paperclip" />
-        <TextField label="KMS key id" value={form.kmsKeyId} onChange={(value) => setField("kmsKeyId", value)} placeholder="alias/paperclip-secrets" />
-        <TextField label="Owner tag" value={form.ownerTag} onChange={(value) => setField("ownerTag", value)} placeholder="platform" />
-        <TextField label="Environment tag" value={form.environmentTag} onChange={(value) => setField("environmentTag", value)} placeholder="prod" />
+        <TextField label={uiT("messages.namespace_c4e4e7abda")} value={form.namespace} onChange={(value) => setField("namespace", value)} placeholder={uiT("messages.production_ab8e18ef4e")} />
+        <TextField label={uiT("messages.secretNamePrefix_128f9dc3b3")} value={form.secretNamePrefix} onChange={(value) => setField("secretNamePrefix", value)} placeholder={uiT("messages.paperclip_670d47ccb9")} />
+        <TextField label={uiT("messages.kmsKeyId_0670e40a63")} value={form.kmsKeyId} onChange={(value) => setField("kmsKeyId", value)} placeholder={uiT("messages.aliasPaperclipSecrets_715b723993")} />
+        <TextField label={uiT("messages.ownerTag_5799839728")} value={form.ownerTag} onChange={(value) => setField("ownerTag", value)} placeholder={uiT("messages.platform_d294fcce0c")} />
+        <TextField label={uiT("messages.environmentTag_a2f2565599")} value={form.environmentTag} onChange={(value) => setField("environmentTag", value)} placeholder={uiT("messages.prod_6754af9632")} />
       </div>
     );
   }
@@ -4069,20 +4067,20 @@ function ProviderVaultFields({
   if (form.provider === "gcp_secret_manager") {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField label="Project id" value={form.projectId} onChange={(value) => setField("projectId", value)} placeholder="paperclip-prod" />
-        <TextField label="Location" value={form.location} onChange={(value) => setField("location", value)} placeholder="global" />
-        <TextField label="Namespace" value={form.namespace} onChange={(value) => setField("namespace", value)} placeholder="production" />
-        <TextField label="Secret name prefix" value={form.secretNamePrefix} onChange={(value) => setField("secretNamePrefix", value)} placeholder="paperclip" />
+        <TextField label={uiT("messages.projectId_ab8e81d725")} value={form.projectId} onChange={(value) => setField("projectId", value)} placeholder={uiT("messages.paperclipProd_1533e439a2")} />
+        <TextField label={uiT("common.location")} value={form.location} onChange={(value) => setField("location", value)} placeholder={uiT("messages.global_8001c27439")} />
+        <TextField label={uiT("messages.namespace_c4e4e7abda")} value={form.namespace} onChange={(value) => setField("namespace", value)} placeholder={uiT("messages.production_ab8e18ef4e")} />
+        <TextField label={uiT("messages.secretNamePrefix_128f9dc3b3")} value={form.secretNamePrefix} onChange={(value) => setField("secretNamePrefix", value)} placeholder={uiT("messages.paperclip_670d47ccb9")} />
       </div>
     );
   }
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <TextField label="Address" value={form.address} onChange={(value) => setField("address", value)} placeholder="https://vault.example.com" />
-      <TextField label="Namespace" value={form.namespace} onChange={(value) => setField("namespace", value)} placeholder="admin" />
-      <TextField label="Mount path" value={form.mountPath} onChange={(value) => setField("mountPath", value)} placeholder="secret" />
-      <TextField label="Secret path prefix" value={form.secretPathPrefix} onChange={(value) => setField("secretPathPrefix", value)} placeholder="paperclip/prod" />
+      <TextField label={uiT("messages.address_56ef8f2095")} value={form.address} onChange={(value) => setField("address", value)} placeholder="https://vault.example.com" />
+      <TextField label={uiT("messages.namespace_c4e4e7abda")} value={form.namespace} onChange={(value) => setField("namespace", value)} placeholder={uiT("messages.admin_8c6976e5b5")} />
+      <TextField label={uiT("messages.mountPath_dfc326f22b")} value={form.mountPath} onChange={(value) => setField("mountPath", value)} placeholder={uiT("messages.secret_2bb80d537b")} />
+      <TextField label={uiT("messages.secretPathPrefix_e7033d2718")} value={form.secretPathPrefix} onChange={(value) => setField("secretPathPrefix", value)} placeholder={uiT("messages.paperclipProd_3a8b4613f0")} />
     </div>
   );
 }
@@ -4102,6 +4100,7 @@ function AwsProviderVaultDiscoveryPanel({
   onDiscover: () => void;
   onApply: (candidate: SecretProviderConfigDiscoveryCandidate) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const canDiscover = Boolean(form.region.trim());
   const warnings = preview?.warnings ?? [];
 
@@ -4169,8 +4168,8 @@ function AwsProviderVaultDiscoveryPanel({
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Database className="h-3.5 w-3.5" />
             <span>
-              {preview.candidates.length} candidate{preview.candidates.length === 1 ? "" : "s"} from{" "}
-              {preview.sampledSecretCount} sampled secret{preview.sampledSecretCount === 1 ? "" : "s"}
+              {preview.candidates.length}{" "}{uiT("messages.candidate_dda18a0e21")}{pluralSuffix(preview.candidates.length)}{" "}{uiT("messages.from_75857a4589")}{" "}
+              {preview.sampledSecretCount}{" "}{uiT("messages.sampledSecret_a115936077")}{pluralSuffix(preview.sampledSecretCount)}
             </span>
           </div>
           <div className="space-y-2" data-testid="aws-vault-discovery-candidates">
@@ -4193,10 +4192,11 @@ function AwsProviderVaultDiscoveryPanel({
  * into a bug report, so the button has to confirm the clipboard took it.
  */
 function CopyDetailsButton({ text }: { text: string }) {
+  const { t: uiT } = useUiTranslation();
   const { copied, failed, copy } = useCopyAction();
   return (
     <Button type="button" variant="ghost" size="sm" onClick={() => void copy(text)}>
-      {copied ? "Copied" : failed ? "Copy failed" : "Copy"}
+      {copied ? uiT("common.copied") : failed ? uiT("messages.copyFailed_5b50e7a693") : uiT("common.copy")}
     </Button>
   );
 }
@@ -4208,6 +4208,7 @@ function AwsProviderVaultDiscoveryError({
   form: ProviderVaultForm;
   error: unknown;
 }) {
+  const { t: uiT } = useUiTranslation();
   const details = apiErrorDetails(error);
   const isAccessDenied = isAwsDiscoveryAccessDenied(error);
   const region = (details?.region ?? form.region.trim()) || "unspecified";
@@ -4237,42 +4238,42 @@ function AwsProviderVaultDiscoveryError({
         <div className="min-w-0 flex-1 space-y-2">
           <div>
             <p className="font-medium">
-              {isAccessDenied ? "AWS discovery needs ListSecrets permission" : "AWS discovery failed"}
+              {isAccessDenied ? uiT("messages.awsDiscoveryNeedsListsecrets_ec5d8e67c7") : uiT("messages.awsDiscoveryFailed_f232b288eb")}
             </p>
             <p className="mt-1 leading-relaxed text-destructive/85">
               {isAccessDenied
                 ? details?.actionableMessage ??
-                  "Discovery needs secretsmanager:ListSecrets in the selected region for the Paperclip server runtime/provider credential path."
+                  uiT("messages.discoveryNeedsSecretsmanagerListsecrets_1af61d2c6b")
                 : message}
             </p>
           </div>
           {isAccessDenied ? (
             <p className="leading-relaxed text-destructive/85">
               {details?.safeAlternative ??
-                "If you already know the exact AWS Secrets Manager ARN, paste/link that ARN instead of using discovery. Exact-resource DescribeSecret and runtime read permissions are still required."}
+                uiT("messages.ifYouAlreadyKnow_3ca524f26b")}
             </p>
           ) : null}
           <dl className="grid gap-1 text-destructive/80 sm:grid-cols-2">
             <div>
-              <dt className="font-medium">Region</dt>
+              <dt className="font-medium">{uiT("common.region")}</dt>
               <dd>{region}</dd>
             </div>
             <div>
-              <dt className="font-medium">Operation</dt>
-              <dd>{details?.operation ?? "secret_provider_config.discovery.preview"}</dd>
+              <dt className="font-medium">{uiT("messages.operation_0f044feb6c")}</dt>
+              <dd>{details?.operation ?? uiT("messages.secretProviderConfigDiscovery_9ab90e37b7")}</dd>
             </div>
             <div>
-              <dt className="font-medium">Provider</dt>
+              <dt className="font-medium">{uiT("common.provider")}</dt>
               <dd>{details?.provider ?? "aws_secrets_manager"}</dd>
             </div>
             <div>
-              <dt className="font-medium">Vault context</dt>
+              <dt className="font-medium">{uiT("messages.vaultContext_890eec9afe")}</dt>
               <dd>{details?.providerVaultContext ?? "draft_config"}</dd>
             </div>
           </dl>
           <div className="rounded-md border border-destructive/20 bg-background/70 p-2 text-foreground">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="font-medium text-muted-foreground">Safe request/error details</span>
+              <span className="font-medium text-muted-foreground">{uiT("messages.safeRequestErrorDetails_8176cb269f")}</span>
               <CopyDetailsButton text={detailsText} />
             </div>
             <pre className={cn("max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-(length:--text-micro) leading-relaxed", ANALYTICS_MASK_CLASS)}>
@@ -4294,6 +4295,7 @@ function SecretCreateError({
   provider: SecretProvider;
   providerConfigId: string | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   const details = apiErrorDetails(error);
   const message = readableErrorMessage(error);
   const isAwsCreateError =
@@ -4332,7 +4334,7 @@ function SecretCreateError({
         <div className="min-w-0 flex-1 space-y-2">
           <div>
             <p className="font-medium">
-              {isAccessDenied ? "AWS secret creation needs CreateSecret permission" : "AWS secret creation failed"}
+              {isAccessDenied ? uiT("messages.awsSecretCreationNeeds_2ecbc7cb36") : uiT("messages.awsSecretCreationFailed_cad1069cf1")}
             </p>
             <p className="mt-1 leading-relaxed text-destructive/85">
               {details?.actionableMessage ?? message}
@@ -4344,28 +4346,28 @@ function SecretCreateError({
           <dl className="grid gap-1 text-destructive/80 sm:grid-cols-2">
             {details?.requiredCapability ? (
               <div>
-                <dt className="font-medium">Required IAM capability</dt>
+                <dt className="font-medium">{uiT("messages.requiredIamCapability_66baaa8783")}</dt>
                 <dd className="font-mono">{details.requiredCapability}</dd>
               </div>
             ) : null}
             {details?.region ? (
               <div>
-                <dt className="font-medium">Region</dt>
+                <dt className="font-medium">{uiT("common.region")}</dt>
                 <dd>{details.region}</dd>
               </div>
             ) : null}
             <div>
-              <dt className="font-medium">Provider vault</dt>
-              <dd className="break-all">{details?.providerConfigId ?? providerConfigId ?? "Deployment default"}</dd>
+              <dt className="font-medium">{uiT("common.providerVault")}</dt>
+              <dd className="break-all">{details?.providerConfigId ?? providerConfigId ?? uiT("messages.deploymentDefault_d9bdc394a1")}</dd>
             </div>
             <div>
-              <dt className="font-medium">Operation</dt>
-              <dd>{details?.operation ?? "secret.create"}</dd>
+              <dt className="font-medium">{uiT("messages.operation_0f044feb6c")}</dt>
+              <dd>{details?.operation ?? uiT("messages.secretCreate_b526dd27c2")}</dd>
             </div>
           </dl>
           <div className="rounded-md border border-destructive/20 bg-background/70 p-2 text-foreground">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="font-medium text-muted-foreground">Safe request/error details</span>
+              <span className="font-medium text-muted-foreground">{uiT("messages.safeRequestErrorDetails_8176cb269f")}</span>
               <CopyDetailsButton text={detailsText} />
             </div>
             <pre className={cn("max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-(length:--text-micro) leading-relaxed", ANALYTICS_MASK_CLASS)}>
@@ -4385,6 +4387,7 @@ function AwsProviderVaultDiscoveryCandidateRow({
   candidate: SecretProviderConfigDiscoveryCandidate;
   onApply: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const fieldSummary = [
     providerConfigValue(candidate.config, "region"),
     providerConfigValue(candidate.config, "namespace"),
@@ -4398,11 +4401,11 @@ function AwsProviderVaultDiscoveryCandidateRow({
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium leading-snug">{candidate.displayName}</p>
             <span className="text-xs text-muted-foreground">
-              {candidate.sampleCount} sample{candidate.sampleCount === 1 ? "" : "s"}
+              {candidate.sampleCount}{" "}{uiT("messages.sample_af2bdbe1aa")}{pluralSuffix(candidate.sampleCount)}
             </span>
           </div>
           <p className="mt-1 truncate text-xs text-muted-foreground">
-            {fieldSummary.length > 0 ? fieldSummary.join(" / ") : "No stable namespace or prefix detected"}
+            {fieldSummary.length > 0 ? fieldSummary.join(" / ") : uiT("messages.noStableNamespaceOr_0cc8976f48")}
           </p>
           {candidate.samples[0] ? (
             <p className="mt-1 truncate font-mono text-(length:--text-micro) text-muted-foreground">
@@ -4410,9 +4413,7 @@ function AwsProviderVaultDiscoveryCandidateRow({
             </p>
           ) : null}
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={onApply}>
-          Use values
-        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onApply}>{uiT("messages.useValues_fafddc18dc")}</Button>
       </div>
       {candidate.warnings.length > 0 ? (
         <div className="mt-2 space-y-1 text-xs text-amber-700 dark:text-amber-300">
@@ -4435,12 +4436,13 @@ function TextField({
   placeholder,
   required,
 }: {
-  label: string;
+  label: string; labelKey?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   required?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const id = `provider-vault-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <div>
@@ -4462,6 +4464,7 @@ function CoverageInline({
   definitionId: string;
   compact?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const coverageQuery = useQuery({
     queryKey: queryKeys.secrets.userDefinitionCoverage(companyId, definitionId),
     queryFn: () => secretsApi.userSecretDefinitionCoverage(companyId, definitionId),
@@ -4505,17 +4508,18 @@ function DetailSection({ title, children }: { title: string; children: React.Rea
 }
 
 function UserSecretDetailsTab({ definition }: { definition: UserSecretDefinition }) {
+  const { t: uiT } = useWorkturnTranslation();
   return (
     <dl className="flex flex-col text-sm">
-      <DetailRow label="Provided by">Each user</DetailRow>
-      <DetailRow label="Description">
+      <DetailRow label={uiT("messages.providedBy_b81779634d")}>{uiT("messages.eachUser_6630aadc52")}</DetailRow>
+      <DetailRow label={uiT("common.description")}>
         {definition.description ?? <span className="text-muted-foreground">—</span>}
       </DetailRow>
       <DetailRow label="Instructions">
         {definition.usageGuidance ?? <span className="text-muted-foreground">—</span>}
       </DetailRow>
-      <DetailRow label="Created">{formatRelative(definition.createdAt)}</DetailRow>
-      <DetailRow label="Updated">{formatRelative(definition.updatedAt)}</DetailRow>
+      <DetailRow label={uiT("common.created")}>{formatRelative(definition.createdAt)}</DetailRow>
+      <DetailRow label={uiT("common.updated")}>{formatRelative(definition.updatedAt)}</DetailRow>
     </dl>
   );
 }
@@ -4527,6 +4531,7 @@ function UserSecretCoverageTab({
   companyId: string;
   definitionId: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const coverageQuery = useQuery({
     queryKey: queryKeys.secrets.userDefinitionCoverage(companyId, definitionId),
     queryFn: () => secretsApi.userSecretDefinitionCoverage(companyId, definitionId),
@@ -4566,6 +4571,7 @@ function AgentAccessSection({
   companyId: string;
   reference: AgentAccessReference;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [addOpen, setAddOpen] = useState(false);
@@ -4638,7 +4644,7 @@ function AgentAccessSection({
       setEnvKeyDirty(false);
       setAccessError(null);
       invalidateAfterChange(variables.agentId);
-      pushToast({ title: "Access granted", body: `${agent.name} now receives ${variables.key}`, tone: "success" });
+      pushToast({ title: "Access granted", titleKey: "messages.accessGranted_3a6a2dbef5", body: `${agent.name} now receives ${variables.key}`, tone: "success" });
     },
     onError: (error) => setAccessError(readableErrorMessage(error)),
   });
@@ -4648,7 +4654,7 @@ function AgentAccessSection({
     onSuccess: (agent, variables) => {
       setAccessError(null);
       invalidateAfterChange(variables.agentId);
-      pushToast({ title: "Access removed", body: agent.name, tone: "info" });
+      pushToast({ title: "Access removed", titleKey: "messages.accessRemoved_dcdce51f07", body: agent.name, tone: "info" });
     },
     onError: (error) => setAccessError(readableErrorMessage(error)),
   });
@@ -4778,6 +4784,7 @@ function SecretDetailsTab({
   providerConfigs: CompanySecretProviderConfig[];
   onManageVaults?: () => void;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const linked = secret.managedMode === "external_reference";
   const config = providerConfigs.find((candidate) => candidate.id === secret.providerConfigId) ?? null;
   const blockReason = getProviderConfigBlockReason(config);
@@ -4792,7 +4799,7 @@ function SecretDetailsTab({
   );
   return (
     <dl className="flex flex-col text-sm">
-      <DetailRow label="Provided by">Organization</DetailRow>
+      <DetailRow label={uiT("messages.providedBy_b81779634d")}>{uiT("common.organization")}</DetailRow>
       <DetailRow label={linked ? "Linked from" : "Stored in"}>
         {onManageVaults ? (
           <button type="button" className="text-left hover:underline" onClick={onManageVaults}>
@@ -4826,12 +4833,12 @@ function SecretDetailsTab({
         <span className="text-muted-foreground"> · version {secret.latestVersion}</span>
       </DetailRow>
       <DetailRow label="Last used">{formatRelative(secret.lastResolvedAt)}</DetailRow>
-      <DetailRow label="Created">{formatRelative(secret.createdAt)}</DetailRow>
+      <DetailRow label={uiT("common.created")}>{formatRelative(secret.createdAt)}</DetailRow>
     </dl>
   );
 }
 
-function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
+function DetailRow({ label, children }: { label: string; labelKey?: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-(--gtc-55) gap-3 py-1.5">
       <dt className="text-muted-foreground">{label}</dt>
@@ -4842,6 +4849,7 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 
 /** Every place the secret is set, including projects, environments and plugins. */
 export function SecretUsageTab({ loading, bindings }: { loading: boolean; bindings: CompanySecretUsageBinding[] }) {
+  const { t: uiT } = useUiTranslation();
   if (loading) {
     return <p className="text-sm text-muted-foreground">Loading…</p>;
   }
@@ -4858,10 +4866,10 @@ export function SecretUsageTab({ loading, bindings }: { loading: boolean; bindin
               <span className="shrink-0 capitalize text-muted-foreground">{binding.target.type.replaceAll("_", " ")}</span>
               {binding.target.href ? (
                 <Link to={binding.target.href} className="truncate font-medium hover:underline">
-                  {binding.target.label}
+                  {localizedLabel(binding.target)}
                 </Link>
               ) : (
-                <span className="truncate font-medium">{binding.target.label}</span>
+                <span className="truncate font-medium">{localizedLabel(binding.target)}</span>
               )}
               {binding.target.status ? (
                 <span className="shrink-0 text-xs text-muted-foreground">· {binding.target.status.replaceAll("_", " ")}</span>

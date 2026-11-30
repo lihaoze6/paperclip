@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { describeReadingAge } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
 import { ResponsibilityHealthBadge, StaleFlag } from "./ResponsibilityHealthBadge";
+import { useTranslation } from "@/i18n";
 
 const REPORT_HEALTH: Record<ResponsibilityStatusReportStatus, ResponsibilityHealth> = {
   behind: "behind",
@@ -73,6 +74,7 @@ export function ResponsibilityStatusBlock({
   editable: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const report = useResponsibilityStatusReport(responsibility.id, responsibility.status === "active");
   const ask = useMutation({
@@ -126,7 +128,7 @@ export function ResponsibilityStatusBlock({
         ) : null}
       </div>
       <div className="flex flex-col gap-1.5 border-t border-border pt-3" data-derived-status="">
-        <span className="text-xs text-muted-foreground">From the number</span>
+        <span className="text-xs text-muted-foreground">{t("messages.fromTheNumber_7a9cc89e50")}</span>
         {derived}
       </div>
     </div>

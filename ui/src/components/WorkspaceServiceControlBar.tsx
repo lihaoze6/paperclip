@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -148,11 +150,12 @@ function CopyUrlButton({ url, disabled }: { url: string; disabled?: boolean }) {
 }
 
 function UrlSegment({ entry, compact }: { entry: WorkspaceServiceControlEntry; compact?: boolean }) {
+  const { t: uiT } = useUiTranslation();
   const displayUrl = formatServiceUrl(entry.url) ?? (entry.port ? `:${entry.port}` : null);
   const live = entry.state === "running" && Boolean(entry.url);
 
   if (!displayUrl) {
-    return <span className="font-mono text-xs text-muted-foreground/70">no url</span>;
+    return <span className="font-mono text-xs text-muted-foreground/70">{uiT("messages.noUrl_d36257bc62")}</span>;
   }
   return (
     <>
@@ -182,7 +185,7 @@ function UrlSegment({ entry, compact }: { entry: WorkspaceServiceControlEntry; c
           size="icon-xs"
           disabled={!live}
           className="text-muted-foreground hover:text-foreground"
-          title="Open in new tab"
+          title={uiT("common.openInNewTab")}
         >
           {live ? (
             <a href={safeExternalHttpUrl(entry.url) ?? undefined} target="_blank" rel="noreferrer" aria-label="Open in new tab">
@@ -204,6 +207,7 @@ function ActionSlots({
   entry: Pick<WorkspaceServiceControlEntry, "state" | "canStart">;
   onAction: (action: WorkspaceServiceControlAction) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const transitional = isTransitional(entry.state);
   const canStart = entry.canStart ?? true;
 
@@ -215,12 +219,10 @@ function ActionSlots({
         className="w-13 justify-center"
         disabled={!canStart}
         onClick={() => onAction("start")}
-        aria-label="Start"
-        title="Start"
+        aria-label={uiT("common.start")}
+        title={uiT("common.start")}
       >
-        <Play className="size-3" />
-        Start
-      </Button>
+        <Play className="size-3" />{uiT("common.start")}</Button>
     );
   }
 
@@ -232,8 +234,8 @@ function ActionSlots({
           size="icon-xs"
           disabled={!canStart}
           onClick={() => onAction("start")}
-          aria-label="Start"
-          title="Start"
+          aria-label={uiT("common.start")}
+          title={uiT("common.start")}
         >
           <Play className="size-3" />
         </Button>
@@ -242,8 +244,8 @@ function ActionSlots({
           size="icon-xs"
           disabled={!canStart}
           onClick={() => onAction("restart")}
-          aria-label="Restart"
-          title="Restart"
+          aria-label={uiT("common.restart")}
+          title={uiT("common.restart")}
           className="border border-border text-foreground"
         >
           <RotateCcw className="size-3" />
@@ -259,8 +261,8 @@ function ActionSlots({
         size="icon-xs"
         disabled={transitional}
         onClick={() => onAction("stop")}
-        aria-label="Stop"
-        title="Stop"
+        aria-label={uiT("common.stop")}
+        title={uiT("common.stop")}
         className="border border-border text-foreground"
       >
         <Square className="size-3" />
@@ -270,8 +272,8 @@ function ActionSlots({
         size="icon-xs"
         disabled={transitional || !canStart}
         onClick={() => onAction("restart")}
-        aria-label="Restart"
-        title="Restart"
+        aria-label={uiT("common.restart")}
+        title={uiT("common.restart")}
         className="border border-border text-foreground"
       >
         <RotateCcw className="size-3" />
@@ -287,6 +289,7 @@ function ServiceDetail({
   entry: WorkspaceServiceControlEntry;
   onViewLogs?: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const detail = entry.exposureDetail ?? (entry.state === "failed" ? entry.failureDetail : null);
   if (!detail) return null;
   const exposureFailed = entry.exposureState === "failed" || entry.exposureState === "cleanup_pending";
@@ -300,9 +303,7 @@ function ServiceDetail({
             type="button"
             onClick={onViewLogs}
             className="font-medium text-foreground underline underline-offset-2 hover:text-foreground/80"
-          >
-            View logs
-          </button>
+          >{uiT("common.viewLogs")}</button>
         </>
       ) : null}
     </div>
@@ -320,6 +321,7 @@ function SingleServiceBar({
   onViewLogs?: () => void;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const meta = statusMeta(entry);
   return (
     <div className={cn("flex w-full flex-col items-stretch gap-1 sm:w-auto sm:items-end", className)}>
@@ -327,7 +329,7 @@ function SingleServiceBar({
         <div className="flex h-9 items-center pl-3 pr-1.5">
           <div className="flex items-center gap-2 sm:min-w-24">
             <StatusIndicator entry={entry} />
-            <span className="whitespace-nowrap text-xs font-medium text-foreground">{meta.label}</span>
+            <span className="whitespace-nowrap text-xs font-medium text-foreground">{localizedLabel(meta)}</span>
           </div>
           <div className="mx-3 hidden h-5 w-px bg-border sm:block" />
           <div className="hidden w-56 min-w-0 shrink-0 items-center gap-0.5 sm:flex">
@@ -424,6 +426,7 @@ function MultiServiceBar({
   defaultServicesOpen?: boolean;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(defaultServicesOpen ?? false);
   const runningCount = services.filter((entry) => entry.state === "running").length;
   const anyTransitional = services.some((entry) => isTransitional(entry.state));
@@ -455,10 +458,10 @@ function MultiServiceBar({
               <button
                 type="button"
                 className="flex h-full items-center gap-2 rounded-l-lg pr-1 text-xs font-medium text-foreground hover:bg-accent"
-                aria-label={`${runningCount} of ${services.length} services running — show services`}
+                aria-label={uiT("messages.ofServicesRunningShow_b13f01864e", { value0: runningCount, value1: services.length })}
               >
                 <StatusIndicator entry={aggregateEntry} />
-                <span className="whitespace-nowrap">{runningCount}/{services.length} running</span>
+                <span className="whitespace-nowrap">{runningCount}/{services.length}{" "}{uiT("messages.running_c071cf5f5e")}</span>
                 <ChevronDown className="size-3 text-muted-foreground" />
               </button>
             </PopoverTrigger>
@@ -472,18 +475,16 @@ function MultiServiceBar({
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-1 border-t border-border px-4 py-2">
-                <Button variant="ghost" size="xs" onClick={() => onAction("start", null)}>Start all</Button>
-                <Button variant="ghost" size="xs" onClick={() => onAction("stop", null)}>Stop all</Button>
-                <Button variant="ghost" size="xs" onClick={() => onAction("restart", null)}>Restart all</Button>
+                <Button variant="ghost" size="xs" onClick={() => onAction("start", null)}>{uiT("messages.startAll_1a7e629957")}</Button>
+                <Button variant="ghost" size="xs" onClick={() => onAction("stop", null)}>{uiT("messages.stopAll_ead4f70a6f")}</Button>
+                <Button variant="ghost" size="xs" onClick={() => onAction("restart", null)}>{uiT("messages.restartAll_b232152527")}</Button>
                 {onManageServices ? (
                   <Button
                     variant="link"
                     size="xs"
                     className="ml-auto text-muted-foreground"
                     onClick={onManageServices}
-                  >
-                    Manage in Services tab →
-                  </Button>
+                  >{uiT("messages.manageInServicesTab_84d3c11f25")}</Button>
                 ) : null}
               </div>
             </PopoverContent>
@@ -496,7 +497,7 @@ function MultiServiceBar({
                 <UrlSegment entry={primary} />
               </>
             ) : (
-              <span className="font-mono text-xs text-muted-foreground/70">no url</span>
+              <span className="font-mono text-xs text-muted-foreground/70">{uiT("messages.noUrl_d36257bc62")}</span>
             )}
           </div>
           <div className="mx-3 hidden h-5 w-px bg-border sm:block" />

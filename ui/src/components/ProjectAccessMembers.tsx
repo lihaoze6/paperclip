@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { AgentAvatar } from "./AgentAvatar";
 import { Identity } from "./Identity";
 import { renderAccessIdentity, type AccessSelectOption } from "./AccessSelectIdentity";
@@ -18,6 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { SearchableSelect, type SearchableSelectGroup } from "@/components/SearchableSelect";
 
 export function ProjectAccessMembers({ project, canManage }: { project: Project; canManage: boolean }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState("");
   const queryClient = useQueryClient();
@@ -81,9 +83,9 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
       queryClient.invalidateQueries({ queryKey: membersKey });
       // Project membership changes task access, descendants and cached discovery.
       queryClient.invalidateQueries({ queryKey: ["issues"] });
-      pushToast({ title: "Project access added", tone: "success" });
+      pushToast({ title: "Project access added", titleKey: "messages.projectAccessAdded_c956962c3b", tone: "success" });
     },
-    onError: (error) => pushToast({ title: "Couldn't add project access", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: "Couldn't add project access", titleKey: "messages.couldnTAddProject_a70132bf25", body: describeError(error).body, tone: "error" }),
   });
   const removeMember = useMutation({
     mutationFn: (memberId: string) => projectsApi.removeAccessMember(project.id, memberId, project.companyId),
@@ -91,27 +93,25 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
       queryClient.invalidateQueries({ queryKey: membersKey });
       // Project membership changes task access, descendants and cached discovery.
       queryClient.invalidateQueries({ queryKey: ["issues"] });
-      pushToast({ title: "Project access removed", tone: "success" });
+      pushToast({ title: "Project access removed", titleKey: "messages.projectAccessRemoved_f5d408d6b9", tone: "success" });
     },
-    onError: (error) => pushToast({ title: "Couldn't remove project access", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: "Couldn't remove project access", titleKey: "messages.couldnTRemoveProject_91d62d34fe", body: describeError(error).body, tone: "error" }),
   });
 
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? "Manage access" : "View access"}
+        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? uiT("messages.manageAccess_a90527b635") : uiT("messages.viewAccess_f5462009cf")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Private project access</DialogTitle>
-            <DialogDescription>
-              Members can discover this project and read every task in it. A task can still be shared directly.
-            </DialogDescription>
+            <DialogTitle>{uiT("messages.privateProjectAccess_ab9cb1a8cc")}</DialogTitle>
+            <DialogDescription>{uiT("messages.membersCanDiscoverThis_9ed119967f")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             {directoryView.kind === "error" || agentsView.kind === "error" ? (
-              <p className="text-sm text-destructive">Couldn&apos;t load the company access directory.</p>
+              <p className="text-sm text-destructive">{uiT("messages.couldnTLoadThe_3ee135718a")}</p>
             ) : null}
             <div className="flex items-end gap-2">
               <SearchableSelect
@@ -120,21 +120,17 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                 renderValue={(option) => option ? renderAccessIdentity(option) : "Add a person or agent"}
                 renderOption={renderAccessIdentity}
                 onValueChange={(value) => setSelection(value)}
-                placeholder="Add a person or agent"
+                placeholder={uiT("messages.addAPersonOr_1ac1ed5129")}
                 searchPlaceholder="Search people and agents"
-                emptyMessage="No more company members to add"
+                emptyMessage={uiT("messages.noMoreCompanyMembers_45d47fb9c2")}
                 loading={[directoryView.kind, agentsView.kind].some(kind => ["loading", "reconnecting"].includes(kind))}
                 className="min-w-0 flex-1"
               />
               <Button size="sm" disabled={!canManage || !selection || addMember.isPending} onClick={() => addMember.mutate()}>
-                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> Add
-              </Button>
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />{" "}{uiT("common.add")}</Button>
             </div>
             {sharingWithSharedAgent ? (
-              <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">
-                This agent can retain private project context in its memory and workspace for later runs.
-                Removing access cannot erase what it has already learned.
-              </p>
+              <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{uiT("messages.thisAgentCanRetain_47560927b8")}</p>
             ) : null}
             <div className="divide-y divide-border/60">
               {(membersQuery.data ?? []).map((member) => {
@@ -142,16 +138,16 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                 return (
                   <div key={member.id} className="flex items-center gap-3 py-2">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{member.subjectDisplayName ?? "Unknown member"}</div>
+                      <div className="truncate text-sm font-medium">{member.subjectDisplayName ?? uiT("messages.unknownMember_29824c5aca")}</div>
                       <div className="text-xs text-muted-foreground">
-                        {isPersonalOwner ? "Owner" : member.subjectType === "agent" ? "Agent" : "Person"}
+                        {isPersonalOwner ? uiT("common.owner") : member.subjectType === "agent" ? uiT("common.agent") : uiT("messages.person_6007db63e1")}
                       </div>
                     </div>
                     {!isPersonalOwner ? (
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove ${member.subjectDisplayName ?? "member"}`}
+                        aria-label={uiT("messages.remove_e224cf245a", { value0: member.subjectDisplayName ?? "member" })}
                         disabled={!canManage || removeMember.isPending}
                         onClick={() => removeMember.mutate(member.id)}
                       >
@@ -161,9 +157,9 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                   </div>
                 );
               })}
-              {membersWaiting ? <p className="py-3 text-sm text-muted-foreground">Loading access…</p> : null}
+              {membersWaiting ? <p className="py-3 text-sm text-muted-foreground">{uiT("common.loadingAccess")}</p> : null}
               {membersView.kind === "error" ? (
-                <p className="py-3 text-sm text-destructive">Couldn&apos;t load project access members.</p>
+                <p className="py-3 text-sm text-destructive">{uiT("messages.couldnTLoadProject_9569287ec5")}</p>
               ) : null}
             </div>
           </div>

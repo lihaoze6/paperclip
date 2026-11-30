@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { memo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -52,6 +54,8 @@ import { StalledReviewActions } from "./StalledReviewActions";
 import { readIssueReviewPolicyMetadata } from "../lib/review-policy";
 import { attentionOtherAudienceUserId } from "../lib/attention-close";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 // Decision-action buttons: a comfortable tap target when the row is narrow
 // (h-9 / text-sm), shrinking back to the dense pill (h-6 / text-xs) once the
@@ -128,6 +132,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
   selected = false,
   evidence,
 }: AttentionQueueRowProps) {
+  const { t: uiT } = useUiTranslation();
   const meta = sourceMeta(item.sourceKind);
   // Colour + glyph are borrowed wholesale from the task status system, so a
   // blocking decision reads exactly like a blocked task (DESIGN.md principle 5).
@@ -186,12 +191,12 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
     <button
       type="button"
       className="inline-flex shrink-0 items-center gap-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-ring focus-visible:ring-(length:--rad-3) focus-visible:outline-none"
-      aria-label={expanded ? "Collapse decision" : "Expand decision"}
+      aria-label={expanded ? uiT("messages.collapseDecision_efeaeedadc") : uiT("messages.expandDecision_81b1c87f84")}
       aria-expanded={expanded}
       onClick={activate}
     >
       {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      {expanded ? "See less" : "See more"}
+      {expanded ? uiT("messages.seeLess_d1cee48d0d") : uiT("messages.seeMore_bab37d6247")}
     </button>
   ) : null;
 
@@ -221,9 +226,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
 
           {showOpen && (
             <Button asChild variant="default" size="xs" className={ACTION_BTN}>
-              <Link to={href!}>
-                Open
-                <ExternalLink className="h-3 w-3" />
+              <Link to={href!}>{uiT("common.open")}<ExternalLink className="h-3 w-3" />
               </Link>
             </Button>
           )}
@@ -257,7 +260,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
             <StatusGlyph status={status} size="md" />
-            {meta.label}
+            {localizedLabel(meta)}
           </span>
           {taskRef && (
             <>
@@ -277,12 +280,12 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
               <span
                 className="inline-flex items-center gap-1 text-(length:--text-nano) text-muted-foreground"
                 data-attention-decide-by={item.decideBy}
-                title={decideByProvenance(item) ? `Set by ${decideByProvenance(item)}` : undefined}
+                title={decideByProvenance(item) ? uiT("messages.setBy_4977180f71", { value0: decideByProvenance(item) }) : undefined}
               >
                 <CalendarClock className="h-3 w-3" />
                 {decideByLabel(item.decideBy)}
                 {decideByProvenance(item) && (
-                  <span className="text-muted-foreground/80">· set by {decideByProvenance(item)}</span>
+                  <span className="text-muted-foreground/80">{uiT("messages.setBy_a84bdbadb4")}{" "}{decideByProvenance(item)}</span>
                 )}
               </span>
             </>
@@ -336,7 +339,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
           : {})}
       >
         <span className={cn("line-clamp-2 text-sm font-medium text-foreground", ANALYTICS_MASK_CLASS)} title={item.subject.title ?? undefined}>
-          {item.subject.title ?? meta.label}
+          {item.subject.title ?? localizedLabel(meta)}
         </span>
         <p className={cn("mt-0.5 line-clamp-2 text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>{detailLine}</p>
       </div>
@@ -489,6 +492,7 @@ function CompactDecisionActions({
   audience: InteractionAudienceDescription | null;
   onOpen: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const actions = collectCompactActions(item);
@@ -535,7 +539,7 @@ function CompactDecisionActions({
   if (actions.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2 @xl:w-auto @xl:justify-end @xl:gap-1" aria-label="Decision actions">
+    <div className="flex w-full flex-wrap items-center gap-2 @xl:w-auto @xl:justify-end @xl:gap-1" aria-label={uiT("messages.decisionActions_645f42496f")}>
       {actions.map(({ action, id, label, description }) => (
         <Button
           key={id}
@@ -613,6 +617,7 @@ function ThumbnailStack({ images }: { images: AttentionDetailImage[] }) {
  * links through to the issue where the full set lives.
  */
 function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[]; issueHref: string | null }) {
+  const { t: uiT } = useUiTranslation();
   const visible = images.slice(0, 3);
   const extra = images.length - visible.length;
   return (
@@ -657,16 +662,13 @@ function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[];
           onClick={(e) => e.stopPropagation()}
           className="flex h-32 w-24 flex-col items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-ring focus-visible:ring-(length:--rad-3) focus-visible:outline-none"
         >
-          <span className="text-base font-semibold">{extra} more</span>
-          <span className="mt-0.5 inline-flex items-center gap-1 text-(length:--text-nano)">
-            View issue
-            <ExternalLink className="h-3 w-3" />
+          <span className="text-base font-semibold">{extra}{" "}{uiT("messages.more_187897ce0a")}</span>
+          <span className="mt-0.5 inline-flex items-center gap-1 text-(length:--text-nano)">{uiT("messages.viewIssue_870173579c")}<ExternalLink className="h-3 w-3" />
           </span>
         </Link>
       ) : (
         <span className="flex h-32 w-24 items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-semibold text-muted-foreground">
-          {extra} more
-        </span>
+          {extra}{" "}{uiT("messages.more_187897ce0a")}</span>
       ))}
     </div>
   );
@@ -705,6 +707,7 @@ function InlineResolver({
   userLabelMap?: ReadonlyMap<string, string> | null;
   toggle: ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (item.sourceKind === "decision") {
     return (
       <DecisionResolver
@@ -719,7 +722,7 @@ function InlineResolver({
   if (item.sourceKind === "issue_thread_interaction") {
     const issueId = (item.subject.metadata?.issueId as string | undefined) ?? item.relatedIssue?.id;
     if (!issueId) {
-      return <p className="text-xs text-muted-foreground">Missing issue reference for this decision.</p>;
+      return <p className="text-xs text-muted-foreground">{uiT("messages.missingIssueReferenceFor_1f2b96d393")}</p>;
     }
     return (
       <>
@@ -800,6 +803,7 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
   /** Card only: opens the full request (the side panel). No button without it. */
   onViewDetails?: () => void;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
   const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "The decision could not be saved.");
@@ -869,7 +873,7 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="Optional decision note…"
+        placeholder={uiT("messages.optionalDecisionNote_17872ddbd6")}
         className="min-h-16 text-sm"
         disabled={pending}
       />
@@ -900,6 +904,7 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
   /** "card": the Needs You card (who is asking, then Decline · Approve access); "panel" (default): Reject · Approve. */
   presentation?: "card" | "panel";
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
   const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "The join request could not be saved.");
@@ -946,13 +951,9 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
     {actionError ? <p role="alert" className="text-sm text-destructive">{actionError}</p> : null}
     <ResolverFooter toggle={toggle}>
       <Button size="sm" variant="destructive" onClick={() => reject.mutate()} disabled={pending}>
-        {reject.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        Reject
-      </Button>
+        {reject.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{uiT("common.reject")}</Button>
       <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
-        {approve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        Approve
-      </Button>
+        {approve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{uiT("common.approve")}</Button>
     </ResolverFooter>
     </>
   );

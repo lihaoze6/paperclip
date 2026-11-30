@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SecretStatus, UserSecretDefinition } from "@paperclipai/shared";
@@ -65,6 +66,7 @@ const emptyForm: DefinitionForm = {
  * only — never values — per the UX terminology decisions.
  */
 export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -140,12 +142,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       secretsApi.removeUserSecretDefinition(companyId, definition.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.userDefinitions(companyId) });
-      pushToast({ title: "Definition removed", tone: "info" });
+      pushToast({ title: "Definition removed", titleKey: "messages.definitionRemoved_b179e55e9c", tone: "info" });
       setDeleteTarget(null);
     },
     onError: (err) =>
       pushToast({
-        title: "Could not remove definition",
+        title: "Could not remove definition", titleKey: "messages.couldNotRemoveDefinition_e6de8f56aa",
         body: describeError(err).body,
         tone: "error",
       }),
@@ -157,17 +159,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
       <div className="flex items-start gap-2 rounded-md border border-violet-500/30 bg-violet-500/5 px-4 py-3 text-xs text-violet-800 dark:text-violet-200">
         <UserRound className="h-4 w-4 mt-0.5 shrink-0" />
-        <p>
-          Define credentials that <span className="font-medium">each member supplies for
-          themselves</span>. You set the shape here; every user enters their own value under My
-          secrets. Coverage shows how many members have set a value — never the values themselves.
-        </p>
+        <p>{uiT("messages.defineCredentialsThat_289a740d07")}{" "}<span className="font-medium">{uiT("messages.eachMemberSuppliesFor_752fb01165")}</span>{uiT("messages.youSetTheShape_d3e24cb74e")}</p>
       </div>
 
       <div className="flex items-center justify-end">
         <Button size="sm" onClick={openCreate}>
-          <Plus className="mr-1 h-3.5 w-3.5" /> New user secret
-        </Button>
+          <Plus className="mr-1 h-3.5 w-3.5" />{" "}{uiT("messages.newUserSecret_a67839ad4f")}</Button>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -175,7 +172,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
           <div className="py-4">
             <QueryErrorState
               error={definitionsQuery.error}
-              action="load definitions"
+              action={uiT("messages.loadDefinitions_b5062683dc")}
               onRetry={definitionsView.retry}
               retrying={definitionsView.isFetching}
             />
@@ -183,8 +180,8 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
         ) : definitions.length === 0 && !definitionsQuery.isPending && definitionsView.kind !== "reconnecting" ? (
           <EmptyState placement="upper"
             icon={UserRound}
-            message="No user secret definitions yet. Create one to require each member to supply their own credential."
-            action="New user secret"
+            message={uiT("messages.noUserSecretDefinitions_ccda3b1463")}
+            action={uiT("messages.newUserSecret_a67839ad4f")}
             onAction={openCreate}
           />
         ) : (
@@ -237,17 +234,15 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              {editing ? "Edit user secret" : "New user secret"}
+              {editing ? uiT("messages.editUserSecret_299bb0882f") : uiT("messages.newUserSecret_a67839ad4f")}
               <UserSecretChip />
             </DialogTitle>
-            <DialogDescription>
-              Members supply their own value for this credential. No value is entered here.
-            </DialogDescription>
+            <DialogDescription>{uiT("messages.membersSupplyTheirOwn_a42859e1a6")}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Name</label>
+              <label className="text-xs font-medium text-foreground">{uiT("common.name")}</label>
               <Input
                 value={form.name}
                 onChange={(event) => {
@@ -258,12 +253,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     key: keyDirty ? current.key : keyFromName(name),
                   }));
                 }}
-                placeholder="Personal GitHub token"
+                placeholder={uiT("messages.personalGithubToken_92e189a99f")}
                 autoFocus
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Key</label>
+              <label className="text-xs font-medium text-foreground">{uiT("common.key")}</label>
               <Input
                 value={form.key}
                 onChange={(event) => {
@@ -274,36 +269,34 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                 className="font-mono text-sm"
                 disabled={Boolean(editing)}
               />
-              <p className="text-(length:--text-micro) text-muted-foreground">
-                Stable identifier referenced by env bindings. {editing ? "Cannot be changed." : ""}
+              <p className="text-(length:--text-micro) text-muted-foreground">{uiT("messages.stableIdentifierReferencedBy_cb82b7859b")}{" "}{editing ? uiT("messages.cannotBeChanged_6eef499393") : ""}
               </p>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Description</label>
+              <label className="text-xs font-medium text-foreground">{uiT("common.description")}</label>
               <Input
                 value={form.description}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, description: event.target.value }))
                 }
-                placeholder="What this credential is for"
+                placeholder={uiT("messages.whatThisCredentialIs_ecdde2fb6f")}
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">
-                Usage guidance <span className="text-muted-foreground">(optional)</span>
+              <label className="text-xs font-medium text-foreground">{uiT("messages.usageGuidance_0c1d12dfa2")}{" "}<span className="text-muted-foreground">{uiT("messages.optional_0059798b7f")}</span>
               </label>
               <Textarea
                 value={form.usageGuidance}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, usageGuidance: event.target.value }))
                 }
-                placeholder="Tell members how to create their token, required scopes, etc."
+                placeholder={uiT("messages.tellMembersHowTo_2eecaea0c8")}
                 className="min-h-(--sz-70px) text-sm"
               />
             </div>
             {editing ? (
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground">Status</label>
+                <label className="text-xs font-medium text-foreground">{uiT("common.status")}</label>
                 <Select
                   value={form.status}
                   onValueChange={(status) =>
@@ -314,9 +307,9 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="disabled">Disabled</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
+                    <SelectItem value="active">{uiT("common.active")}</SelectItem>
+                    <SelectItem value="disabled">{uiT("common.disabled")}</SelectItem>
+                    <SelectItem value="archived">{uiT("common.archived")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -325,11 +318,9 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
           </div>
 
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDialogOpen(false)} disabled={save.isPending}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setDialogOpen(false)} disabled={save.isPending}>{uiT("common.cancel")}</Button>
             <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-              {save.isPending ? "Saving…" : editing ? "Save changes" : "Create"}
+              {save.isPending ? uiT("common.saving_23e392") : editing ? uiT("common.saveChanges") : uiT("common.create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -339,22 +330,17 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove user secret?</DialogTitle>
-            <DialogDescription>
-              This removes the definition <span className="font-mono">{deleteTarget?.key}</span> for
-              the whole company. Existing member values become unreferenced. This cannot be undone.
-            </DialogDescription>
+            <DialogTitle>{uiT("messages.removeUserSecret_c34b555e2b")}</DialogTitle>
+            <DialogDescription>{uiT("messages.thisRemovesTheDefinition_7efd01cc1d")}{" "}<span className="font-mono">{deleteTarget?.key}</span>{" "}{uiT("messages.forTheWholeCompany_9a4ac2342d")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>{uiT("common.cancel")}</Button>
             <Button
               variant="destructive"
               onClick={() => deleteTarget && remove.mutate(deleteTarget)}
               disabled={remove.isPending}
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending ? uiT("messages.removing_d4b09919ec") : uiT("common.remove")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -370,6 +356,7 @@ function CoverageBadge({
   companyId: string;
   definitionId: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const coverageQuery = useQuery({
     queryKey: queryKeys.secrets.userDefinitionCoverage(companyId, definitionId),
     queryFn: () => secretsApi.userSecretDefinitionCoverage(companyId, definitionId),
@@ -379,10 +366,9 @@ function CoverageBadge({
   const missing = summary ? summary.missingCount : 0;
   return (
     <p className="mt-1 inline-flex items-center gap-1 text-(length:--text-micro) text-muted-foreground">
-      <Users className="h-3 w-3" />
-      Coverage: {coverageSummaryLabel(summary)}
+      <Users className="h-3 w-3" />{uiT("messages.coverage_c79fb7487e")}{" "}{coverageSummaryLabel(summary)}
       {summary && missing > 0 ? (
-        <span className="text-amber-600 dark:text-amber-400">· {missing} not set</span>
+        <span className="text-amber-600 dark:text-amber-400">· {missing}{" "}{uiT("messages.notSet_1aef939917")}</span>
       ) : null}
     </p>
   );

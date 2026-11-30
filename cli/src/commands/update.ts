@@ -50,7 +50,7 @@ function isDatabaseUnreachableError(error: unknown): boolean {
 
 async function runPreUpdateBackup(options: UpdateOptions, backup: () => Promise<void>, hasInstanceData = hasPaperclipInstanceData): Promise<void> {
   if (!hasInstanceData()) {
-    const message = "Skipping the pre-update backup because this Paperclip instance has not been onboarded and has no data to back up.";
+    const message = "Skipping the pre-update backup because this Workturn instance has not been onboarded and has no data to back up.";
     if (options.json) console.error(message); else console.log(pc.yellow(message));
     return;
   }
@@ -59,7 +59,7 @@ async function runPreUpdateBackup(options: UpdateOptions, backup: () => Promise<
   } catch (error) {
     if (isDatabaseUnreachableError(error)) {
       throw new Error(
-        "The Paperclip database is not running or reachable, so the pre-update backup cannot be taken. Start the service with `paperclipai service start` and retry, or skip the backup with `paperclipai update --no-backup`.",
+        "The Workturn database is not running or reachable, so the pre-update backup cannot be taken. Start the service with `workturn service start` and retry, or skip the backup with `workturn update --no-backup`.",
         { cause: error },
       );
     }
@@ -178,8 +178,8 @@ export async function updateCommand(options: UpdateOptions, overrides: Partial<D
     emit(options, { mode, action: "rollback", version: next.version, restarted }, pc.green(`Rolled back to paperclipai ${next.version}${restarted ? " and restarted the active service" : ""}. Database migrations are not reversed; restore the pre-update backup if needed.`));
     return;
   }
-  if (mode === "npx") { emit(options, { mode, action: "install" }, "This is an ephemeral npx install. Run `paperclipai install`, then use `paperclipai update` from the managed shim."); return; }
-  if (mode === "source" || mode === "unknown") { emit(options, { mode, action: "manual" }, "This appears to be a source checkout. Update it with `git pull` followed by `pnpm install`; Paperclip will not mutate the repository."); return; }
+  if (mode === "npx") { emit(options, { mode, action: "install" }, "This is an ephemeral npx install. Run `workturn install`, then use `workturn update` from the managed shim."); return; }
+  if (mode === "source" || mode === "unknown") { emit(options, { mode, action: "manual" }, "This appears to be a source checkout. Update it with `git pull` followed by `pnpm install`; Workturn will not mutate the repository."); return; }
   if (!options.check && !options.dryRun) assertSupportedNodeVersion();
   const request = resolveUpdateRequest(mode === "managed" ? manifest : null, options);
   if (mode === "managed" && manifest?.source === "git") {
@@ -269,5 +269,5 @@ export async function updateCommand(options: UpdateOptions, overrides: Partial<D
       "Updated payload",
     );
   }
-  emit(options, { mode, currentVersion, targetVersion, changed: true, reused: installed.reused, restarted }, pc.green(`Updated paperclipai ${currentVersion} → ${targetVersion}${restarted ? " and restarted the active service" : ""}. Run \`paperclipai update --rollback\` for an instant payload rollback.`));
+  emit(options, { mode, currentVersion, targetVersion, changed: true, reused: installed.reused, restarted }, pc.green(`Updated paperclipai ${currentVersion} → ${targetVersion}${restarted ? " and restarted the active service" : ""}. Run \`workturn update --rollback\` for an instant payload rollback.`));
 }

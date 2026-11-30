@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { HeartbeatRun } from "@paperclipai/shared";
@@ -62,6 +63,7 @@ export function RunWorkspaceRecoverySurface({ run }: { run: HeartbeatRun }) {
 }
 
 function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
@@ -125,7 +127,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     },
     onError: (err) => {
       pushToast({
-        title: "Reconcile failed",
+        title: "Reconcile failed", titleKey: "messages.reconcileFailed_45e781836d",
         body: err instanceof Error ? err.message : "Unable to reconcile the workspace branch.",
         tone: "error",
       });
@@ -167,7 +169,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     onSuccess: (created) => {
       invalidate();
       pushToast({
-        title: "Isolated re-issue created",
+        title: "Isolated re-issue created", titleKey: "messages.isolatedReIssueCreated_6d11286299",
         body: created.identifier
           ? `${created.identifier} will run on a fresh isolated workspace.`
           : "A fresh isolated re-issue was created.",
@@ -179,7 +181,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     },
     onError: (err) => {
       pushToast({
-        title: "Re-issue failed",
+        title: "Re-issue failed", titleKey: "messages.reIssueFailed_d2f4dc9699",
         body: err instanceof Error ? err.message : "Unable to create an isolated re-issue.",
         tone: "error",
       });
@@ -203,7 +205,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     },
     onError: (err) => {
       pushToast({
-        title: "Recovery resolution failed",
+        title: "Recovery resolution failed", titleKey: "messages.recoveryResolutionFailed_f9244c725b",
         body: err instanceof Error ? err.message : "Unable to resolve recovery action",
         tone: "error",
       });
@@ -264,7 +266,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
   return (
     <div className="space-y-2" data-testid="run-workspace-recovery-surface">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">Workspace recovery</span>
+        <span className="text-xs font-medium text-muted-foreground">{uiT("messages.workspaceRecovery_9869a22291")}</span>
         {issue?.identifier ? (
           <a
             href={`/issues/${issue.identifier}`}

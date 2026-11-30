@@ -16,6 +16,8 @@ import {
   type AiConnectionSummary,
 } from "./model";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 export interface AiConnectionPickerProps {
   requirement: AiConnectionRequirement;
@@ -51,6 +53,7 @@ export function AiConnectionPicker({
   adapterType,
   model,
 }: AiConnectionPickerProps) {
+  const { t: uiT } = useUiTranslation();
   const compatible = connections.filter((connection) =>
     matchesAiRequirement(connection, requirement)
       && (!adapterType || isAiConnectionCompatibleForSelection(connection, adapterType, model)),
@@ -82,7 +85,7 @@ export function AiConnectionPicker({
       grantId: connection.grantId,
     });
   return (
-    <section className="flex flex-col gap-4" aria-label="AI connection">
+    <section className="flex flex-col gap-4" aria-label={uiT("common.aiConnection")}>
       <div className="flex items-center gap-3">
         <AppLogo
           name={AI_PROVIDERS[requirement.provider].name}
@@ -92,7 +95,7 @@ export function AiConnectionPicker({
           size={32}
         />
         <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="text-sm font-semibold">AI connection</h3>
+        <h3 className="text-sm font-semibold">{uiT("common.aiConnection")}</h3>
         <p className="text-xs text-muted-foreground">
           {AI_PROVIDERS[requirement.provider].name}
           {value && value.mode !== "responsible_user" && ` · ${aiMethodLabel(value.provider, value.method)}`}
@@ -100,7 +103,7 @@ export function AiConnectionPicker({
         </div>
       </div>
       {loading ? (
-        <div role="status" aria-label="Loading AI connections">
+        <div role="status" aria-label={uiT("messages.loadingAiConnections_b38addbe9d")}>
           <Skeleton className="h-24 w-full" />
         </div>
       ) : error ? (
@@ -109,9 +112,7 @@ export function AiConnectionPicker({
             {error}
           </p>
           {onRetry && (
-            <Button type="button" variant="outline" onClick={onRetry}>
-              Retry connections
-            </Button>
+            <Button type="button" variant="outline" onClick={onRetry}>{uiT("messages.retryConnections_4048d2fff8")}</Button>
           )}
         </div>
       ) : (
@@ -122,7 +123,7 @@ export function AiConnectionPicker({
             choices={[
               { id: "responsible_user", name: "Responsible user’s connection", disabled: !defaultCompatible, description: <>
                 <span className="block">For you: <span className={ANALYTICS_MASK_CLASS}>{personalDefault?.name ?? "Not connected"}</span></span>
-                <span className="block">Other users’ tasks use their own {AI_PROVIDERS[requirement.provider].name} connection.</span>
+                <span className="block">{uiT("messages.otherUsersTasksUse_08d053fff2")}{" "}{AI_PROVIDERS[requirement.provider].name}{" "}{uiT("messages.connection_1b33ea86c9")}</span>
                 {!defaultCompatible && <span className="block">Incompatible with this harness and model.</span>}
               </> },
               ...compatible.filter((connection) => connection.ownership === "shared").map((connection) => ({
@@ -143,14 +144,12 @@ export function AiConnectionPicker({
           )}
           {!readOnly && (
             <div className="flex justify-end gap-2">
-              {onReconnect && <Button type="button" variant="outline" onClick={onReconnect}>Reconnect account</Button>}
+              {onReconnect && <Button type="button" variant="outline" onClick={onReconnect}>{uiT("messages.reconnectAccount_8e44ffb1e3")}</Button>}
               <Button
                 type="button"
                 variant="outline"
                 onClick={onConnect}
-              >
-                Connect another account
-              </Button>
+              >{uiT("messages.connectAnotherAccount_261b28a3c6")}</Button>
             </div>
           )}
         </>

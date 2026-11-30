@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function PendingSendNotice({
   onCancel: () => void;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const replayable = Boolean(onResendNow);
   const title = !replayable
     ? `We couldn’t confirm whether this ${noun} was sent.`
@@ -54,13 +56,9 @@ export function PendingSendNotice({
       <p className="text-muted-foreground">{detail}</p>
       <div className="flex items-center gap-2">
         {onResendNow ? (
-          <Button type="button" size="sm" variant="outline" disabled={resending} onClick={onResendNow}>
-            Resend now
-          </Button>
+          <Button type="button" size="sm" variant="outline" disabled={resending} onClick={onResendNow}>{uiT("messages.resendNow_a4fab5c812")}</Button>
         ) : null}
-        <Button type="button" size="sm" variant="ghost" disabled={resending} onClick={onCancel}>
-          Cancel
-        </Button>
+        <Button type="button" size="sm" variant="ghost" disabled={resending} onClick={onCancel}>{uiT("common.cancel")}</Button>
       </div>
     </div>
   );

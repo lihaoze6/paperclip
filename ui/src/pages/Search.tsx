@@ -55,6 +55,9 @@ import {
 } from "../lib/search-filters";
 import type { ReactNode } from "react";
 import type { Agent, IssueLabel, Project } from "@paperclipai/shared";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const SEARCH_DEBOUNCE_MS = 250;
 const IDENTIFIER_PATTERN = /^[A-Z]+-\d+$/;
@@ -133,6 +136,7 @@ function shapeError(error: unknown): { message: string; status?: number } {
 }
 
 export function Search() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const { openNewIssue } = useDialogActions();
@@ -158,7 +162,7 @@ export function Search() {
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Search" }]);
+    setBreadcrumbs([{ label: "Search", labelKey: "common.search" }]);
   }, [setBreadcrumbs]);
 
   useEffect(() => {
@@ -550,7 +554,7 @@ export function Search() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-page="search">
       <div className="border-b border-border px-4 py-3 sm:px-6">
-        <h1 className="sr-only">Search</h1>
+        <h1 className="sr-only">{uiT("common.search")}</h1>
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -570,15 +574,15 @@ export function Search() {
                 }
               }
             }}
-            placeholder="Search tasks, comments, documents, artifacts, agents, projects…"
-            aria-label="Search query"
+            placeholder={uiT("messages.searchTasksCommentsDocuments_e395aedd49")}
+            aria-label={uiT("messages.searchQuery_9eef05233e")}
             className="h-10 pl-9 pr-20 text-sm"
           />
           {draftQuery.length > 0 ? (
             <button
               type="button"
               onClick={handleClear}
-              aria-label="Clear search"
+              aria-label={uiT("common.clearSearch")}
               className="absolute right-12 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent/50"
             >
               <X className="h-3.5 w-3.5" />
@@ -596,7 +600,7 @@ export function Search() {
             <div className="flex flex-wrap items-center gap-1.5" data-testid="search-operator-pills">
               {operatorPills.map((pill) => (
                 <Badge key={`${pill.key}:${pill.value}`} variant="outline" className="px-1.5 py-0 text-(length:--text-micro) font-normal normal-case">
-                  {pill.label}
+                  {localizedLabel(pill)}
                 </Badge>
               ))}
             </div>
@@ -607,7 +611,7 @@ export function Search() {
                 <button
                   key={suggestion.token}
                   type="button"
-                  aria-label={`Insert operator ${suggestion.token}`}
+                  aria-label={uiT("messages.insertOperator_3cd5344edf", { value0: suggestion.token })}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
                     setDraftQuery(applySearchOperatorSuggestion(draftQuery, suggestion.token));
@@ -621,10 +625,8 @@ export function Search() {
               ))}
             </div>
           ) : (
-            <span className="truncate">
-              Try <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">status:todo</code>,{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">assignee:me</code>,{" "}
-              or <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">updated:&gt;7d</code>.
+            <span className="truncate">{uiT("messages.try_85d6c0718c")}{" "}<code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">status:todo</code>,{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">assignee:me</code>,{" "}{uiT("messages.or_7175517a37")}{" "}<code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">updated:&gt;7d</code>.
             </span>
           )}
         </div>
@@ -764,20 +766,17 @@ function SearchTabContent({
   isFetching,
   agentsById,
 }: SearchTabContentProps) {
+  const { t: uiT } = useUiTranslation();
   if (showInitialState) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-10 sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold">Type to search organization memory.</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tasks, comments, plan documents, artifacts, agents, projects — same surface, ranked by relevance.
-          </p>
+          <h2 className="text-lg font-semibold">{uiT("messages.typeToSearchOrganization_cb201d7cea")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.tasksCommentsPlanDocuments_ea90c709ce")}</p>
         </div>
         {recentSearches.length > 0 ? (
           <div>
-            <div className="mb-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Recent searches
-            </div>
+            <div className="mb-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.recentSearches_228c84b5a5")}</div>
             <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
               {recentSearches.map((entry) => (
                 <li key={entry}>
@@ -796,17 +795,12 @@ function SearchTabContent({
         ) : null}
         <ul className="space-y-1 text-xs text-muted-foreground">
           <li>
-            <span className="font-medium text-foreground">Identifier lookup:</span> type{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">PAP-123</code> to jump straight to a task.
-          </li>
+            <span className="font-medium text-foreground">{uiT("messages.identifierLookup_492ca8934f")}</span>{" "}{uiT("messages.type_1303c06b0b")}{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">PAP-123</code>{" "}{uiT("messages.toJumpStraightTo_0c973a2d0d")}</li>
           <li>
-            <span className="font-medium text-foreground">Quoted phrases:</span> wrap a phrase in quotes to match the
-            exact sequence.
-          </li>
+            <span className="font-medium text-foreground">{uiT("messages.quotedPhrases_9efd02faeb")}</span>{" "}{uiT("messages.wrapAPhraseIn_69ad312e68")}</li>
           <li>
-            <span className="font-medium text-foreground">⌘K:</span> reopens the command palette pre-seeded with your
-            current query.
-          </li>
+            <span className="font-medium text-foreground">⌘K:</span>{" "}{uiT("messages.reopensTheCommandPalette_e90feb65a3")}</li>
         </ul>
       </div>
     );
@@ -817,18 +811,12 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-3 px-4 py-12 text-center">
         <AlertTriangle className="h-10 w-10 text-destructive" aria-hidden />
-        <div className="text-base font-semibold">Couldn’t run that search</div>
+        <div className="text-base font-semibold">{uiT("messages.couldnTRunThat_8e9caef82c")}</div>
         <p className="text-sm text-muted-foreground">
-          {status ? `The server returned ${status}.` : "The request failed."} Your input and filters are still here, so
-          you can retry or fall back to the Tasks filter.
-        </p>
+          {status ? uiT("messages.theServerReturned_1e55d1ea78", { value0: status }) : uiT("messages.theRequestFailed_db4fb44737")}{" "}{uiT("messages.yourInputAndFilters_84cd3a3b06")}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button onClick={refetch} variant="default" size="sm">
-            Retry
-          </Button>
-          <Button onClick={navigateIssuesFallback} variant="outline" size="sm">
-            Open Tasks filter view
-          </Button>
+          <Button onClick={refetch} variant="default" size="sm">{uiT("common.retry")}</Button>
+          <Button onClick={navigateIssuesFallback} variant="outline" size="sm">{uiT("messages.openTasksFilterView_841ffda7cc")}</Button>
         </div>
       </div>
     );
@@ -837,8 +825,7 @@ function SearchTabContent({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2 px-2 py-3 sm:px-4">
-        <div className="px-3 text-xs text-muted-foreground" data-testid="search-loading">
-          Searching for &ldquo;{trimmedQuery}&rdquo;…
+        <div className="px-3 text-xs text-muted-foreground" data-testid="search-loading">{uiT("messages.searchingFor_28838cdaf9")}{trimmedQuery}&rdquo;…
         </div>
         <div className="flex flex-col">
           <div className="px-3 py-2">
@@ -865,31 +852,21 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-3 px-4 py-12 text-center">
         <FileQuestion className="h-10 w-10 text-muted-foreground" aria-hidden />
-        <div className="text-base font-semibold">No results for &ldquo;{trimmedQuery}&rdquo;</div>
-        <p className="text-sm text-muted-foreground">
-          We couldn’t find a match in {describeScope(scope).toLowerCase()}. Try widening the scope or rephrasing your
-          query.
-        </p>
+        <div className="text-base font-semibold">{uiT("messages.noResultsFor_63a389a426")}{trimmedQuery}&rdquo;</div>
+        <p className="text-sm text-muted-foreground">{uiT("messages.weCouldnTFind_ce36ccf82d")}{" "}{describeScope(scope).toLowerCase()}{uiT("messages.tryWideningTheScope_f8873d6cec")}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {scope !== "all" ? (
-            <Button onClick={showAllScope} size="sm" variant="outline">
-              Search all scopes
-            </Button>
+            <Button onClick={showAllScope} size="sm" variant="outline">{uiT("messages.searchAllScopes_5bcc079447")}</Button>
           ) : null}
           <Button onClick={openNewIssue} size="sm" variant="default">
-            <Plus className="mr-1.5 h-4 w-4" />
-            Create task from this query
-          </Button>
-          <Button onClick={navigateIssuesFallback} size="sm" variant="ghost">
-            Open Tasks filter view
-          </Button>
+            <Plus className="mr-1.5 h-4 w-4" />{uiT("messages.createTaskFromThis_ab10ebff65")}</Button>
+          <Button onClick={navigateIssuesFallback} size="sm" variant="ghost">{uiT("messages.openTasksFilterView_841ffda7cc")}</Button>
         </div>
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
-          <li>Try fewer tokens or a single distinctive term.</li>
-          <li>
-            Use an identifier shortcut like <code className="rounded bg-muted px-1 py-0.5">PAP-123</code>.
+          <li>{uiT("messages.tryFewerTokensOr_2fc7f119e3")}</li>
+          <li>{uiT("messages.useAnIdentifierShortcut_b16a2c7a15")}{" "}<code className="rounded bg-muted px-1 py-0.5">PAP-123</code>.
           </li>
-          <li>Wrap multi-word phrases in quotes.</li>
+          <li>{uiT("messages.wrapMultiWordPhrases_bc38db20b3")}</li>
         </ul>
       </div>
     );
@@ -902,16 +879,16 @@ function SearchTabContent({
       <div className="flex items-center justify-between py-2 text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">
         <span>
           {allMatchTotal > totalResults
-            ? `${totalResults} of ${allMatchTotal} results`
+            ? uiT("messages.ofResults_8aae751f4f", { value0: totalResults, value1: allMatchTotal })
             : totalResults === 1
-              ? "1 result"
-              : `${totalResults} results`}
-          {` · sorted by ${sortLabel}`}
+              ? uiT("messages.result_15bf3671f0")
+              : uiT("messages.results_a32fa4d78c", { value0: totalResults })}
+          {(" " + uiT("messages.sortedBy_c6f1edda17", { value0: sortLabel }))}
           {activeFilterCount > 0
-            ? ` · ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
+            ? (" " + uiT("messages.active_dba9fe6129", { value0: activeFilterCount, value1: activeFilterCount === 1 ? "filter" : "filters" }))
             : ""}
         </span>
-        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">Updating…</span> : null}
+        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">{uiT("messages.updating_dfe40efe92")}</span> : null}
       </div>
       <div className="flex flex-col gap-y-1 pb-10">
         {results.map((result) => (

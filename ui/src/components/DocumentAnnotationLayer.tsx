@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Profiler, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, MessageSquarePlus } from "lucide-react";
 import type {
@@ -252,6 +253,7 @@ export function DocumentAnnotationLayer({
   captureSelectionRequestId,
   pendingHighlightText = null,
 }: AnnotationLayerProps) {
+  const { t: uiT } = useUiTranslation();
   const [highlightRects, setHighlightRects] = useState<HighlightRect[]>([]);
   const [hoveredThreadId, setHoveredThreadId] = useState<string | null>(null);
   const [toolbarPosition, setToolbarPosition] = useState<ToolbarPosition | null>(null);
@@ -545,7 +547,7 @@ export function DocumentAnnotationLayer({
                 data-status={rect.status}
                 data-focused={isFocused || undefined}
                 data-hovered={isHovered || undefined}
-                aria-label="Open annotation thread"
+                aria-label={uiT("messages.openAnnotationThread_d56472c343")}
                 className={cn(
                   "paperclip-doc-annotation-hit-target pointer-events-auto absolute cursor-pointer rounded-none bg-transparent transition-colors",
                   isFocused && "ring-1 ring-transparent",
@@ -585,7 +587,7 @@ export function DocumentAnnotationLayer({
                   width: 16,
                   height: 16,
                 }}
-                title="Anchor moved — needs review"
+                title={uiT("messages.anchorMovedNeedsReview_d4c04cb62e")}
               >
                 <AlertTriangle className="h-3 w-3" />
               </span>
@@ -595,7 +597,7 @@ export function DocumentAnnotationLayer({
             <div
               data-testid="document-annotation-selection-toolbar"
               role="toolbar"
-              aria-label="Selection actions"
+              aria-label={uiT("messages.selectionActions_b847ffdd0a")}
               className="paperclip-doc-annotation-selection-toolbar pointer-events-auto absolute z-10 flex items-center gap-1 rounded-md border border-border bg-popover px-1 py-1 shadow-md"
               style={{ top: toolbarPosition.top, left: toolbarPosition.left }}
               onMouseDown={(event) => event.preventDefault()}
@@ -609,11 +611,9 @@ export function DocumentAnnotationLayer({
                 disabled={newCommentDisabled}
                 title={newCommentDisabled
                   ? newCommentDisabledReason ?? undefined
-                  : "Add comment on selection (⌘⇧M)"}
+                  : uiT("messages.addCommentOnSelection_19140b40ca")}
               >
-                <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                Comment
-              </Button>
+                <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />{uiT("common.comment")}</Button>
             </div>
           ) : null}
         </div>

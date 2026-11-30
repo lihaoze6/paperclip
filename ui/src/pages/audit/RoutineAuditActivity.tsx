@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
 import { routinesApi } from "@/api/routines";
@@ -13,6 +14,7 @@ export function RoutineAuditActivity({
   companyId: string;
   routineId: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const activity = useQuery({
     queryKey: [...queryKeys.routines.activity(companyId, routineId), "audit"],
     queryFn: async () => {
@@ -32,9 +34,7 @@ export function RoutineAuditActivity({
   // the first load reads as loading, and only a real failure shows copy.
   if (activityView.kind === "loading" || activityView.kind === "reconnecting") {
     return (
-      <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
-        Loading routine activity…
-      </div>
+      <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">{uiT("messages.loadingRoutineActivity_9387d94ded")}</div>
     );
   }
 
@@ -42,7 +42,7 @@ export function RoutineAuditActivity({
     return (
       <QueryErrorState
         error={activityView.error}
-        action="load routine activity"
+        action={uiT("messages.loadRoutineActivity_c4bcc39aaf")}
         onRetry={activityView.retry}
         retrying={activityView.isFetching}
       />
@@ -51,11 +51,11 @@ export function RoutineAuditActivity({
 
   const events = activityView.data ?? [];
   if (events.length === 0) {
-    return <EmptyState icon={Activity} message="No routine activity yet." />;
+    return <EmptyState icon={Activity} message={uiT("messages.noRoutineActivityYet_251aa5805e")} />;
   }
 
   return (
-    <div className="border-y border-border" aria-label="Routine activity">
+    <div className="border-y border-border" aria-label={uiT("messages.routineActivity_bf342d3dcc")}>
       {events.map((event) => (
         <RoutineActivityRow key={event.id} event={event} />
       ))}

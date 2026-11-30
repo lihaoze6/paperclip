@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { brandChipBadge, type BrandChipColor } from "@/lib/status-colors";
@@ -82,6 +84,7 @@ export function ResourceStatusChip({
   compact?: boolean;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const spec = VARIANTS[variant];
   return (
     <Badge
@@ -95,7 +98,7 @@ export function ResourceStatusChip({
       title={spec.title}
     >
       <span aria-hidden="true">{spec.glyph}</span>
-      {label ?? spec.label}
+      {label ?? localizedLabel(spec)}
     </Badge>
   );
 }

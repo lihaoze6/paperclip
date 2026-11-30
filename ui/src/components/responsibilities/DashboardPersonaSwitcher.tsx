@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Users } from "lucide-react";
 import { deriveInitials } from "@/components/Identity";
 import { useCompany } from "@/context/CompanyContext";
+import { useTranslation } from "@/i18n";
 import { dashboardDemoPersonas, parseDashboardDemoPersona } from "@/lib/dashboard-demo-personas";
 import { useNavigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
  * carries over. Shows only when at least two organizations carry the demo marker.
  */
 export function DashboardPersonaSwitcher() {
+  const { t } = useTranslation();
   const { companies, selectedCompanyId, setSelectedCompanyId } = useCompany();
   const navigate = useNavigate();
   const personas = useMemo(() => dashboardDemoPersonas(companies ?? []), [companies]);
@@ -34,11 +36,11 @@ export function DashboardPersonaSwitcher() {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-dashboard-persona-switcher="">
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         <Users aria-hidden="true" className="size-3.5" />
-        Whose dashboard
+        {t("messages.whoseDashboard_6052e3411a")}
       </span>
       <div
         role="radiogroup"
-        aria-label="Whose dashboard"
+        aria-label={t("messages.whoseDashboard_6052e3411a")}
         className="inline-flex items-center gap-0.5 rounded-full border border-border p-0.5"
       >
         {personas.map((persona) => {

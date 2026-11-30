@@ -15,6 +15,8 @@ import {
 import { ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { describeError } from "@/api/errors";
 import { cn } from "@/lib/utils";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 /**
  * Which shell a login panel draws itself in.
@@ -93,12 +95,13 @@ export function OnboardingLoginCard({
   loading?: boolean;
   children: ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (loading) {
     return (
       <div
         className="flex min-h-(--sz-108px) items-center justify-center rounded-xl bg-muted/40"
         role="status"
-        aria-label="Preparing the sign-in"
+        aria-label={uiT("messages.preparingTheSignIn_9b3e70a44f")}
       >
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       </div>
@@ -228,6 +231,7 @@ export function OnboardingLoginCodeRow({
   code: string;
   autoCopy?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoCopiedRef = useRef(false);
@@ -307,14 +311,12 @@ export function OnboardingLoginCodeRow({
             initial={{ opacity: 0, y: COPIED_REVEAL_TRAVEL }}
             animate={{ opacity: 1, y: 0, transition: COPIED_REVEAL }}
             exit={{ opacity: 0, transition: COPIED_REVEAL }}
-          >
-            Copied!
-          </motion.span>
+          >{uiT("common.copied_ea61bc")}</motion.span>
         )}
       </AnimatePresence>
       <LoginCardCopyButton
         value={code}
-        label="Copy the code"
+        label={uiT("messages.copyTheCode_80b7d4d239")}
         onCopied={() => {
           // No wait here. A press is a direct action, and delaying its
           // acknowledgement would read as the button having missed.
@@ -453,6 +455,7 @@ export function ProviderSubscriptionCard({
   loading?: boolean;
   children: ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <OnboardingLoginCard
       loading={loading}
@@ -468,21 +471,20 @@ export function ProviderSubscriptionCard({
             target="_blank"
             rel="noreferrer noopener"
             className="underline underline-offset-2 hover:text-foreground"
-          >
-            Sign in to {providerName}
+          >{uiT("messages.signInTo_de4b507685")}{" "}{providerName}
           </a>
           {mode === "hosted_redirect" ? " then paste the redirect URL below"
             : mode === "browser_redirect" ? " then return here"
             : mode === "submitted_code"
-            ? " then come back and enter authorization code"
-            : " by providing the authorization code below"}
+            ? (" " + uiT("messages.thenComeBackAnd_f19b7c77ff"))
+            : (" " + uiT("messages.byProvidingTheAuthorization_169171232a"))}
         </>
       )}
     >
       {failure && (
         <div className="flex flex-col items-start gap-3 px-2">
           <p role="alert" className="text-sm text-muted-foreground">{failureMessage ?? "Retry sign-in to get a fresh code. Your setup is saved."}</p>
-          {onRetry && <Button type="button" variant="outline" onClick={onRetry}>Retry sign-in</Button>}
+          {onRetry && <Button type="button" variant="outline" onClick={onRetry}>{uiT("messages.retrySignIn_0338e01471")}</Button>}
         </div>
       )}
       {children}
@@ -496,11 +498,12 @@ export function ProviderApiKeyCard({
 }: Omit<Parameters<typeof OnboardingCardField>[0], "masked" | "label"> & {
   providerName: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <OnboardingLoginCard
       instruction={`Provide your ${providerName} API key to connect`}
     >
-      <OnboardingCardField {...field} label="API key" masked />
+      <OnboardingCardField {...field} label={uiT("common.apiKey")} masked />
     </OnboardingLoginCard>
   );
 }
@@ -623,6 +626,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   onSubmittingChange?: (submitting: boolean) => void;
   login?: { isolated?: boolean; command?: string; authorizationUrl?: string | null; code?: string | null; accountLabel?: string | null; submitCode?: (code: string) => Promise<void>; preparing: boolean; status?: "ready" | "sign_in_required" | "expired" | null; error: string | null; retry: () => void };
 }) {
+  const { t: uiT } = useUiTranslation();
   const [showCommand, setShowCommand] = useState(false);
   const [browserCode, setBrowserCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -680,7 +684,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     setBrowserCode(value);
     void submitBrowserCode(value);
   }
-  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Preparing sign-in…</p>;
+  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{uiT("messages.preparingSignIn_cdca9524ec")}</p>;
   const ready = login?.status === "ready";
   const needsRetry = Boolean(login?.error) || login?.status === "expired";
   const safeAuthorizationUrl = isHttpAuthorizationUrl(login?.authorizationUrl) ? login.authorizationUrl : null;
@@ -689,8 +693,8 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   return <div className="min-w-0 max-w-full space-y-3 text-sm text-muted-foreground">
     {ready ? <>
       <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} is signed in. Click Connect to use this account.</p>
-      {!showCommand && <button type="button" className="underline underline-offset-4" onClick={() => browserLogin ? login?.retry() : setShowCommand(true)}>Use a different account</button>}
-    </> : !browserLogin && <p>{isolated ? `Sign in to ${provider} for this connection on the machine running Paperclip. Your existing terminal login stays separate.` : `Connect uses your local ${provider} account on the machine running Paperclip.`}</p>}
+      {!showCommand && <button type="button" className="underline underline-offset-4" onClick={() => browserLogin ? login?.retry() : setShowCommand(true)}>{uiT("messages.useADifferentAccount_d2fe911640")}</button>}
+    </> : !browserLogin && <p>{isolated ? uiT("messages.signInToFor_377904eeb9", { value0: provider }) : uiT("messages.connectUsesYourLocal_2c5ea16cf9", { value0: provider })}</p>}
     {awaitingBrowserSignIn && <p role="status">Preparing browser sign-in…</p>}
     {(submitting || codeSubmitted) && !ready && !needsRetry && <p role="status">Finishing sign-in…</p>}
     {browserLogin && !ready && !submitting && !codeSubmitted && !needsRetry && safeAuthorizationUrl && <ProviderSubscriptionCard
@@ -706,7 +710,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
           onSubmit={() => void submitBrowserCode()}
           disabled={submitting}
         />
-        <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>Submit code</Button>
+        <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>{uiT("messages.submitCode_833a3a4cef")}</Button>
       </div> : hostedGoogleRedirect ? <div className="flex flex-col gap-2">
         <p className="px-2 text-xs text-muted-foreground">
           {optionalHostedGoogleRedirect
@@ -731,10 +735,10 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
       </div> : adapterType === "antigravity_runtime" ? <p>Finish signing in in the Antigravity browser window, then return here.</p> : <OnboardingLoginCodeRow code={login?.code ?? ""} />}
     </ProviderSubscriptionCard>}
     {!browserLogin && (!ready || showCommand) && !needsRetry && <>
-      <p>Run this in a terminal on that machine and finish signing in in your browser. We’ll check automatically when you return.</p>
+      <p>{uiT("messages.runThisInA_98b7fd47b3")}</p>
       {command && <div className="flex min-w-0 max-w-full items-start gap-2 rounded-md border bg-muted p-3 text-foreground">
         <pre className={cn("min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs", ANALYTICS_NO_CAPTURE_CLASS)}><code>{command}</code></pre>
-        <LoginCardCopyButton value={command} label="Copy sign-in command" />
+        <LoginCardCopyButton value={command} label={uiT("messages.copySignInCommand_20cc735b64")} />
       </div>}
     </>}
     {login?.error && <p role="alert">{login.error}</p>}

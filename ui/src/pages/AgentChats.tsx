@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { usePrimaryAgentPresentation } from "@/components/primary-agent/PrimaryAgentPresentation";
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
@@ -13,18 +15,19 @@ import { agentRouteRef } from "@/lib/utils";
 export function AgentChats() {
   const { setBreadcrumbs } = useBreadcrumbs();
   const { companyId, userId, enabled, loaded, agents, chats, session } = useAgentChatNavigation();
-  useEffect(() => setBreadcrumbs([{ label: "Chat" }]), [setBreadcrumbs]);
+  useEffect(() => setBreadcrumbs([{ label: "Chat", labelKey: "messages.chat_460b3a7da0" }]), [setBreadcrumbs]);
   return <AgentChatsContent key={`${companyId}:${userId}`} companyId={companyId} userId={userId}
     enabled={enabled} loaded={loaded} agents={agents} chats={chats} session={session} />;
 }
 
 function AgentChatsContent({ companyId, userId, enabled, loaded, agents, chats, session }: Pick<ReturnType<typeof useAgentChatNavigation>, "companyId" | "userId" | "enabled" | "loaded" | "agents" | "chats" | "session">) {
+  const { t: uiT } = useUiTranslation();
   const primary = usePrimaryAgentPresentation(companyId);
   const openChat = useOpenAgentChat(companyId, userId);
   const navigate = useNavigate();
   const recentIds = useRecentAgentChats(companyId ?? "", userId);
   const [openingId, setOpeningId] = useState<string | null>(null);
-  const [openError, setOpenError] = useState<string | null>(null);
+  const [openError, setOpenError, renderOpenErrorText] = useLocalizedTextState<string | null>(null);
   const agentsView = useQueryView(agents);
   const sessionView = useQueryView(session);
   const chatsView = useQueryView(chats);
@@ -57,32 +60,32 @@ function AgentChatsContent({ companyId, userId, enabled, loaded, agents, chats, 
   useEffect(() => {
     if (entryPath) navigate(entryPath, { replace: true });
   }, [navigate, entryPath]);
-  if (!loaded) return <p role="status" className="text-sm text-muted-foreground">Loading chat…</p>;
-  if (!enabled) return <p className="text-sm text-muted-foreground">Agent Chat is off for this instance. An administrator can enable it in <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">Experimental settings</Link>. Your workspace preference does not change Chat availability.</p>;
-  if (!companyId) return <p className="text-sm text-muted-foreground">Select a company to start a conversation.</p>;
-  if (reconnecting) return <p role="status" className="text-sm text-muted-foreground">Loading chat…</p>;
-  if (resolvingRecent || entryPath || primary?.loading) return <p role="status" className="text-sm text-muted-foreground">Opening chat…</p>;
+  if (!loaded) return <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingChat_043e8f3c0b")}</p>;
+  if (!enabled) return <p className="text-sm text-muted-foreground">{uiT("messages.agentChatIsOff_dd51f711ab")}{" "}<Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">{uiT("messages.experimentalSettings_26c0cd933f")}</Link>{uiT("messages.yourWorkspacePreferenceDoes_ee25ea76bc")}</p>;
+  if (!companyId) return <p className="text-sm text-muted-foreground">{uiT("messages.selectACompanyTo_5884c065ed")}</p>;
+  if (reconnecting) return <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingChat_043e8f3c0b")}</p>;
+  if (resolvingRecent || entryPath || primary?.loading) return <p role="status" className="text-sm text-muted-foreground">{uiT("messages.openingChat_a7aede436a")}</p>;
   const error = blockingError ?? (recentIds.length > 0 && chatsView.kind === "error" ? chats.error : null);
   return <div className="mx-auto flex h-full max-w-xl flex-col justify-center gap-6 px-4 py-12">
     <div className="flex flex-col gap-3">
       <MessageCircle className="size-6 text-muted-foreground" />
-      <h1 className="text-xl font-semibold">Who would you like to talk to?</h1>
-      <p className="text-sm leading-relaxed text-muted-foreground">Ask a question, think through an idea, or plan the next step with your team.</p>
+      <h1 className="text-xl font-semibold">{uiT("messages.whoWouldYouLike_1e2a57896d")}</h1>
+      <p className="text-sm leading-relaxed text-muted-foreground">{uiT("messages.askAQuestionThink_905d39ad75")}</p>
     </div>
-    {error ? <QueryErrorState error={error} action="load your chats" onRetry={() => { agentsView.retry(); chatsView.retry(); sessionView.retry(); }} />
-      : agents.isPending || session.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading agents…</p>
+    {error ? <QueryErrorState error={error} action={uiT("messages.loadYourChats_ec93cdd10e")} onRetry={() => { agentsView.retry(); chatsView.retry(); sessionView.retry(); }} />
+      : agents.isPending || session.isPending ? <p role="status" className="text-sm text-muted-foreground">{uiT("common.loadingAgents")}</p>
       : <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {(agents.data ?? []).slice(0, 6).map(agent => <button key={agent.id} type="button" disabled={openingId !== null}
           onClick={async () => {
             setOpeningId(agent.id); setOpenError(null);
-            try { await openChat(agent); } catch (error) { setOpenError(error instanceof Error ? error.message : "Couldn’t open chat. Try again."); } finally { setOpeningId(null); }
+            try { await openChat(agent); } catch (error) { setOpenError.fromSource((error instanceof Error ? { value: error.message } : { value: "Couldn’t open chat. Try again.", key: "messages.couldnTOpenChat_b3d6fb0472" })); } finally { setOpeningId(null); }
           }} className="flex items-center gap-3 rounded-lg border border-border p-4 text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
           <AgentAvatar agent={agent} size={32} />
-          <span className="flex min-w-0 flex-col gap-1"><span className="truncate text-sm font-medium">{agent.name}</span><span className="text-xs text-muted-foreground">{openingId === agent.id ? "Opening chat…" : agent.title ?? agent.role}</span></span>
+          <span className="flex min-w-0 flex-col gap-1"><span className="truncate text-sm font-medium">{agent.name}</span><span className="text-xs text-muted-foreground">{openingId === agent.id ? uiT("messages.openingChat_a7aede436a") : agent.title ?? agent.role}</span></span>
         </button>)}
       </div>}
-    {openError && <p role="alert" className="text-sm text-destructive">{openError}</p>}
-    {agents.data?.length === 0 && <p className="text-sm text-muted-foreground">Add an agent to start a conversation.</p>}
-    <Button variant="ghost" className="self-start" asChild><Link to="/agents/all">Browse all agents</Link></Button>
+    {openError && <p role="alert" className="text-sm text-destructive">{renderOpenErrorText(openError)}</p>}
+    {agents.data?.length === 0 && <p className="text-sm text-muted-foreground">{uiT("messages.addAnAgentTo_4e48b86d12")}</p>}
+    <Button variant="ghost" className="self-start" asChild><Link to="/agents/all">{uiT("messages.browseAllAgents_74cf481fa3")}</Link></Button>
   </div>;
 }

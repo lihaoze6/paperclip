@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FlaskConical, Loader2, Plus } from "lucide-react";
@@ -21,6 +22,7 @@ import { StatusCardDetailDrawer } from "./StatusCardDetailDrawer";
 import type { StatusCardView } from "./types";
 
 export function StatusCards() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const navigate = useNavigate();
@@ -35,7 +37,7 @@ export function StatusCards() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Status" }]);
+    setBreadcrumbs([{ label: "Status", labelKey: "common.status" }]);
   }, [setBreadcrumbs]);
 
   const activeQuery = useQuery({
@@ -119,44 +121,38 @@ export function StatusCards() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-bold">Status</h1>
+          <h1 className="text-xl font-bold">{uiT("common.status")}</h1>
           <Badge variant="secondary" className="gap-1">
-            <FlaskConical className="h-3 w-3" />
-            Experimental
-          </Badge>
+            <FlaskConical className="h-3 w-3" />{uiT("common.experimental")}</Badge>
         </div>
         <div className="flex items-center gap-4">
           {showCostMeter ? (
-            <span className="text-xs text-muted-foreground">
-              Today: {formatTokens(todayTotals.tokens)} · ~{formatCents(todayTotals.cents)}
+            <span className="text-xs text-muted-foreground">{uiT("messages.today_0a0e3e74b3")}{" "}{formatTokens(todayTotals.tokens)} · ~{formatCents(todayTotals.cents)}
             </span>
           ) : null}
           <Button onClick={() => setCreateOpen(true)} disabled={!selectedCompanyId}>
-            <Plus className="h-4 w-4" />
-            New card
-          </Button>
+            <Plus className="h-4 w-4" />{uiT("messages.newCard_8d3efc3974")}</Button>
         </div>
       </div>
 
-      {actionError ? <InlineBanner tone="warning" title="Heads up">{actionError}</InlineBanner> : null}
+      {actionError ? <InlineBanner tone="warning" title={uiT("messages.headsUp_dc1f657d6c")}>{actionError}</InlineBanner> : null}
 
       {activeView.kind === "loading" || activeView.kind === "reconnecting" ? (
         <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading cards…
-        </div>
+          <Loader2 className="h-4 w-4 animate-spin" />{" "}{uiT("messages.loadingCards_af565e572c")}</div>
       ) : activeView.kind === "error" ? (
         <QueryErrorState
           error={activeView.error}
-          action="load status cards"
+          action={uiT("messages.loadStatusCards_29f164b34f")}
           onRetry={activeView.retry}
           retrying={activeView.isFetching}
         />
       ) : activeCards.length === 0 ? (
         <EmptyState
           icon={FlaskConical}
-          title="No status cards yet"
-          message="Create a card to keep a living summary of the issues you care about."
-          action={selectedCompanyId ? "New card" : undefined}
+          title={uiT("messages.noStatusCardsYet_9604f34dde")}
+          message={uiT("messages.createACardTo_95707085eb")}
+          action={selectedCompanyId ? uiT("messages.newCard_8d3efc3974") : undefined}
           onAction={() => setCreateOpen(true)}
         />
       ) : (
@@ -186,7 +182,7 @@ export function StatusCards() {
             onClick={() => setShowArchived((prev) => !prev)}
             className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
           >
-            {showArchived ? "Hide archived" : `Show archived (${archivedCards.length})`}
+            {showArchived ? uiT("messages.hideArchived_dd1c79324e") : uiT("messages.showArchived_b18aaeeade", { value0: archivedCards.length })}
           </button>
           {showArchived
             ? archivedCards.map((card) => (

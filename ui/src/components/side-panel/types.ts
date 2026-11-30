@@ -31,6 +31,7 @@ export interface SidePanelTabsState<TPayload = unknown> {
 }
 
 export interface SidePanelLauncherItem {
+  labelKey?: string;
   id: string;
   label: string;
   description?: string;
@@ -43,6 +44,7 @@ export interface SidePanelLauncherItem {
 }
 
 export interface SidePanelLauncherSection {
+  labelKey?: string;
   id: string;
   label?: string;
   items: SidePanelLauncherItem[];

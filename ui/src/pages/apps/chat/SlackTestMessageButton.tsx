@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { describeError } from "@/api/errors";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 export function SlackTestMessageButton({ endpointId }: { endpointId: string }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [accounts, setAccounts] = useState<Extract<SlackTestMessageResult, { status: "connection_required" }>["accounts"] | null>(null);
@@ -57,32 +59,32 @@ export function SlackTestMessageButton({ endpointId }: { endpointId: string }) {
   return <div className="space-y-2">
       <Button variant="outline" disabled={send.isPending || sent || Boolean(pendingConnection && !invitationExpired)} onClick={startTest}>
         {send.isPending ? <Loader2 className="size-4 animate-spin" /> : sent ? <Check className="size-4" /> : <Send className="size-4" />}
-        {send.isPending ? "Sending…" : sent ? "Test message sent" : invitationExpired ? "Request a new invitation" : pendingConnection ? "Waiting for Slack connection…" : "Send me a test message"}
+        {send.isPending ? uiT("common.sending_b8ed52") : sent ? uiT("messages.testMessageSent_c0918a3cb3") : invitationExpired ? uiT("messages.requestANewInvitation_611e58aba1") : pendingConnection ? uiT("messages.waitingForSlackConnection_25c3e4b243") : uiT("messages.sendMeATest_6086eb7ca3")}
       </Button>
-    {pendingConnection && <p role="status" className="text-sm text-muted-foreground">{invitationExpired ? "The Slack invitation expired." : "Open the invitation in Slack to connect your account."}</p>}
+    {pendingConnection && <p role="status" className="text-sm text-muted-foreground">{invitationExpired ? uiT("messages.theSlackInvitationExpired_cb1dcf6df0") : uiT("messages.openTheInvitationIn_47d97721d9")}</p>}
     {send.error && <div role="alert" className="max-w-sm text-sm text-destructive">
-      {describeError(send.error).body} <button className="underline" onClick={reset}>Dismiss</button>
+      {describeError(send.error).body} <button className="underline" onClick={reset}>{uiT("common.dismiss")}</button>
     </div>}
     <Dialog open={accounts !== null} onOpenChange={(open) => { if (!open && !send.isPending) setAccounts(null); }}>
       <DialogContent className={ANALYTICS_MASK_CLASS}>
         <DialogHeader>
-          <DialogTitle>Connect your Slack account</DialogTitle>
-          <DialogDescription>Choose your account. Messages to this agent will use your Paperclip permissions.</DialogDescription>
+          <DialogTitle>{uiT("messages.connectYourSlackAccount_afd67dc63f")}</DialogTitle>
+          <DialogDescription>{uiT("messages.chooseYourAccountMessages_a016724ffe")}</DialogDescription>
         </DialogHeader>
-        <Input aria-label="Find your Slack account" placeholder="Find your name" value={search} onChange={event => setSearch(event.target.value)} />
-        <div className="max-h-64 space-y-1 overflow-y-auto" role="radiogroup" aria-label="Your Slack account">
+        <Input aria-label={uiT("messages.findYourSlackAccount_76ad700426")} placeholder={uiT("messages.findYourName_1cde852356")} value={search} onChange={event => setSearch(event.target.value)} />
+        <div className="max-h-64 space-y-1 overflow-y-auto" role="radiogroup" aria-label={uiT("messages.yourSlackAccount_aa3bf950fb")}>
           {accounts?.filter(account => `${account.name} ${account.id}`.toLowerCase().includes(search.toLowerCase())).map(account =>
             <label key={account.id} className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-3 text-sm">
               <input type="radio" name="slack-account" value={account.id} checked={selected === account.id} onChange={() => setSelected(account.id)} />
               <span className={ANALYTICS_MASK_CLASS}>{account.name} <span className="text-muted-foreground">({account.id})</span></span>
             </label>)}
-          {accounts?.length === 0 && <p className="text-sm text-muted-foreground">No available accounts found in this Slack workspace.</p>}
+          {accounts?.length === 0 && <p className="text-sm text-muted-foreground">{uiT("messages.noAvailableAccountsFound_226b8dc715")}</p>}
         </div>
-        {nextCursor && <Button variant="ghost" disabled={send.isPending} onClick={() => send.mutate({ accountCursor: nextCursor })}>Load more Slack accounts</Button>}
+        {nextCursor && <Button variant="ghost" disabled={send.isPending} onClick={() => send.mutate({ accountCursor: nextCursor })}>{uiT("messages.loadMoreSlackAccounts_1a2321376e")}</Button>}
         {send.error && <p role="alert" className="text-sm text-destructive">{describeError(send.error).body}</p>}
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" disabled={send.isPending} onClick={() => setAccounts(null)}>Cancel</Button>
-          <Button disabled={!selected || send.isPending} onClick={() => send.mutate({ slackUserId: selected })}>{send.isPending ? "Sending invitation…" : "Send connection invitation"}</Button>
+          <Button variant="ghost" disabled={send.isPending} onClick={() => setAccounts(null)}>{uiT("common.cancel")}</Button>
+          <Button disabled={!selected || send.isPending} onClick={() => send.mutate({ slackUserId: selected })}>{send.isPending ? uiT("messages.sendingInvitation_04bbb6e0c2") : uiT("messages.sendConnectionInvitation_a630d1c309")}</Button>
         </div>
       </DialogContent>
     </Dialog>

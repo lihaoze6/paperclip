@@ -1,3 +1,6 @@
+import { pluralSuffix } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "@/lib/router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -265,7 +268,7 @@ export function teamRoute(catalogRef: string, filePath?: string | null): string 
 
 const TRUST_META: Record<
   CatalogTeamTrustLevel,
-  { label: string; tip: string; tone: string; Icon: typeof ShieldCheck }
+  { label: string; labelKey?: string; tip: string; tone: string; Icon: typeof ShieldCheck }
 > = {
   markdown_only: {
     label: "Markdown only",
@@ -294,6 +297,7 @@ const TRUST_META: Record<
 };
 
 function TrustChip({ level, iconOnly = false }: { level: CatalogTeamTrustLevel; iconOnly?: boolean }) {
+  const { t: uiT } = useUiTranslation();
   const meta = TRUST_META[level];
   const { Icon } = meta;
   return (
@@ -306,7 +310,7 @@ function TrustChip({ level, iconOnly = false }: { level: CatalogTeamTrustLevel; 
           )}
         >
           <Icon className="h-3 w-3" />
-          {!iconOnly && meta.label}
+          {!iconOnly && localizedLabel(meta)}
         </Badge>
       </TooltipTrigger>
       <TooltipContent>{meta.tip}</TooltipContent>
@@ -316,7 +320,7 @@ function TrustChip({ level, iconOnly = false }: { level: CatalogTeamTrustLevel; 
 
 const COMPAT_META: Record<
   CatalogTeamCompatibility,
-  { label: string; tone: string }
+  { label: string; labelKey?: string; tone: string }
 > = {
   compatible: { label: "Compatible", tone: "text-emerald-600 dark:text-emerald-300 border-emerald-500/30" },
   unknown: { label: "Unknown compat", tone: "text-muted-foreground border-border" },
@@ -324,6 +328,7 @@ const COMPAT_META: Record<
 };
 
 function CompatChip({ compatibility }: { compatibility: CatalogTeamCompatibility }) {
+  const { t: uiT } = useUiTranslation();
   const meta = COMPAT_META[compatibility];
   return (
     <Badge variant="outline"
@@ -332,12 +337,13 @@ function CompatChip({ compatibility }: { compatibility: CatalogTeamCompatibility
         meta.tone,
       )}
     >
-      {meta.label}
+      {localizedLabel(meta)}
     </Badge>
   );
 }
 
 function ProvenanceBadge({ team }: { team: CatalogTeam }) {
+  const { t: uiT } = useUiTranslation();
   if (!team.packageName) return null;
   return (
     <Tooltip>
@@ -348,12 +354,13 @@ function ProvenanceBadge({ team }: { team: CatalogTeam }) {
           {team.packageVersion ? `@${team.packageVersion}` : ""}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent>Catalog package provenance</TooltipContent>
+      <TooltipContent>{uiT("messages.catalogPackageProvenance_8dc3a7c8b4")}</TooltipContent>
     </Tooltip>
   );
 }
 
 function RiskBanner({ team }: { team: CatalogTeam }) {
+  const { t: uiT } = useUiTranslation();
   const unsafe = team.sourceRefs.filter(
     (s) => sourceWarningCode(s) !== "ok",
   );
@@ -364,16 +371,14 @@ function RiskBanner({ team }: { team: CatalogTeam }) {
       className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-amber-700 dark:text-amber-300"
     >
       <div className="flex items-center gap-2 text-sm font-medium">
-        <AlertTriangle className="h-4 w-4" />
-        This team references {unsafe.length} external source
-        {unsafe.length === 1 ? "" : "s"}
+        <AlertTriangle className="h-4 w-4" />{uiT("messages.thisTeamReferences_dacd841a67")}{" "}{unsafe.length}{" "}{uiT("messages.externalSource_98463684df")}{pluralSuffix(unsafe.length)}
       </div>
       <ul className="mt-1.5 space-y-0.5 text-xs">
         {unsafe.map((s) => (
           <li key={`${s.type}:${s.ref}`} className="font-mono">
             {s.ref}{" "}
             <span className="not-italic font-sans opacity-80">
-              ({sourceWarningCode(s) === "unsupported_in_ui" ? "unsupported in browser install" : "unpinned"})
+              ({sourceWarningCode(s) === "unsupported_in_ui" ? uiT("messages.unsupportedInBrowserInstall_ee9cbc0824") : uiT("messages.unpinned_a838443ef6")})
             </span>
           </li>
         ))}
@@ -517,6 +522,7 @@ function TeamFileTree({
 // ---------------------------------------------------------------------------
 
 export function TeamHierarchyPreview({ team }: { team: CatalogTeam }) {
+  const { t: uiT } = useUiTranslation();
   const roots = new Set(team.rootAgentSlugs);
   const members = team.agentSlugs.filter((slug) => !roots.has(slug));
   const requiresManager = team.rootAgentSlugs.length > 0;
@@ -533,7 +539,7 @@ export function TeamHierarchyPreview({ team }: { team: CatalogTeam }) {
           >
             <Crown className="h-3.5 w-3.5 text-amber-500" />
             <span className="font-medium">{titleCase(slug)}</span>
-            <span className="text-xs text-muted-foreground">root agent</span>
+            <span className="text-xs text-muted-foreground">{uiT("messages.rootAgent_d8d5101b0c")}</span>
           </li>
         ))}
         {members.map((slug) => (
@@ -543,7 +549,7 @@ export function TeamHierarchyPreview({ team }: { team: CatalogTeam }) {
           </li>
         ))}
         {team.agentSlugs.length === 0 && (
-          <li className="px-3 py-2 text-xs text-muted-foreground">No agents in this team.</li>
+          <li className="px-3 py-2 text-xs text-muted-foreground">{uiT("messages.noAgentsInThis_61cb8bb724")}</li>
         )}
       </ul>
     </div>
@@ -567,7 +573,7 @@ function MetricTile({
   value,
   Icon,
 }: {
-  label: string;
+  label: string; labelKey?: string;
   value: number;
   Icon: typeof Users2;
 }) {
@@ -583,7 +589,8 @@ function MetricTile({
 }
 
 export function RequiredSkillsList({ skills }: { skills: CatalogTeamSkillRequirement[] }) {
-  if (skills.length === 0) return <p className="text-sm text-muted-foreground">No required skills.</p>;
+  const { t: uiT } = useUiTranslation();
+  if (skills.length === 0) return <p className="text-sm text-muted-foreground">{uiT("messages.noRequiredSkills_2e23f58d6c")}</p>;
   return (
     <ul className="space-y-1">
       {skills.map((skill) => (
@@ -597,13 +604,9 @@ export function RequiredSkillsList({ skills }: { skills: CatalogTeamSkillRequire
             {skill.type}
           </Badge>
           {skill.resolved ? (
-            <Badge variant="outline" className="text-(length:--text-nano) text-emerald-600 dark:text-emerald-300 border-emerald-500/30">
-              resolved
-            </Badge>
+            <Badge variant="outline" className="text-(length:--text-nano) text-emerald-600 dark:text-emerald-300 border-emerald-500/30">{uiT("messages.resolved_dc676b4285")}</Badge>
           ) : (
-            <Badge variant="outline" className="text-(length:--text-nano) text-amber-600 dark:text-amber-300 border-amber-500/30">
-              external
-            </Badge>
+            <Badge variant="outline" className="text-(length:--text-nano) text-amber-600 dark:text-amber-300 border-amber-500/30">{uiT("messages.external_3c4623849a")}</Badge>
           )}
         </li>
       ))}
@@ -612,10 +615,11 @@ export function RequiredSkillsList({ skills }: { skills: CatalogTeamSkillRequire
 }
 
 export function EnvInputsList({ inputs }: { inputs: CatalogTeamEnvInputSummary[] }) {
+  const { t: uiT } = useUiTranslation();
   if (inputs.length === 0) return null;
   return (
     <div className="space-y-1.5">
-      <SectionHeader>Secrets & env inputs</SectionHeader>
+      <SectionHeader>{uiT("messages.secretsEnvInputs_d892aca40c")}</SectionHeader>
       <ul className="space-y-1">
         {inputs.map((input) => (
           <li
@@ -636,7 +640,7 @@ export function EnvInputsList({ inputs }: { inputs: CatalogTeamEnvInputSummary[]
               {input.kind}
             </Badge>
             {input.requirement === "required" && (
-              <Badge variant="outline" className="text-(length:--text-nano)">required</Badge>
+              <Badge variant="outline" className="text-(length:--text-nano)">{uiT("messages.required_d0a3630555")}</Badge>
             )}
           </li>
         ))}
@@ -652,6 +656,7 @@ function envInputFormKey(input: CatalogTeamEnvInputSummary) {
 }
 
 export function ExternalSourcesList({ sources }: { sources: CatalogTeamSourceRef[] }) {
+  const { t: uiT } = useUiTranslation();
   const external = sources.filter((s) => s.type !== "include");
   const [open, setOpen] = useState(false);
   if (external.length === 0) return null;
@@ -662,8 +667,7 @@ export function ExternalSourcesList({ sources }: { sources: CatalogTeamSourceRef
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
       >
-        {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-        External sources · {external.length}
+        {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}{uiT("messages.externalSources_3e5050699f")}{" "}{external.length}
       </button>
       {open && (
         <ul className="divide-y divide-border rounded-md border border-border">
@@ -676,13 +680,13 @@ export function ExternalSourcesList({ sources }: { sources: CatalogTeamSourceRef
                 <span className="font-mono text-xs truncate">{source.ref}</span>
                 <span className="ml-auto text-(length:--text-micro)">
                   {code === "ok" && (
-                    <span className="text-emerald-600 dark:text-emerald-300">Pinned</span>
+                    <span className="text-emerald-600 dark:text-emerald-300">{uiT("common.pinned")}</span>
                   )}
                   {code === "unpinned" && (
-                    <span className="text-amber-600 dark:text-amber-300">Unpinned</span>
+                    <span className="text-amber-600 dark:text-amber-300">{uiT("messages.unpinned_ebe3b5488b")}</span>
                   )}
                   {code === "unsupported_in_ui" && (
-                    <span className="text-rose-600 dark:text-rose-300">Unsupported in browser install</span>
+                    <span className="text-rose-600 dark:text-rose-300">{uiT("messages.unsupportedInBrowserInstall_0911c79af0")}</span>
                   )}
                 </span>
               </li>
@@ -711,6 +715,7 @@ export function TeamDetailPane({
   fileContent: string | null;
   installed?: InstalledCatalogTeam | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set());
   const tree = useMemo(() => buildTree(team.files), [team.files]);
   const invalid = team.compatibility === "invalid";
@@ -741,7 +746,7 @@ export function TeamDetailPane({
       ) : (
         <Download className="h-4 w-4" />
       )}
-      {isInstalled ? "Re-install latest" : "Install team"}
+      {isInstalled ? uiT("messages.reInstallLatest_04212e94fb") : uiT("messages.installTeam_212938ef6b")}
     </Button>
   );
 
@@ -762,16 +767,14 @@ export function TeamDetailPane({
               <ProvenanceBadge team={team} />
               {isInstalled && !outOfDate && (
                 <Badge variant="secondary" className="gap-1 text-(length:--text-nano)">
-                  <CheckCircle2 className="h-3 w-3" /> Installed
-                </Badge>
+                  <CheckCircle2 className="h-3 w-3" />{" "}{uiT("common.installed")}</Badge>
               )}
               {outOfDate && (
                 <Badge
                   variant="outline"
                   className="gap-1 border-amber-500/40 bg-amber-500/10 text-(length:--text-nano) text-amber-600 dark:text-amber-300"
                 >
-                  <ChevronUp className="h-3 w-3" /> Update available
-                </Badge>
+                  <ChevronUp className="h-3 w-3" />{" "}{uiT("common.updateAvailable")}</Badge>
               )}
             </div>
           </div>
@@ -780,14 +783,14 @@ export function TeamDetailPane({
               <TooltipTrigger asChild>
                 <span tabIndex={0}>{installButton}</span>
               </TooltipTrigger>
-              <TooltipContent>This team cannot be installed — the package manifest is invalid.</TooltipContent>
+              <TooltipContent>{uiT("messages.thisTeamCannotBe_88f0793ef0")}</TooltipContent>
             </Tooltip>
           ) : !canInstall ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <span tabIndex={0}>{installButton}</span>
               </TooltipTrigger>
-              <TooltipContent>Requires board operator or agent-create permissions.</TooltipContent>
+              <TooltipContent>{uiT("messages.requiresBoardOperatorOr_6f4b72ac52")}</TooltipContent>
             </Tooltip>
           ) : (
             installButton
@@ -805,22 +808,22 @@ export function TeamDetailPane({
 
         {/* Summary grid */}
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <MetricTile label="Agents" value={team.counts.agents} Icon={Users2} />
-          <MetricTile label="Projects" value={team.counts.projects} Icon={FolderKanban} />
-          <MetricTile label="Routines" value={team.counts.routines} Icon={Repeat} />
-          <MetricTile label="Required skills" value={skillCount(team)} Icon={Boxes} />
+          <MetricTile label={uiT("common.agents")} value={team.counts.agents} Icon={Users2} />
+          <MetricTile label={uiT("common.projects")} value={team.counts.projects} Icon={FolderKanban} />
+          <MetricTile label={uiT("common.routines")} value={team.counts.routines} Icon={Repeat} />
+          <MetricTile label={uiT("messages.requiredSkills_dc7f3b37cf")} value={skillCount(team)} Icon={Boxes} />
         </div>
 
         {/* Agent hierarchy */}
         <div className="space-y-2">
-          <SectionHeader>Agent hierarchy</SectionHeader>
+          <SectionHeader>{uiT("messages.agentHierarchy_279db185ca")}</SectionHeader>
           <TeamHierarchyPreview team={team} />
         </div>
 
         {/* Projects */}
         {team.projectSlugs.length > 0 && (
           <div className="space-y-2">
-            <SectionHeader>Projects</SectionHeader>
+            <SectionHeader>{uiT("common.projects")}</SectionHeader>
             <ul className="space-y-1">
               {team.projectSlugs.map((slug) => (
                 <li key={slug} className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm">
@@ -835,7 +838,7 @@ export function TeamDetailPane({
 
         {/* Required skills */}
         <div className="space-y-2">
-          <SectionHeader>Required skills</SectionHeader>
+          <SectionHeader>{uiT("messages.requiredSkills_dc7f3b37cf")}</SectionHeader>
           <RequiredSkillsList skills={team.requiredSkills} />
         </div>
 
@@ -847,7 +850,7 @@ export function TeamDetailPane({
 
         {/* File inventory */}
         <div className="space-y-2">
-          <SectionHeader>Files</SectionHeader>
+          <SectionHeader>{uiT("common.files")}</SectionHeader>
           <div className="rounded-md border border-border p-1.5">
             <TeamFileTree
               nodes={tree}
@@ -865,9 +868,7 @@ export function TeamDetailPane({
                   type="button"
                   className="text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => onSelectFile(null)}
-                >
-                  Close
-                </button>
+                >{uiT("common.close")}</button>
               </div>
               <div className="max-h-96 overflow-auto p-3">
                 {fileContent === null ? (
@@ -1107,6 +1108,7 @@ export function TeamInstallerDialog({
   defaultCollisionStrategy?: CompanyPortabilityCollisionStrategy;
   onInstalled: (result: CatalogTeamInstallResult) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const steps = useMemo(() => computeSteps(team), [team]);
   const [stepIndex, setStepIndex] = useState(0);
   const [phase, setPhase] = useState<ApplyPhase>("form");
@@ -1320,15 +1322,13 @@ export function TeamInstallerDialog({
 
   const headerTitle = (
     <span className="flex items-center gap-2">
-      <Users2 className="h-4 w-4" />
-      Install {team.name}
+      <Users2 className="h-4 w-4" />{uiT("common.install")}{" "}{team.name}
     </span>
   );
   const headerDescription =
     phase === "form" ? (
       <span className="flex items-center gap-2">
-        <span>
-          Step {stepIndex + 1} of {totalSteps} · {STEP_LABELS[currentStep]}
+        <span>{uiT("messages.step_8e6a6cca7a")}{" "}{stepIndex + 1}{" "}{uiT("messages.of_28391d3bc6")}{" "}{totalSteps} · {STEP_LABELS[currentStep]}
         </span>
         <span className="flex items-center gap-1" aria-hidden>
           {steps.map((s, i) => (
@@ -1411,11 +1411,9 @@ export function TeamInstallerDialog({
             <div role="alert" className="flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-sm text-rose-700 dark:text-rose-300">
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <p className="font-medium">Install failed</p>
+                <p className="font-medium">{uiT("messages.installFailed_33b4717bdc")}</p>
                 <p className="mt-0.5 text-xs">{applyError}</p>
-                <p className="mt-1 text-xs opacity-80">
-                  Partial state is not rolled back. Review the organization activity log before retrying.
-                </p>
+                <p className="mt-1 text-xs opacity-80">{uiT("messages.partialStateIsNot_4de2554b37")}</p>
               </div>
             </div>
           </div>
@@ -1428,47 +1426,41 @@ export function TeamInstallerDialog({
       <div className="flex items-center justify-between gap-3">
         <div>
           {stepIndex > 0 ? (
-            <Button variant="ghost" onClick={goBack}>Back</Button>
+            <Button variant="ghost" onClick={goBack}>{uiT("common.back")}</Button>
           ) : (
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button variant="ghost" onClick={onClose}>{uiT("common.cancel")}</Button>
           )}
         </div>
         <div className="flex items-center gap-3">
           {currentStep === "preview" && hasErrors && (
-            <span className="text-xs text-rose-600 dark:text-rose-300">
-              Install blocked: {blockedCount} error{blockedCount === 1 ? "" : "s"}
+            <span className="text-xs text-rose-600 dark:text-rose-300">{uiT("messages.installBlocked_70e41643b3")}{" "}{blockedCount}{" "}{uiT("messages.error_ca00fccfb4")}{pluralSuffix(blockedCount)}
             </span>
           )}
           {currentStep === "preview" && !hasErrors && missingRequiredSecretCount > 0 && (
-            <span className="text-xs text-rose-600 dark:text-rose-300">
-              Required secrets missing: {missingRequiredSecretCount}
+            <span className="text-xs text-rose-600 dark:text-rose-300">{uiT("messages.requiredSecretsMissing_aea461ed79")}{" "}{missingRequiredSecretCount}
             </span>
           )}
           {currentStep === "preview" && !hasErrors && missingRequiredSecretCount === 0 && missingEnabledAdapter && (
-            <span className="text-xs text-rose-600 dark:text-rose-300">
-              Enable a legacy adapter to install this team
-            </span>
+            <span className="text-xs text-rose-600 dark:text-rose-300">{uiT("messages.enableALegacyAdapter_6e32986eca")}</span>
           )}
           {currentStep === "preview" ? (
             needsScriptsConfirm && confirmScripts ? (
               <Button variant="destructive" onClick={submitInstall} disabled={installBlocked || previewMutation.isPending}>
-                <AlertTriangle className="h-4 w-4" />
-                Confirm — install with executables
-              </Button>
+                <AlertTriangle className="h-4 w-4" />{uiT("messages.confirmInstallWithExecutables_0216231778")}</Button>
             ) : (
               <Button onClick={submitInstall} disabled={installBlocked || previewMutation.isPending || !previewResult}>
                 {needsScriptsConfirm ? <AlertTriangle className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-                {needsScriptsConfirm ? "Install with executables" : "Install team"}
+                {needsScriptsConfirm ? uiT("messages.installWithExecutables_b4bae1cb34") : uiT("messages.installTeam_212938ef6b")}
               </Button>
             )
           ) : (
-            <Button onClick={goNext} disabled={!canContinue(currentStep)}>Continue</Button>
+            <Button onClick={goNext} disabled={!canContinue(currentStep)}>{uiT("common.continue")}</Button>
           )}
         </div>
       </div>
     ) : phase === "error" ? (
       <div className="flex justify-end">
-        <Button variant="ghost" onClick={onClose}>Close</Button>
+        <Button variant="ghost" onClick={onClose}>{uiT("common.close")}</Button>
       </div>
     ) : null;
 
@@ -1521,18 +1513,16 @@ export function StepTargetManager({
   onToggleFullCompany: (v: boolean) => void;
   canBypassManager: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-4">
       <div
         className="rounded-md border border-blue-500/30 bg-blue-500/10 px-3 py-2.5 text-sm text-blue-700 dark:text-blue-300"
         id="target-manager-help"
-      >
-        This team&apos;s root agents need a manager in your organization. Pick the agent who will become
-        their parent. Internal team hierarchy is preserved.
-      </div>
+      >{uiT("messages.thisTeamSRoot_d24370d6b4")}</div>
 
       <div className="space-y-1.5">
-        <SectionHeader>Root agents</SectionHeader>
+        <SectionHeader>{uiT("messages.rootAgents_2223100ba4")}</SectionHeader>
         <ul className="rounded-md border border-border">
           {team.rootAgentSlugs.map((slug) => (
             <li key={slug} className="flex items-center gap-2 border-b border-border/60 px-3 py-2 text-sm last:border-b-0">
@@ -1548,11 +1538,11 @@ export function StepTargetManager({
 
       {!fullCompany && (
         <div className="space-y-1.5" aria-describedby="target-manager-help">
-          <SectionHeader>Target manager</SectionHeader>
-          {agents.length === 0 ? <p role="status" className="rounded-md border border-border p-3 text-sm text-muted-foreground">No agents are available to manage this team. Create an agent in your company, then try again.</p> : <Command className="rounded-md border border-border">
-            <CommandInput placeholder="Search agents…" />
+          <SectionHeader>{uiT("messages.targetManager_48ca2348f0")}</SectionHeader>
+          {agents.length === 0 ? <p role="status" className="rounded-md border border-border p-3 text-sm text-muted-foreground">{uiT("messages.noAgentsAreAvailable_f00e2b4d51")}</p> : <Command className="rounded-md border border-border">
+            <CommandInput placeholder={uiT("common.searchAgents_e05cb7")} />
             <CommandList>
-              <CommandEmpty>No agents found.</CommandEmpty>
+              <CommandEmpty>{uiT("common.noAgentsFound")}</CommandEmpty>
               <CommandGroup>
                 {agents.map((agent) => (
                   <CommandItem
@@ -1580,9 +1570,7 @@ export function StepTargetManager({
             type="radio"
             checked={fullCompany}
             onChange={(e) => onToggleFullCompany(e.target.checked)}
-          />
-          Use this team as a full-organization package (no target manager)
-        </label>
+          />{uiT("messages.useThisTeamAs_e349224eb7")}</label>
       )}
     </div>
   );
@@ -1601,14 +1589,12 @@ export function StepSourcePolicy({
   allowLocalPathSources: boolean;
   onChange: (key: "external" | "unpinned" | "localPath", value: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const external = team.sourceRefs.filter((s) => s.type !== "include");
   const hasUnsupported = external.some((s) => sourceWarningCode(s) === "unsupported_in_ui");
   return (
     <div className="space-y-4">
-      <div role="alert" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
-        This team references {external.length} external source{external.length === 1 ? "" : "s"}.
-        Review each one and decide what to allow before continuing.
-      </div>
+      <div role="alert" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">{uiT("messages.thisTeamReferences_dacd841a67")}{" "}{external.length}{" "}{uiT("messages.externalSource_98463684df")}{pluralSuffix(external.length)}{uiT("messages.reviewEachOneAnd_a0631ee1d0")}</div>
 
       <ul className="divide-y divide-border rounded-md border border-border">
         {external.map((source) => {
@@ -1620,9 +1606,9 @@ export function StepSourcePolicy({
               <div className="min-w-0">
                 <p className="font-mono text-xs truncate">{source.ref}</p>
                 <p className="text-(length:--text-micro) text-muted-foreground">
-                  {code === "ok" && "pinned"}
-                  {code === "unpinned" && "unpinned reference"}
-                  {code === "unsupported_in_ui" && "not installable from the browser"}
+                  {code === "ok" && uiT("messages.pinned_3fab5c181b")}
+                  {code === "unpinned" && uiT("messages.unpinnedReference_2afeb610e4")}
+                  {code === "unsupported_in_ui" && uiT("messages.notInstallableFromThe_c450ab18f1")}
                 </p>
               </div>
               <Badge
@@ -1645,30 +1631,27 @@ export function StepSourcePolicy({
 
       <div className="space-y-2.5 rounded-md border border-border p-3">
         <PolicyToggle
-          label="Allow external sources"
-          description="Resolve github/url skill and team sources at install time."
+          label={uiT("messages.allowExternalSources_2535649cd2")}
+          description={uiT("messages.resolveGithubUrlSkill_9392e168fb")}
           checked={allowExternalSources}
           onChange={(v) => onChange("external", v)}
         />
         <PolicyToggle
-          label="Allow unpinned optional sources"
-          description="Permit optional sources that are not pinned to a ref or checksum."
+          label={uiT("messages.allowUnpinnedOptionalSources_91c8e0b424")}
+          description={uiT("messages.permitOptionalSourcesThat_f7fa4b7b9f")}
           checked={allowUnpinnedOptionalSources}
           onChange={(v) => onChange("unpinned", v)}
         />
         <PolicyToggle
-          label="Allow local-path sources"
-          description="Required for local_path / agent_package sources. Development use only."
+          label={uiT("messages.allowLocalPathSources_cc80f883fb")}
+          description={uiT("messages.requiredForLocalPath_da8e57ccf2")}
           checked={allowLocalPathSources}
           onChange={(v) => onChange("localPath", v)}
         />
       </div>
 
       {hasUnsupported && !allowLocalPathSources && (
-        <p className="text-xs text-rose-600 dark:text-rose-300">
-          This team has local-path sources. Enable &ldquo;Allow local-path sources&rdquo; to continue,
-          or install it from the CLI.
-        </p>
+        <p className="text-xs text-rose-600 dark:text-rose-300">{uiT("messages.thisTeamHasLocal_4eb0559603")}</p>
       )}
     </div>
   );
@@ -1680,7 +1663,7 @@ function PolicyToggle({
   checked,
   onChange,
 }: {
-  label: string;
+  label: string; labelKey?: string;
   description: string;
   checked: boolean;
   onChange: (v: boolean) => void;
@@ -1698,7 +1681,7 @@ function PolicyToggle({
 
 const SKILL_ACTION_META: Record<
   CatalogTeamSkillPreparation["action"],
-  { label: string; tone: string }
+  { label: string; labelKey?: string; tone: string }
 > = {
   already_in_package: { label: "Bundled in package", tone: "text-emerald-600 dark:text-emerald-300 border-emerald-500/30" },
   catalog_install_required: { label: "Will install from catalog", tone: "text-blue-600 dark:text-blue-300 border-blue-500/30" },
@@ -1713,15 +1696,13 @@ export function StepSkillPlan({
   team: CatalogTeam;
   preparations: CatalogTeamSkillPreparation[] | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   // Use the live preparations when a preview has run; otherwise fall back to the
   // static required-skill list (read-only — the strict API does not accept a
   // per-skill plan override, design §7 graceful degradation).
   return (
     <div className="space-y-4">
-      <div role="alert" className="rounded-md border border-blue-500/30 bg-blue-500/10 px-3 py-2.5 text-sm text-blue-700 dark:text-blue-300">
-        Before agents are imported, the catalog resolves the skills they depend on. This is the
-        resolution plan.
-      </div>
+      <div role="alert" className="rounded-md border border-blue-500/30 bg-blue-500/10 px-3 py-2.5 text-sm text-blue-700 dark:text-blue-300">{uiT("messages.beforeAgentsAreImported_be3e2b924b")}</div>
       <ul className="divide-y divide-border rounded-md border border-border">
         {(preparations ?? team.requiredSkills.map(toPreparation)).map((prep) => {
           const meta = SKILL_ACTION_META[prep.action];
@@ -1733,7 +1714,7 @@ export function StepSkillPlan({
                 {prep.reason && <p className="text-(length:--text-micro) text-muted-foreground">{prep.reason}</p>}
               </div>
               <Badge variant="outline" className={cn("ml-auto text-(length:--text-nano)", meta.tone)}>
-                {meta.label}
+                {localizedLabel(meta)}
               </Badge>
             </li>
           );
@@ -1847,11 +1828,11 @@ export function StepPreview({
   onToggleSecretVisibility?: (key: string) => void;
   onRetry: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (loading && !result) {
     return (
       <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Preparing preview…
-      </div>
+        <Loader2 className="h-4 w-4 animate-spin" />{" "}{uiT("messages.preparingPreview_11e66e1bb9")}</div>
     );
   }
   if (error) {
@@ -1862,8 +1843,7 @@ export function StepPreview({
           {error}
         </div>
         <Button variant="outline" onClick={onRetry}>
-          <RotateCcw className="h-4 w-4" /> Retry
-        </Button>
+          <RotateCcw className="h-4 w-4" />{" "}{uiT("common.retry")}</Button>
       </div>
     );
   }
@@ -1878,25 +1858,25 @@ export function StepPreview({
     <div className="space-y-4">
       {/* Summary */}
       <div className="space-y-2">
-        <SectionHeader>Summary</SectionHeader>
+        <SectionHeader>{uiT("common.summary")}</SectionHeader>
         <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-          <SummaryCount label="Agents" value={plan.agentPlans.length} />
-          <SummaryCount label="Projects" value={plan.projectPlans.length} />
-          <SummaryCount label="Starter tasks" value={plan.issuePlans.length} />
-          <SummaryCount label="Required skills" value={result.skillPreparations.length} />
+          <SummaryCount label={uiT("common.agents")} value={plan.agentPlans.length} />
+          <SummaryCount label={uiT("common.projects")} value={plan.projectPlans.length} />
+          <SummaryCount label={uiT("messages.starterTasks_4df4effed4")} value={plan.issuePlans.length} />
+          <SummaryCount label={uiT("messages.requiredSkills_dc7f3b37cf")} value={result.skillPreparations.length} />
         </div>
       </div>
 
       {/* Collision strategy */}
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium">Collision strategy</span>
+        <span className="text-sm font-medium">{uiT("messages.collisionStrategy_f2d126a181")}</span>
         <Select value={collisionStrategy} onValueChange={(v) => onCollisionStrategyChange(v as CompanyPortabilityCollisionStrategy)}>
           <SelectTrigger className="h-8 w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="rename">Rename collisions</SelectItem>
-            <SelectItem value="skip">Skip collisions</SelectItem>
+            <SelectItem value="rename">{uiT("messages.renameCollisions_9dccfdff70")}</SelectItem>
+            <SelectItem value="skip">{uiT("messages.skipCollisions_8787dd40d2")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -1904,7 +1884,7 @@ export function StepPreview({
       {/* Errors / warnings */}
       {result.errors.length > 0 && (
         <div role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-sm text-rose-700 dark:text-rose-300">
-          <p className="font-medium">Install blocked</p>
+          <p className="font-medium">{uiT("messages.installBlocked_ffc9a6c85f")}</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
             {result.errors.map((e, i) => <li key={i}>{e}</li>)}
           </ul>
@@ -1920,7 +1900,7 @@ export function StepPreview({
 
       {/* Agents */}
       {plan.agentPlans.length > 0 && (
-        <PreviewSection title={`Agents · ${plan.agentPlans.length}`}>
+        <PreviewSection title={uiT("messages.agents_e67a49005a", { value0: plan.agentPlans.length })}>
           {plan.agentPlans.map((p) => (
             <PlanRow
               key={p.slug}
@@ -1938,7 +1918,7 @@ export function StepPreview({
 
       {/* Projects */}
       {plan.projectPlans.length > 0 && (
-        <PreviewSection title={`Projects · ${plan.projectPlans.length}`}>
+        <PreviewSection title={uiT("messages.projects_d1b9939ba9", { value0: plan.projectPlans.length })}>
           {plan.projectPlans.map((p) => (
             <PlanRow
               key={p.slug}
@@ -1956,7 +1936,7 @@ export function StepPreview({
 
       {/* Starter tasks */}
       {plan.issuePlans.length > 0 && (
-        <PreviewSection title={`Starter tasks · ${plan.issuePlans.length}`}>
+        <PreviewSection title={uiT("messages.starterTasks_eff0c39f1c", { value0: plan.issuePlans.length })}>
           {plan.issuePlans.map((p) => (
             <PlanRow key={p.slug} slug={p.slug} action={p.action} plannedName={p.plannedTitle} reason={p.reason} canRename={false} />
           ))}
@@ -1965,7 +1945,7 @@ export function StepPreview({
 
       {/* Adapter selection — install schema accepts adapterOverrides (design §4.4) */}
       {manifestAgents.length > 0 && (
-        <PreviewSection title={`Adapter selection · ${manifestAgents.length}`}>
+        <PreviewSection title={uiT("messages.adapterSelection_949b23386a", { value0: manifestAgents.length })}>
           {manifestAgents.map((agent) => {
             const savedRunnerSelectable = agent.adapterType === "paperclip_runner" && nativeRunnerAvailable
               && (!cloud || harnessPolicy.isCloudHarnessAllowed(agent.adapterType, agent.adapterConfig));
@@ -1994,23 +1974,18 @@ export function StepPreview({
                     </SelectContent>
                   </Select>
                 ) : (
-                  <span className="ml-auto text-xs text-rose-600 dark:text-rose-300">
-                    No enabled legacy adapter
-                  </span>
+                  <span className="ml-auto text-xs text-rose-600 dark:text-rose-300">{uiT("messages.noEnabledLegacyAdapter_2554ae255b")}</span>
                 )}
               </li>
             );
           })}
-          <li className="px-3 py-1.5 text-(length:--text-micro) text-muted-foreground">
-            Each imported agent defaults to its package adapter; override here before install.
-            Deeper per-adapter model config is editable on the agent after install.
-          </li>
+          <li className="px-3 py-1.5 text-(length:--text-micro) text-muted-foreground">{uiT("messages.eachImportedAgentDefaults_b6c7db4ec9")}</li>
         </PreviewSection>
       )}
 
       {/* Env inputs */}
       {envInputs.length > 0 && (
-        <PreviewSection title={`Secrets & env inputs · ${envInputs.length}`}>
+        <PreviewSection title={uiT("messages.secretsEnvInputs_ac080a04f4", { value0: envInputs.length })}>
           {envInputs.map((input) => {
             const formKey = envInputFormKey(input);
             const visible = Boolean(visibleSecretKeys[formKey]);
@@ -2022,7 +1997,7 @@ export function StepPreview({
                   <span className="font-mono text-xs uppercase tracking-wide">{input.key}</span>
                   {input.description && <span className="truncate text-xs text-muted-foreground">{input.description}</span>}
                   {input.requirement === "required" && (
-                    <Badge variant="outline" className="text-(length:--text-nano)">required</Badge>
+                    <Badge variant="outline" className="text-(length:--text-nano)">{uiT("messages.required_d0a3630555")}</Badge>
                   )}
                   <Badge
                     variant="outline"
@@ -2036,8 +2011,8 @@ export function StepPreview({
                     type={visible ? "text" : "password"}
                     value={secretValues[formKey] ?? ""}
                     onChange={(event) => onSecretChange(formKey, event.target.value)}
-                    placeholder={input.requirement === "required" ? "Required" : "Optional"}
-                    aria-label={`${input.key} value`}
+                    placeholder={input.requirement === "required" ? uiT("common.required") : uiT("common.optional")}
+                    aria-label={uiT("messages.value_8d20bb5e89", { value0: input.key })}
                     aria-invalid={missingRequired || undefined}
                     className={cn("h-8 min-w-0", missingRequired && "border-rose-500/60 focus-visible:ring-rose-500/30")}
                   />
@@ -2049,12 +2024,12 @@ export function StepPreview({
                         size="icon-xs"
                         className="h-8 w-8"
                         onClick={() => onToggleSecretVisibility(formKey)}
-                        aria-label={visible ? `Hide ${input.key}` : `Show ${input.key}`}
+                        aria-label={visible ? uiT("messages.hide_28b335d58b", { value0: input.key }) : uiT("messages.show_f90e582918", { value0: input.key })}
                       >
                         {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>{visible ? "Hide value" : "Show value"}</TooltipContent>
+                    <TooltipContent>{visible ? uiT("messages.hideValue_381d9c1845") : uiT("messages.showValue_fad206e22e")}</TooltipContent>
                   </Tooltip>
                 </div>
               </li>
@@ -2064,16 +2039,13 @@ export function StepPreview({
       )}
 
       {/* Provenance */}
-      <div className="rounded-md border border-border px-3 py-2.5 text-xs text-muted-foreground">
-        Imported entities are stamped with <code className="font-mono">metadata.paperclip.catalogTeam</code>{" "}
-        ({team.packageName ?? team.key}, content hash <code className="font-mono">{team.contentHash.slice(0, 16)}…</code>),
-        and an activity event is recorded for preview and install.
-      </div>
+      <div className="rounded-md border border-border px-3 py-2.5 text-xs text-muted-foreground">{uiT("messages.importedEntitiesAreStamped_9322a01edf")}{" "}<code className="font-mono">metadata.paperclip.catalogTeam</code>{" "}
+        ({team.packageName ?? team.key}{uiT("messages.contentHash_3ca8d0fb20")}{" "}<code className="font-mono">{team.contentHash.slice(0, 16)}…</code>{uiT("messages.andAnActivityEvent_fec691f8f5")}</div>
     </div>
   );
 }
 
-function SummaryCount({ label, value }: { label: string; value: number }) {
+function SummaryCount({ label, value }: { label: string; labelKey?: string; value: number }) {
   return (
     <div className="rounded-md border border-border px-3 py-2">
       <span className="text-lg font-semibold tabular-nums">{value}</span>
@@ -2097,20 +2069,19 @@ function PreviewSection({ title, children }: { title: string; children: React.Re
 // per-step progress mid-flight. Show one honest in-flight row; the resolved
 // per-category checklist is rendered from the real result on the success screen.
 export function ApplyProgress({ team }: { team: CatalogTeam }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="flex items-center gap-3 py-10 text-sm">
       <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       <div>
-        <p className="font-medium">Installing {team.name}…</p>
-        <p className="text-xs text-muted-foreground">
-          Resolving skills, importing agents, projects, and routines. This may take a moment.
-        </p>
+        <p className="font-medium">{uiT("messages.installing_8749b1693f")}{" "}{team.name}…</p>
+        <p className="text-xs text-muted-foreground">{uiT("messages.resolvingSkillsImportingAgents_ce59e0d465")}</p>
       </div>
     </div>
   );
 }
 
-function ResultRow({ label, count }: { label: string; count: number }) {
+function ResultRow({ label, count }: { label: string; labelKey?: string; count: number }) {
   return (
     <li className="flex items-center gap-2.5 py-1.5 text-sm">
       <CheckCircle2 className="h-4 w-4 text-emerald-500" />
@@ -2129,6 +2100,7 @@ export function ApplySuccess({
   result: CatalogTeamInstallResult | null;
   onClose: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const imp = result?.portabilityImport;
   const agentsCreated = imp?.agents.filter((a) => a.action !== "skipped").length ?? 0;
   const projectsCreated = imp?.projects.filter((p) => p.action !== "skipped").length ?? 0;
@@ -2138,16 +2110,15 @@ export function ApplySuccess({
     <div className="space-y-4 py-2">
       <div className="flex items-center gap-2">
         <CheckCircle2 className="h-6 w-6 text-emerald-500" />
-        <p className="text-base font-semibold">Team installed</p>
+        <p className="text-base font-semibold">{uiT("messages.teamInstalled_60bf729afa")}</p>
       </div>
       <p className="text-sm text-muted-foreground">
-        {team.name} was imported into your organization. Imported entities are stamped with catalog provenance.
-      </p>
+        {team.name}{" "}{uiT("messages.wasImportedIntoYour_0848f4a772")}</p>
       {result && (
         <ul className="divide-y divide-border/60 rounded-md border border-border px-3">
-          <ResultRow label="Agents imported" count={agentsCreated} />
-          <ResultRow label="Projects imported" count={projectsCreated} />
-          <ResultRow label="Skills resolved" count={skillsResolved} />
+          <ResultRow label={uiT("messages.agentsImported_449a9caf36")} count={agentsCreated} />
+          <ResultRow label={uiT("messages.projectsImported_d8458892a6")} count={projectsCreated} />
+          <ResultRow label={uiT("messages.skillsResolved_363f2fa2e5")} count={skillsResolved} />
         </ul>
       )}
       {warnings.length > 0 && (
@@ -2158,13 +2129,13 @@ export function ApplySuccess({
         </div>
       )}
       <ul className="space-y-1 text-sm">
-        <li><a className="text-primary hover:underline" href="/agents/all">View imported agents →</a></li>
-        <li><a className="text-primary hover:underline" href="/projects">View imported projects →</a></li>
-        <li><a className="text-primary hover:underline" href="/routines">View routines →</a></li>
-        <li><a className="text-primary hover:underline" href="/activity">View activity log →</a></li>
+        <li><a className="text-primary hover:underline" href="/agents/all">{uiT("messages.viewImportedAgents_e6c95ca67e")}</a></li>
+        <li><a className="text-primary hover:underline" href="/projects">{uiT("messages.viewImportedProjects_7aab92af7d")}</a></li>
+        <li><a className="text-primary hover:underline" href="/routines">{uiT("messages.viewRoutines_e0c07ec959")}</a></li>
+        <li><a className="text-primary hover:underline" href="/activity">{uiT("messages.viewActivityLog_696d74a6e9")}</a></li>
       </ul>
       <div className="flex justify-end">
-        <Button onClick={onClose}>Done</Button>
+        <Button onClick={onClose}>{uiT("common.done")}</Button>
       </div>
     </div>
   );
@@ -2185,6 +2156,7 @@ export function TeamRow({
   onSelect: () => void;
   installed?: InstalledCatalogTeam | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   const risk = teamRisk(team);
   const outOfDate = Boolean(installed?.outOfDate);
   return (
@@ -2205,13 +2177,13 @@ export function TeamRow({
           <Tooltip>
             <TooltipTrigger asChild>
               <span
-                aria-label="Update available"
+                aria-label={uiT("common.updateAvailable")}
                 className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300"
               >
                 <ChevronUp className="h-3 w-3" />
               </span>
             </TooltipTrigger>
-            <TooltipContent>Update available — installed team is out of date</TooltipContent>
+            <TooltipContent>{uiT("messages.updateAvailableInstalledTeam_d18ea456d8")}</TooltipContent>
           </Tooltip>
         )}
         {risk !== "safe" && (
@@ -2219,7 +2191,7 @@ export function TeamRow({
             <TooltipTrigger asChild>
               <AlertTriangle className={cn("ml-auto h-3.5 w-3.5", risk === "blocked" ? "text-rose-500" : "text-amber-500")} />
             </TooltipTrigger>
-            <TooltipContent>Has external sources</TooltipContent>
+            <TooltipContent>{uiT("messages.hasExternalSources_6404f1d336")}</TooltipContent>
           </Tooltip>
         )}
       </div>
@@ -2249,6 +2221,7 @@ export function TeamCard({
   selected?: boolean;
   onSelect?: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <button
       type="button"
@@ -2270,9 +2243,9 @@ export function TeamCard({
       <div className="space-y-0.5">
         <h3 className="text-sm font-semibold leading-snug">{team.name}</h3>
         <p className="text-xs text-muted-foreground">
-          {team.counts.agents} agent{team.counts.agents === 1 ? "" : "s"} ·{" "}
-          {team.counts.projects} project{team.counts.projects === 1 ? "" : "s"} ·{" "}
-          {team.counts.routines} routine{team.counts.routines === 1 ? "" : "s"}
+          {team.counts.agents}{" "}{uiT("messages.agent_d4f0bc5a29")}{pluralSuffix(team.counts.agents)} ·{" "}
+          {team.counts.projects}{" "}{uiT("messages.project_244210e484")}{pluralSuffix(team.counts.projects)} ·{" "}
+          {team.counts.routines}{" "}{uiT("messages.routine_fde55b36ec")}{pluralSuffix(team.counts.routines)}
         </p>
       </div>
 
@@ -2312,6 +2285,7 @@ function matchesSearch(team: CatalogTeam, q: string): boolean {
 }
 
 export function TeamCatalog() {
+  const { t: uiT } = useUiTranslation();
   const { "*": routePath } = useParams<{ "*": string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -2345,8 +2319,8 @@ export function TeamCatalog() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Org Chart", href: "/org" },
-      { label: "Teams", href: TEAM_CATALOG_ROUTE_ROOT },
+      { label: "Org Chart", labelKey: "messages.orgChart_aab3e6c8a0", href: "/org" },
+      { label: "Teams", labelKey: "common.teams", href: TEAM_CATALOG_ROUTE_ROOT },
     ]);
   }, [setBreadcrumbs]);
 
@@ -2443,7 +2417,7 @@ export function TeamCatalog() {
   if (!selectedCompanyId) {
     return (
       <div className="p-8">
-        <EmptyState icon={Users2} message="Select an organization to browse the team catalog." />
+        <EmptyState icon={Users2} message={uiT("messages.selectAnOrganizationTo_374a17cf90")} />
       </div>
     );
   }
@@ -2451,14 +2425,14 @@ export function TeamCatalog() {
   return (
     <div className="flex h-full flex-col">
       {/* Toolbar */}
-      <div data-canonical-toolbar="teams" role="toolbar" aria-label="Teams controls" className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
-        <h1 className="text-lg font-semibold">Teams</h1>
+      <div data-canonical-toolbar="teams" role="toolbar" aria-label={uiT("messages.teamsControls_2d51ba9f60")} className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+        <h1 className="text-lg font-semibold">{uiT("common.teams")}</h1>
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setFilterParam("search", e.target.value)}
-            placeholder="Search teams"
+            placeholder={uiT("messages.searchTeams_3ad7e221fa")}
             className="h-8 w-56 pl-8"
           />
         </div>
@@ -2467,16 +2441,16 @@ export function TeamCatalog() {
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="h-8">
               <Filter className="h-3.5 w-3.5" />
-              {kindFilter === "all" ? "All kinds" : kindFilter === "bundled" ? "Bundled" : "Optional"}
+              {kindFilter === "all" ? uiT("messages.allKinds_ddd0c2108e") : kindFilter === "bundled" ? uiT("common.bundled") : uiT("common.optional")}
               <ChevronDown className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Kind</DropdownMenuLabel>
+            <DropdownMenuLabel>{uiT("common.kind")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={kindFilter} onValueChange={(v) => setFilterParam("kind", v)}>
-              <DropdownMenuRadioItem value="all">All kinds</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="bundled">Bundled</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="optional">Optional</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="all">{uiT("messages.allKinds_ddd0c2108e")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="bundled">{uiT("common.bundled")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="optional">{uiT("common.optional")}</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -2485,14 +2459,14 @@ export function TeamCatalog() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-8">
-                {categoryFilter ? `Category · ${titleCase(categoryFilter)}` : "All categories"}
+                {categoryFilter ? uiT("messages.category_a4d0d94403", { value0: titleCase(categoryFilter) }) : uiT("messages.allCategories_9d5097a837")}
                 <ChevronDown className="h-3.5 w-3.5" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuLabel>Category</DropdownMenuLabel>
+              <DropdownMenuLabel>{uiT("common.category")}</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={categoryFilter} onValueChange={(v) => setFilterParam("category", v)}>
-                <DropdownMenuRadioItem value="">All categories</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="">{uiT("common.allCategories")}</DropdownMenuRadioItem>
                 {categories.map((cat) => (
                   <DropdownMenuRadioItem key={cat} value={cat}>{titleCase(cat)}</DropdownMenuRadioItem>
                 ))}
@@ -2504,17 +2478,17 @@ export function TeamCatalog() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="h-8">
-              {riskFilter === "any" ? "Any risk" : riskFilter === "safe" ? "Safe only" : riskFilter === "has_warnings" ? "Has warnings" : "Blocked"}
+              {riskFilter === "any" ? uiT("messages.anyRisk_fe3b6ecd3d") : riskFilter === "safe" ? uiT("messages.safeOnly_b819540de6") : riskFilter === "has_warnings" ? uiT("messages.hasWarnings_6e567a2980") : uiT("common.blocked")}
               <ChevronDown className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Risk</DropdownMenuLabel>
+            <DropdownMenuLabel>{uiT("messages.risk_0711a8d636")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={riskFilter} onValueChange={(v) => setFilterParam("risk", v)}>
-              <DropdownMenuRadioItem value="any">Any risk</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="safe">Safe only</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="has_warnings">Has warnings</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="blocked">Blocked</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="any">{uiT("messages.anyRisk_fe3b6ecd3d")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="safe">{uiT("messages.safeOnly_b819540de6")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="has_warnings">{uiT("messages.hasWarnings_6e567a2980")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="blocked">{uiT("common.blocked")}</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
             {anyFilterActive && (
               <>
@@ -2524,17 +2498,14 @@ export function TeamCatalog() {
                   className="flex w-full items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => setSearchParams(new URLSearchParams())}
                 >
-                  <RotateCcw className="h-3 w-3" /> Reset filters
-                </button>
+                  <RotateCcw className="h-3 w-3" />{" "}{uiT("common.resetFilters")}</button>
               </>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
 
         {anyFilterActive && (
-          <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setSearchParams(new URLSearchParams())}>
-            Reset filters
-          </Button>
+          <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setSearchParams(new URLSearchParams())}>{uiT("common.resetFilters")}</Button>
         )}
       </div>
 
@@ -2556,26 +2527,25 @@ export function TeamCatalog() {
             <div className="p-4">
               <QueryErrorState
                 error={catalogView.error}
-                action="load the team catalog"
+                action={uiT("messages.loadTheTeamCatalog_463592d2da")}
                 onRetry={catalogView.retry}
                 retrying={catalogView.isFetching}
               />
             </div>
           ) : teams.length === 0 ? (
-            <EmptyState icon={Users2} message="No team catalog configured." />
+            <EmptyState icon={Users2} message={uiT("messages.noTeamCatalogConfigured_2f0fd7da3c")} />
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={Search}
-              message="No teams match this filter."
-              action="Reset filters"
+              message={uiT("messages.noTeamsMatchThis_4338defdd6")}
+              action={uiT("common.resetFilters")}
               onAction={() => setSearchParams(new URLSearchParams())}
             />
           ) : (
             <div>
               {grouped.bundled.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                    Bundled · {grouped.bundled.length}
+                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.bundled_736a5b7721")}{" "}{grouped.bundled.length}
                   </div>
                   {grouped.bundled.map((team) => (
                     <TeamRow
@@ -2589,8 +2559,7 @@ export function TeamCatalog() {
               )}
               {grouped.optional.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                    Optional · {grouped.optional.length}
+                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.optional_389cad6e64")}{" "}{grouped.optional.length}
                   </div>
                   {grouped.optional.map((team) => (
                     <TeamRow
@@ -2604,8 +2573,7 @@ export function TeamCatalog() {
               )}
               {grouped.installed.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                    Installed · {grouped.installed.length}
+                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.installed_84a7bd6902")}{" "}{grouped.installed.length}
                   </div>
                   {grouped.installed.map((team) => (
                     <TeamRow
@@ -2636,8 +2604,7 @@ export function TeamCatalog() {
                 onClick={() => navigate(withFilters(TEAM_CATALOG_ROUTE_ROOT))}
                 className="flex items-center gap-1.5 border-b border-border px-4 py-2 text-sm text-muted-foreground hover:text-foreground"
               >
-                <ChevronLeft className="h-4 w-4" /> Back to catalog
-              </button>
+                <ChevronLeft className="h-4 w-4" />{" "}{uiT("messages.backToCatalog_5945b61656")}</button>
             )}
             {selectedTeam ? (
               <TeamDetailPane
@@ -2652,9 +2619,7 @@ export function TeamCatalog() {
                 installed={installedById.get(selectedTeam.id) ?? null}
               />
             ) : (
-              <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-                Select a team to view details.
-              </div>
+              <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">{uiT("messages.selectATeamTo_6a4629a02c")}</div>
             )}
           </div>
         )}
@@ -2668,7 +2633,7 @@ export function TeamCatalog() {
           open={installOpen}
           onClose={() => setInstallOpen(false)}
           onInstalled={() => {
-            pushToast({ tone: "success", title: "Team installed", body: `${selectedTeam.name} was imported.` });
+            pushToast({ tone: "success", title: "Team installed", titleKey: "messages.teamInstalled_60bf729afa", body: `${selectedTeam.name} was imported.` });
             // Provenance now lives on the new agents — refresh installed/out-of-date state.
             void queryClient.invalidateQueries({
               queryKey: queryKeys.teamCatalog.installed(selectedCompanyId),

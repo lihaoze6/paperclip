@@ -39,3 +39,13 @@ it("gives no key instructions for a webhook without a key", () => {
   expect(instructions).not.toContain("Store the key securely");
   expect(webhookInstructionSigningMode("something-new")).toBe("app_webhook");
 });
+
+it("uses the Workturn product name while keeping protocol header names stable", () => {
+  const instructions = webhookAgentInstructions("custom", "Deploys", "https://paperclip.example/webhook", "hmac-secret", false);
+  expect(instructions).toContain("Workturn routine");
+  expect(instructions).toContain("Workturn accepts HMAC-SHA256");
+  expect(instructions).toContain("The webhook in Workturn");
+  const timestampInstructions = webhookAgentInstructions("custom", "Deploys", "https://paperclip.example/webhook", "hmac-secret", false, webhookInstructionSigningMode("hmac_sha256"));
+  expect(timestampInstructions).toContain("X-Paperclip-Timestamp");
+  expect(timestampInstructions).toContain("X-Paperclip-Signature");
+});

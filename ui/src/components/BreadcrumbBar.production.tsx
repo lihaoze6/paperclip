@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Link } from "@/lib/router";
 import { Menu } from "lucide-react";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
@@ -40,6 +42,7 @@ function GlobalToolbar({ context }: { context: GlobalToolbarContext }) {
 }
 
 export function BreadcrumbBar() {
+  const { t: uiT } = useUiTranslation();
   const { breadcrumbs, mobileToolbar } = useBreadcrumbs();
   const { toggleSidebar, isMobile } = useSidebar();
   const { selectedCompanyId, selectedCompany } = useCompany();
@@ -76,7 +79,7 @@ export function BreadcrumbBar() {
       size="icon-sm"
       className="mr-2 shrink-0"
       onClick={toggleSidebar}
-      aria-label="Open sidebar"
+      aria-label={uiT("messages.openSidebar_45609089ee")}
     >
       <Menu className="h-5 w-5" />
     </Button>
@@ -94,11 +97,11 @@ export function BreadcrumbBar() {
                 <span className="flex shrink-0 items-center">{breadcrumbs[0].leading}</span>
               )}
               <CrumbIdentifier identifier={breadcrumbs[0].identifier} />
-              <span className="truncate">{breadcrumbs[0].label}</span>
+              <span className="truncate">{localizedLabel(breadcrumbs[0])}</span>
             </h1>
           ) : (
             <h1 className="text-sm font-semibold uppercase tracking-wider truncate">
-              {breadcrumbs[0].label}
+              {localizedLabel(breadcrumbs[0])}
             </h1>
           )}
         </div>
@@ -127,10 +130,10 @@ export function BreadcrumbBar() {
                             <span className="flex shrink-0 items-center">{crumb.leading}</span>
                           )}
                           <CrumbIdentifier identifier={crumb.identifier} />
-                          <span className="truncate">{crumb.label}</span>
+                          <span className="truncate">{localizedLabel(crumb)}</span>
                         </BreadcrumbPage>
                       ) : (
-                        <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
+                        <BreadcrumbPage className="truncate">{localizedLabel(crumb)}</BreadcrumbPage>
                       )
                     ) : (
                       <BreadcrumbLink asChild>
@@ -140,10 +143,10 @@ export function BreadcrumbBar() {
                               <span className="flex shrink-0 items-center">{crumb.leading}</span>
                             )}
                             <CrumbIdentifier identifier={crumb.identifier} />
-                            <span className="truncate">{crumb.label}</span>
+                            <span className="truncate">{localizedLabel(crumb)}</span>
                           </Link>
                         ) : (
-                          <Link to={crumb.href} onClick={crumb.onClick}>{crumb.label}</Link>
+                          <Link to={crumb.href} onClick={crumb.onClick}>{localizedLabel(crumb)}</Link>
                         )}
                       </BreadcrumbLink>
                     )}

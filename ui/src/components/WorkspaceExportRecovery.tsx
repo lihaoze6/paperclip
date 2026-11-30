@@ -14,6 +14,10 @@ import { asObject, cn } from "../lib/utils";
 import { createUuid } from "../lib/uuid";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
+
 
 /** Reports whether this surface owns the task's next recovery action. The task's
  * generic Retry stays hidden only while this surface offers its own control. */
@@ -53,6 +57,7 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
   className?: string; action: IssueRecoveryAction | null; issueId?: string; companyId?: string; showStatus?: boolean;
   onRecoveryControlChange?: (owns: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   // A restart killed the copyback owner of retained saved-work recovery. Recovery
   // and any accepted Retry wait on its receipt; the confirmation is the one action.
   const retainedOwnerToken = action && issueId && companyId && isRetainedExport(action, issueId, companyId)
@@ -170,6 +175,7 @@ export function PreviousServerStopConfirmation({ action, runId: givenRunId, form
   confirmStop?: (stopEvidence: string) => Promise<unknown>;
   copy?: { waiting: string; question: string; placeholder: string; resuming: string; confirm?: string };
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const runId = givenRunId ?? action!.evidence.runId as string;
   const formId = givenFormId ?? action!.id;
   const client = useQueryClient();
@@ -204,13 +210,13 @@ export function PreviousServerStopConfirmation({ action, runId: givenRunId, form
         <Textarea id={`previous-server-stop-${formId}`} value={evidence} onChange={event => setEvidence(event.target.value)}
           placeholder={copy?.placeholder ?? "For example: the old server process exited and was not restarted."} maxLength={12000} rows={3} />
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="ghost" size="sm" disabled={confirm.isPending} onClick={() => setOpen(false)}>Cancel</Button>
+          <Button type="button" variant="ghost" size="sm" disabled={confirm.isPending} onClick={() => setOpen(false)}>{uiT("common.cancel")}</Button>
           <Button type="submit" size="sm" disabled={!ready || confirm.isPending}>
-            {confirm.isPending ? "Confirming…" : "Confirm and resume"}</Button>
+            {confirm.isPending ? uiT("messages.confirming_b9378c00f9") : uiT("messages.confirmAndResume_9aaa68781b")}</Button>
         </div>
       </form>}
     {confirm.error ? <p role="alert" className="text-sm text-destructive">
-      {confirm.error instanceof Error ? confirm.error.message : "The confirmation was not accepted. Refresh the task and try again."}</p> : null}
+      {confirm.error instanceof Error ? confirm.error.message : uiT("messages.theConfirmationWasNot_b5925ae3af")}</p> : null}
   </div>;
 }
 
@@ -231,6 +237,7 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
   action: IssueRecoveryAction; issueId: string; companyId: string; className?: string;
   onRecoveryControlChange?: (owns: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const runId = action.evidence.runId as string;
   const owner = useDraftOwner();
   const readOwner = useDraftOwnerReader();
@@ -365,27 +372,27 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
   const unverified = Boolean(current && !verified && !saved && !waiting);
   return <div className={cn("flex flex-col gap-2 text-sm", className)} data-testid="retained-file-recovery">
     <ReportRecoveryControl owns={ownsRecoveryControl} onChange={onRecoveryControlChange} />
-    <p role="status">{saved ? "Saved files recovered. Task recovery is still being checked."
+    <p role="status">{saved ? uiT("messages.savedFilesRecoveredTask_23263fb178")
       : userActionSaveRest === "sandbox_disk_full" && !waiting
         ? "The sandbox disk was full when Paperclip saved the files. Free space, then use Retry to save them and finish the task."
       : userActionSaveRest === "git_operation_in_progress" && !waiting
         ? "A Git operation was still in progress when Paperclip saved the files. Finish or abort it, then use Retry to save them and finish the task."
-      : failedReceipt ? "File recovery has not finished. The saved source remains protected."
-      : restoring ? "Recovering saved files. Work remains paused until recovery is verified."
-        : waiting ? "File recovery is queued. Waiting for verified saved files."
-          : "The saved files need recovery before work can continue."}</p>
+      : failedReceipt ? uiT("messages.fileRecoveryHasNot_5b9843adc9")
+      : restoring ? uiT("messages.recoveringSavedFilesWork_752bf96203")
+        : waiting ? uiT("messages.fileRecoveryIsQueued_f1167e3207")
+          : uiT("messages.theSavedFilesNeed_300875d305")}</p>
     {canMutate ? <>
       {current && verified && retryable && !waiting && !userActionSaveRest && (!pending || unconfirmed && checkedUnconfirmed || confirmedFailedAttempt) ? <Button variant="outline" size="sm"
         className="self-start" disabled={request.isPending || check.isPending}
-        onClick={() => request.mutate(confirmedFailedAttempt)}>{request.isPending ? "Requesting file recovery…"
-          : confirmedFailedAttempt ? "Try file recovery again" : "Recover saved files"}</Button> : null}
+        onClick={() => request.mutate(confirmedFailedAttempt)}>{request.isPending ? uiT("messages.requestingFileRecovery_edd29eb043")
+          : confirmedFailedAttempt ? uiT("messages.tryFileRecoveryAgain_03755203b9") : uiT("messages.recoverSavedFiles_f38e40321a")}</Button> : null}
       {waiting || unconfirmed || failedReceipt || source.error || sourceReady && !current ? <Button variant="ghost" size="sm" className="self-start"
         disabled={request.isPending || check.isPending} onClick={() => check.mutate()}>
-        {check.isPending ? "Checking file recovery…" : "Check file recovery status"}
+        {check.isPending ? uiT("messages.checkingFileRecovery_0267bee394") : uiT("messages.checkFileRecoveryStatus_0561b38143")}
       </Button> : null}
-      {sourceView.kind === "loading" || sourceView.kind === "reconnecting" ? <p className="text-xs text-muted-foreground">Inspecting the recorded file source…</p> : null}
+      {sourceView.kind === "loading" || sourceView.kind === "reconnecting" ? <p className="text-xs text-muted-foreground">{uiT("messages.inspectingTheRecordedFile_72d7b1bc06")}</p> : null}
       {sourceView.kind === "error" || checkError || notice ? <p role="alert" className="text-sm text-destructive">
-        {notice ?? (checkError instanceof Error ? checkError.message : "File recovery could not be inspected. Check its status again.")}
+        {notice ?? (checkError instanceof Error ? checkError.message : uiT("messages.fileRecoveryCouldNot_9e47d7ccb1"))}
       </p> : null}
       {current && recovery.status === "blocked" && (serverAcknowledged || recovery.retryable !== true)
         ? <p role="alert">File recovery has not finished. The saved files remain protected and are not applied.</p> : null}
@@ -393,8 +400,8 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
         {unverifiedSourceText(source.data?.sourceInspection)} Paperclip does not apply files it can’t verify.
       </p> : null}
       {sourceReady && !current ? <p role="alert">This file recovery was replaced. Check its status to show the task’s current recovery.</p> : null}
-    </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">Task access could not be checked. Refresh before requesting file recovery.</p>
-      : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">Checking file recovery access…</p>
-        : <p className="text-xs text-muted-foreground">A board member with task access can request file recovery.</p>}
+    </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">{uiT("messages.taskAccessCouldNot_1db596b7d1")}</p>
+      : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">{uiT("messages.checkingFileRecoveryAccess_d12e084c0b")}</p>
+        : <p className="text-xs text-muted-foreground">{uiT("messages.aBoardMemberWith_366e782636")}</p>}
   </div>;
 }

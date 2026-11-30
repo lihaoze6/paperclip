@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { queryKeys } from "@/lib/queryKeys";
 import type { GivableItem } from "@/lib/responsibilities";
+import { useTranslation } from "@/i18n";
 
 /**
  * Hand one project, task or routine to an agent, with the app's existing
@@ -68,13 +69,16 @@ export function GiveToAgentMenu({
   /** `outline` where the hand-off is the row's main action (the "Needs you" queue). */
   variant?: "ghost" | "outline";
 }) {
+  const { t } = useTranslation();
   const give = useGiveToAgent(companyId);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const choices = useMemo(
     () => agents.filter((agent) => agent.status !== "terminated").slice().sort((a, b) => a.name.localeCompare(b.name)),
     [agents],
   );
-  const noun = item.kind === "project" ? "project" : item.kind === "routine" ? "routine" : "task";
+  const noun = item.kind === "project"
+    ? t("messages.project_244210e484")
+    : item.kind === "routine" ? t("messages.routine_fde55b36ec") : t("messages.task_0ebb429fa8");
   return (
     <span className="inline-flex shrink-0 items-center gap-1">
       {result ? (
@@ -89,29 +93,39 @@ export function GiveToAgentMenu({
             variant={variant}
             className={variant === "ghost" ? "text-muted-foreground" : undefined}
             disabled={give.isPending}
-            aria-label={`Give ${item.label} to an agent`}
-            title={size === "icon-xs" ? "Give to an agent" : undefined}
+            aria-label={t("messages.giveNameToAnAgent_b847380eb6", { name: item.label })}
+            title={size === "icon-xs" ? t("messages.giveToAnAgent_9681dcd5a8") : undefined}
           >
             <Bot aria-hidden="true" />
-            {size === "xs" ? "Give to an agent" : null}
+            {size === "xs" ? t("messages.giveToAnAgent_9681dcd5a8") : null}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-h-(--sz-50vh) overflow-y-auto">
           <DropdownMenuLabel>
-            {item.kind === "project" ? "Who leads this project" : `Who takes this ${noun}`}
+            {item.kind === "project"
+              ? t("messages.whoLeadsThisProject_69e5ca5719")
+              : t("messages.whoTakesThisKind_544c20c7d7", { kind: noun })}
           </DropdownMenuLabel>
           {choices.length === 0 ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">No agents yet. Add an agent first.</p>
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("messages.noAgentsYetAddAnAgentFirst_3c8d64dab4")}</p>
           ) : (
             <DropdownMenuRadioGroup
               value={item.currentAgentId ?? ""}
               onValueChange={(agentId) => {
                 if (!agentId || agentId === item.currentAgentId) return;
-                const name = choices.find((agent) => agent.id === agentId)?.name ?? "the agent";
+                const name = choices.find((agent) => agent.id === agentId)?.name ?? t("messages.theAgent_c770ef7d03");
                 setResult(null);
                 give.mutate({ item, agentId }, {
-                  onSuccess: () => setResult({ ok: true, text: item.kind === "project" ? `${name} leads it now.` : `${name} has it now.` }),
-                  onError: (error) => setResult({ ok: false, text: `Couldn’t give it to ${name}. ${describeError(error).body}` }),
+                  onSuccess: () => setResult({
+                    ok: true,
+                    text: item.kind === "project"
+                      ? t("messages.nameLeadsItNow_03774c3a9b", { name })
+                      : t("messages.nameHasItNow_f1cdbd033f", { name }),
+                  }),
+                  onError: (error) => setResult({
+                    ok: false,
+                    text: t("messages.couldnTGiveItToNameError_e35861d98e", { name, error: describeError(error).body }),
+                  }),
                 });
               }}
             >

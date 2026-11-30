@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Inbox, LoaderCircle, Save } from "lucide-react";
@@ -15,18 +16,18 @@ import { RadioCardGroup, type RadioCardOption } from "@/components/ui/radio-card
 const MODE_OPTIONS: RadioCardOption[] = [
   {
     value: "open",
-    title: "Any of my agents",
-    description: "Let any agent you manage archive tasks out of your inbox.",
+    title: "Any of my agents", titleKey: "messages.optionCopy_4146a13b79",
+    description: "Let any agent you manage archive tasks out of your inbox.", descriptionKey: "messages.optionCopy_d2820c83bc",
   },
   {
     value: "allowlist",
-    title: "Only chosen agents",
-    description: "Restrict inbox tidying to the agents you pick below.",
+    title: "Only chosen agents", titleKey: "messages.optionCopy_ff0b72ddcd",
+    description: "Restrict inbox tidying to the agents you pick below.", descriptionKey: "messages.optionCopy_ea27e1b156",
   },
   {
     value: "disabled",
-    title: "Off",
-    description: "Agents can never archive tasks from your inbox.",
+    title: "Off", titleKey: "common.off",
+    description: "Agents can never archive tasks from your inbox.", descriptionKey: "messages.optionCopy_7d3cc88caf",
   },
 ];
 
@@ -47,6 +48,7 @@ interface Draft {
  * "Archived by …" attribution live elsewhere (inbox rows / properties pane).
  */
 export function InboxAgentPolicyControl({ companyId }: { companyId: string | null | undefined }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
   const lastServerKeyRef = useRef<string | null>(null);
@@ -118,7 +120,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
     return (
       <QueryErrorState
         error={policyView.error}
-        action="load the inbox agent policy"
+        action={uiT("messages.loadTheInboxAgent_5308d7c77b")}
         onRetry={policyView.retry}
         retrying={policyView.isFetching}
       />
@@ -126,20 +128,17 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
   }
 
   if (policyQuery.isLoading || policyView.kind === "reconnecting" || !draft) {
-    return <div className="text-sm text-muted-foreground">Loading inbox agent policy…</div>;
+    return <div className="text-sm text-muted-foreground">{uiT("messages.loadingInboxAgentPolicy_c6c02848ca")}</div>;
   }
 
   return (
-    <section className="space-y-4" aria-label="Let agents tidy my inbox">
+    <section className="space-y-4" aria-label={uiT("messages.letAgentsTidyMy_e2e2d36a8d")}>
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Inbox className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Let agents tidy my inbox</h2>
+          <h2 className="text-base font-semibold">{uiT("messages.letAgentsTidyMy_e2e2d36a8d")}</h2>
         </div>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Choose whether the agents you manage may archive tasks out of your inbox on your behalf. You can
-          undo any archive, and every agent archive is attributed in the task&apos;s properties.
-        </p>
+        <p className="max-w-2xl text-sm text-muted-foreground">{uiT("messages.chooseWhetherTheAgents_998e091da0")}</p>
       </div>
 
       <RadioCardGroup
@@ -152,7 +151,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
 
       {draft.mode === "allowlist" ? (
         <div className="max-w-2xl space-y-2">
-          <div className="text-sm font-medium">Agents allowed to tidy my inbox</div>
+          <div className="text-sm font-medium">{uiT("messages.agentsAllowedToTidy_d849f31dad")}</div>
           <AgentMultiSelect
             agents={agentOptions}
             selectedAgentIds={selectedAgentIds}
@@ -168,7 +167,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
             }
             triggerFullWidth={false}
             showSelectionPreview={false}
-            emptyMessage="You don’t manage any agents yet."
+            emptyMessage={uiT("messages.youDonTManage_7816c36363")}
           />
         </div>
       ) : null}
@@ -181,7 +180,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
 
       <div className="flex max-w-2xl items-center justify-end gap-3">
         {updateMutation.isSuccess && !isDirty ? (
-          <span className="text-xs text-muted-foreground" role="status">Saved</span>
+          <span className="text-xs text-muted-foreground" role="status">{uiT("common.saved")}</span>
         ) : null}
         <Button
           type="button"
@@ -189,7 +188,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
           onClick={() => draft && updateMutation.mutate(draft)}
         >
           {updateMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-          {updateMutation.isPending ? "Saving…" : "Save"}
+          {updateMutation.isPending ? uiT("common.saving_23e392") : uiT("common.save")}
         </Button>
       </div>
     </section>

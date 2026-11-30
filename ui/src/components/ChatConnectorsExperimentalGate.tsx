@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { chatEndpointsApi } from "@/api/chatEndpoints";
@@ -16,6 +17,7 @@ function ProviderEndpointGate({
   endpointId: string;
   children: ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   const endpoint = useQuery({
     queryKey: queryKeys.chatEndpoints.detail(endpointId),
     queryFn: () => chatEndpointsApi.get(endpointId),
@@ -30,7 +32,7 @@ function ProviderEndpointGate({
         size="page"
         className="p-6"
         error={endpoint.error}
-        action="load this endpoint"
+        action={uiT("messages.loadThisEndpoint_1e884bcfff")}
         onRetry={endpointView.retry}
         retrying={endpointView.isFetching}
       />

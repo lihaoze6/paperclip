@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
+import { t as translate, useTranslation } from "@/i18n";
 
 /**
  * Small pieces the Automation view and the automation proposal card share:
@@ -27,6 +28,7 @@ export function AutomationStartIcon({ kind, className }: { kind: AutomationStart
 }
 
 function CopyField({ label, value }: { label: string; value: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const copy = async () => {
@@ -43,12 +45,12 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex min-w-0 items-center gap-2">
         <Input aria-label={label} value={value} readOnly className="h-8 min-w-0 flex-1 font-mono text-xs" onFocus={(event) => event.currentTarget.select()} />
-        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
+        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={t("messages.copyLabel_948cb2b942", { label: label.toLowerCase() })}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("common.copied") : t("common.copy")}
         </Button>
       </div>
-      {failed ? <span role="alert" className="text-xs text-destructive">Couldn’t copy; select the text and copy it.</span> : null}
+      {failed ? <span role="alert" className="text-xs text-destructive">{t("messages.couldnTCopySelectTheTextAndCopyIt_6cbe499fc5")}</span> : null}
     </div>
   );
 }
@@ -59,11 +61,11 @@ export function webhookSecuredWords(signingMode: string | null | undefined): str
     case "bearer":
     case null:
     case undefined:
-      return "Each call sends the secret as a bearer token: Authorization: Bearer <secret>.";
+      return translate("messages.eachCallSendsTheSecretAsABearerTokenAuthorizationBearerSecret_eabdc48123");
     case "none":
-      return "Calls are not signed: the address itself is the secret.";
+      return translate("messages.callsAreNotSignedTheAddressItselfIsTheSecret_cc2ff2e88d");
     default:
-      return "Calls are signed with the secret.";
+      return translate("messages.callsAreSignedWithTheSecret_f3b900a60c");
   }
 }
 
@@ -86,23 +88,24 @@ export function WebhookDetails({
   routineHref?: string | null;
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-border bg-muted/30 p-3", className)} data-webhook-details="">
       <p className="text-sm text-foreground">
-        Give the other system this address. Each call (POST) starts one run.
+        {t("messages.giveTheOtherSystemThisAddressEachCallPostStartsOneRun_7f7ebdfc91")}
       </p>
-      <CopyField label="Address to call" value={url} />
+      <CopyField label={t("messages.addressToCall_3e09aa3e57")} value={url} />
       {secret ? (
         <>
-          <CopyField label="Secret" value={secret} />
+          <CopyField label={t("common.secret")} value={secret} />
           <p className="text-xs text-muted-foreground">
-            Save the secret now: it is shown only this once. {webhookSecuredWords(signingMode)}
+            {t("messages.saveTheSecretNowItIsShownOnlyThisOnce_adf7989d73")} {webhookSecuredWords(signingMode)}
           </p>
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {webhookSecuredWords(signingMode)} The secret was shown once, when it was set up.
-          {routineHref ? <> You can make a new one from <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">the automation’s page</Link>.</> : null}
+          {webhookSecuredWords(signingMode)} {t("messages.theSecretWasShownOnceWhenItWasSetUp_95ef522acc")}
+          {routineHref ? <> {t("messages.youCanMakeANewOneFrom_ab903f1b9f")} <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">{t("messages.theAutomationSPage_1d86b2541e")}</Link>.</> : null}
         </p>
       )}
     </div>

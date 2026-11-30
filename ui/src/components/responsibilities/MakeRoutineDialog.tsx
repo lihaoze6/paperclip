@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { queryKeys } from "@/lib/queryKeys";
+import { useTranslation } from "@/i18n";
 
 /** The task a routine would repeat, and what the form starts on. */
 export interface RoutineTaskTarget {
@@ -145,6 +146,7 @@ export function MakeRoutineDialog({
   filedUnder: readonly string[];
   onCreated?: (result: RoutineFromTaskResult, task: RoutineTaskTarget) => void;
 }) {
+  const { t } = useTranslation();
   const fresh = !task && !!newFor;
   const queryClient = useQueryClient();
   const titleInput = useRef<HTMLInputElement>(null);
@@ -243,30 +245,30 @@ export function MakeRoutineDialog({
       >
         <form className="flex flex-col gap-5" onSubmit={submit} data-make-routine-dialog="">
           <DialogHeader>
-            <DialogTitle>{fresh ? "New routine" : "Make it a routine"}</DialogTitle>
+            <DialogTitle>{fresh ? t("common.newRoutine") : t("messages.makeItARoutine_832ca8447d")}</DialogTitle>
             <DialogDescription>
-              {fresh ? "An agent does this on a schedule." : "An agent repeats this on a schedule, so it no longer needs you to start it."}
+              {fresh ? t("messages.anAgentDoesThisOnASchedule_330514d9c6") : t("messages.anAgentRepeatsThisOnAScheduleSoItNoLongerNeedsYouToStartIt_8300ec3e42")}
             </DialogDescription>
           </DialogHeader>
 
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-foreground">What repeats</span>
+            <span className="font-medium text-foreground">{t("messages.whatRepeats_000ec56698")}</span>
             <Input
               ref={titleInput}
               value={title}
               maxLength={200}
               onChange={(event) => setTitle(event.target.value)}
               required
-              aria-label="What repeats"
-              placeholder={fresh ? "e.g. Review the investor pipeline" : undefined}
+              aria-label={t("messages.whatRepeats_000ec56698")}
+              placeholder={fresh ? t("messages.eGReviewTheInvestorPipeline_ed48c32ff6") : undefined}
             />
           </label>
 
           <fieldset className="flex flex-col gap-2 text-sm">
-            <legend className="mb-2 font-medium text-foreground">How often</legend>
+            <legend className="mb-2 font-medium text-foreground">{t("messages.howOften_7710cdf129")}</legend>
             <div className="flex flex-wrap items-center gap-2">
               <NativeSelect
-                aria-label="How often"
+                aria-label={t("messages.howOften_7710cdf129")}
                 className="w-auto"
                 value={frequency}
                 onChange={(event) => setFrequency(event.target.value as RoutineSuggestionFrequency)}
@@ -277,9 +279,9 @@ export function MakeRoutineDialog({
               </NativeSelect>
               {frequency === "weekly" ? (
                 <>
-                  <span className="text-muted-foreground">on</span>
+                  <span className="text-muted-foreground">{t("messages.on_b8d31e8527")}</span>
                   <NativeSelect
-                    aria-label="Day of the week"
+                    aria-label={t("messages.dayOfTheWeek_bc1d125e38")}
                     className="w-auto"
                     value={dayOfWeek}
                     onChange={(event) => setDayOfWeek(event.target.value as RoutineSuggestionWeekday)}
@@ -292,9 +294,9 @@ export function MakeRoutineDialog({
               ) : null}
               {frequency === "monthly" ? (
                 <>
-                  <span className="text-muted-foreground">on day</span>
+                  <span className="text-muted-foreground">{t("messages.onDay_ada1fca3e7")}</span>
                   <NativeSelect
-                    aria-label="Day of the month"
+                    aria-label={t("messages.dayOfTheMonth_0d3c19009f")}
                     className="w-auto"
                     value={String(dayOfMonth)}
                     onChange={(event) => setDayOfMonth(Number(event.target.value))}
@@ -305,10 +307,10 @@ export function MakeRoutineDialog({
                   </NativeSelect>
                 </>
               ) : null}
-              <span className="text-muted-foreground">at</span>
+              <span className="text-muted-foreground">{t("messages.at_b1d6b91b67")}</span>
               <Input
                 type="time"
-                aria-label="Time"
+                aria-label={t("common.time")}
                 className="w-auto"
                 value={time}
                 step={300}
@@ -316,51 +318,49 @@ export function MakeRoutineDialog({
               />
             </div>
             <p className="text-xs text-muted-foreground" data-cadence-preview="">
-              {cadenceLabel}, your time ({zone}).{hint ? ` ${hint}` : ""}
+              {t("messages.cadenceYourTimeZone_06fc9c116f", { cadence: cadenceLabel, zone })}{hint ? ` ${hint}` : ""}
             </p>
           </fieldset>
 
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-foreground">Who runs it</span>
+            <span className="font-medium text-foreground">{t("messages.whoRunsIt_7fcc18556e")}</span>
             <NativeSelect
-              aria-label="Who runs it"
+              aria-label={t("messages.whoRunsIt_7fcc18556e")}
               value={effectiveAgentId}
               onChange={(event) => setAgentId(event.target.value)}
               disabled={available.length === 0}
             >
-              {available.length === 0 ? <option value="">No agents yet</option> : null}
+              {available.length === 0 ? <option value="">{t("common.noAgentsYet")}</option> : null}
               {available.map((agent) => (
                 <option key={agent.id} value={agent.id}>{agent.name}</option>
               ))}
             </NativeSelect>
             {available.length === 0 ? (
-              <span className="text-xs text-muted-foreground">Add an agent first: a routine needs one to run it.</span>
+              <span className="text-xs text-muted-foreground">{t("messages.addAnAgentFirstARoutineNeedsOneToRunIt_c0de873bd9")}</span>
             ) : null}
           </label>
 
           <p className="text-xs text-muted-foreground" data-routine-filing-note="">
-            {fresh ? `Filed under ${newFor!.responsibilityTitle}.` : (
+            {fresh ? t("messages.filedUnderTitle_d0fefd0b22", { title: newFor!.responsibilityTitle }) : (
               <>
-                The task itself stays as it is.{" "}
+                {t("messages.theTaskItselfStaysAsItIs_fdd8f75dbe")}{" "}
                 {filedUnder.length > 0
-                  ? `The routine is filed under ${joinTitles(filedUnder)}, like the task.`
-                  : "The routine is filed wherever the task is."}
+                  ? t("messages.theRoutineIsFiledUnderTitlesLikeTheTask_7b732bb58b", { titles: joinTitles(filedUnder) })
+                  : t("messages.theRoutineIsFiledWhereverTheTaskIs_48ad1aecf3")}
               </>
             )}
           </p>
 
           {create.error ? (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t make the routine. {describeError(create.error).body}
+              {t("messages.couldnTMakeTheRoutine_f9bbcc0b3c")} {describeError(create.error).body}
             </p>
           ) : null}
 
           <DialogFooter className="sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!canSubmit}>
-              {create.isPending ? "Making the routine…" : fresh ? "Make the routine" : "Make it a routine"}
+              {create.isPending ? t("messages.makingTheRoutine_8655872870") : fresh ? t("messages.makeTheRoutine_fc827d3610") : t("messages.makeItARoutine_832ca8447d")}
             </Button>
           </DialogFooter>
         </form>

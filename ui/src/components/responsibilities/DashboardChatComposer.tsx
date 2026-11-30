@@ -11,6 +11,7 @@ import { agentIdFromChatValue, chatAgentOptions, defaultChatAgent } from "@/lib/
 import { queryKeys } from "@/lib/queryKeys";
 import { getRecentAssigneeIds, trackRecentAssignee } from "@/lib/recent-assignees";
 import { Link } from "@/lib/router";
+import { useTranslation } from "@/i18n";
 
 /** Below the app's mobile breakpoint the composer uses its mobile sizing (16px text, so iOS does not zoom). */
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -49,6 +50,7 @@ export function DashboardChatComposer({
   /** False until the company's agents have loaded: nothing shows before then. */
   loaded: boolean;
 }) {
+  const { t } = useTranslation();
   const session = useQuery({ queryKey: queryKeys.auth.session, queryFn: () => authApi.getSession() });
   const userId = session.data?.user?.id ?? session.data?.session?.userId ?? null;
   const startChat = useStartAgentChat(companyId, userId);
@@ -71,7 +73,7 @@ export function DashboardChatComposer({
     async (text: string, _mode: unknown, settings: ComposerRunSettings | null) => {
       const agent = agents.find((candidate) => candidate.id === agentIdFromChatValue(value));
       if (!agent) {
-        setError("Choose an agent to talk to.");
+        setError(t("messages.chooseAnAgentToTalkTo_e42a329c74"));
         return;
       }
       const key = `${agent.id}\n${text}\n${files.map((staged) => staged.id).join(",")}`;
@@ -83,17 +85,17 @@ export function DashboardChatComposer({
         setBody("");
         setFiles([]);
       } catch (failure) {
-        setError(`Couldn’t start the chat with ${agent.name}. ${describeError(failure).body}`);
+        setError(t("messages.couldnTStartTheChatWithNameError_56905141fe", { name: agent.name, error: describeError(failure).body }));
       }
     },
-    [agents, files, startChat, value],
+    [agents, files, startChat, t, value],
   );
 
   if (!loaded) return null;
   if (options.length === 0) {
     return (
       <p className="mx-auto w-full max-w-(--tc-shell-max-w) text-sm text-muted-foreground" data-dashboard-chat="no-agents">
-        <Link to="/agents/new" className="underline underline-offset-4 hover:text-foreground">Add an agent</Link> to start a chat from here.
+        <Link to="/agents/new" className="underline underline-offset-4 hover:text-foreground">{t("messages.addAnAgent_6f07167072")}</Link> {t("messages.toStartAChatFromHere_ecb052243a")}
       </p>
     );
   }
@@ -128,7 +130,7 @@ export function DashboardChatComposer({
             if (error) setError(null);
           },
           onSubmit: submit,
-          submitLabel: "Send",
+          submitLabel: t("common.send"),
           onSelectFiles: (picked) => setFiles((current) => [...current, ...picked.map((file) => ({ id: crypto.randomUUID(), file }))]),
           images: images.map((staged) => ({ id: staged.id, name: staged.file.name, file: staged.file })),
           onRemoveImage: removeFile,
@@ -145,7 +147,7 @@ export function DashboardChatComposer({
                   <button
                     type="button"
                     className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`Remove ${staged.file.name}`}
+                    aria-label={t("messages.removeName_43e1269ac8", { name: staged.file.name })}
                     onClick={() => removeFile(staged.id)}
                   >
                     <X aria-hidden="true" className="size-3" />

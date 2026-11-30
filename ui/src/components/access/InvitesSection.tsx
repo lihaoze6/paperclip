@@ -1,3 +1,5 @@
+import { localizedLabel, localizedDescription } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
@@ -15,26 +17,26 @@ import { describeError } from "@/api/errors";
 const inviteRoleOptions = [
   {
     value: "viewer",
-    label: "Viewer",
-    description: "Can view organization work and follow along.",
+    label: "Viewer", labelKey: "messages.viewer_678bfa6af4",
+    description: "Can view organization work and follow along.", descriptionKey: "messages.optionCopy_c0074ebb95",
     gets: "View-only organization membership.",
   },
   {
     value: "operator",
-    label: "Operator",
-    description: "Can edit organization work and invite people.",
+    label: "Operator", labelKey: "messages.operator_291101a07f",
+    description: "Can edit organization work and invite people.", descriptionKey: "messages.optionCopy_ae45d4c093",
     gets: "Full editing and audit access. Cannot approve join requests or manage member permissions.",
   },
   {
     value: "admin",
-    label: "Admin",
-    description: "Recommended for operators who need to invite people, create agents, and approve joins.",
+    label: "Admin", labelKey: "common.admin",
+    description: "Recommended for operators who need to invite people, create agents, and approve joins.", descriptionKey: "messages.optionCopy_508b27fb46",
     gets: "Can create agents, invite users, assign tasks, and approve join requests.",
   },
   {
     value: "owner",
-    label: "Owner",
-    description: "Full organization access, including membership management.",
+    label: "Owner", labelKey: "common.owner",
+    description: "Full organization access, including membership management.", descriptionKey: "messages.optionCopy_050eacd981",
     gets: "Everything in Admin, plus managing members.",
   },
 ] as const;
@@ -48,6 +50,7 @@ function isInviteHistoryRow(value: unknown): value is Awaited<ReturnType<typeof 
 
 /** The Invites tab of the Members page (extracted from the former standalone Invites page). */
 export function InvitesSection() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
@@ -77,7 +80,7 @@ export function InvitesSection() {
       afterFallback?.();
     }
     pushToast({
-      title: "Clipboard unavailable",
+      title: "Clipboard unavailable", titleKey: "messages.clipboardUnavailable_4ff69f6f16",
       body: unavailableBody,
       tone: "warn",
     });
@@ -123,14 +126,14 @@ export function InvitesSection() {
 
       await queryClient.invalidateQueries({ queryKey: inviteHistoryQueryKey });
       pushToast({
-        title: "Invite created",
+        title: "Invite created", titleKey: "messages.inviteCreated_eb00b164c6",
         body: copied ? "Invite ready below and copied to clipboard." : "Invite ready below.",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to create invite",
+        title: "Failed to create invite", titleKey: "messages.failedToCreateInvite_23a0de73f2",
         body: describeError(error).body,
         tone: "error",
       });
@@ -141,11 +144,11 @@ export function InvitesSection() {
     mutationFn: (inviteId: string) => accessApi.revokeInvite(inviteId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: inviteHistoryQueryKey });
-      pushToast({ title: "Invite revoked", tone: "success" });
+      pushToast({ title: "Invite revoked", titleKey: "messages.inviteRevoked_d8fb3309e7", tone: "success" });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to revoke invite",
+        title: "Failed to revoke invite", titleKey: "messages.failedToRevokeInvite_ac674f0b0e",
         body: describeError(error).body,
         tone: "error",
       });
@@ -153,22 +156,22 @@ export function InvitesSection() {
   });
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization to manage invites.</div>;
+    return <div className="text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_462e1828e0")}</div>;
   }
 
   if (invitesQuery.isLoading || invitesView.kind === "reconnecting") {
-    return <div className="text-sm text-muted-foreground">Loading invites…</div>;
+    return <div className="text-sm text-muted-foreground">{uiT("messages.loadingInvites_5c525c4dec")}</div>;
   }
 
   if (invitesView.kind === "error") {
     if (invitesView.errorKind === "forbidden") {
-      return <div className="text-sm text-destructive">You do not have permission to manage organization invites.</div>;
+      return <div className="text-sm text-destructive">{uiT("messages.youDoNotHave_e61b97198c")}</div>;
     }
     return (
       <QueryErrorState
         size="page"
         error={invitesQuery.error}
-        action="load invites"
+        action={uiT("messages.loadInvites_f8620a4cc3")}
         onRetry={invitesView.retry}
         retrying={invitesView.isFetching}
       />
@@ -177,21 +180,16 @@ export function InvitesSection() {
 
   return (
     <div className="max-w-6xl space-y-8">
-      <p className="max-w-3xl text-sm text-muted-foreground">
-        Invite people to request access to this organization. New invite links are copied to your clipboard when they are
-        generated.
-      </p>
+      <p className="max-w-3xl text-sm text-muted-foreground">{uiT("messages.invitePeopleToRequest_b8b2979cab")}</p>
 
       <section className="space-y-4 rounded-xl border border-border p-5">
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold">Invite a person</h2>
-          <p className="text-sm text-muted-foreground">
-            Generate a human invite link and choose the default access it should request.
-          </p>
+          <h2 className="text-sm font-semibold">{uiT("messages.inviteAPerson_f76f965ea8")}</h2>
+          <p className="text-sm text-muted-foreground">{uiT("messages.generateAHumanInvite_dd31c56fa8")}</p>
         </div>
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Choose a role</legend>
+          <legend className="text-sm font-medium">{uiT("messages.chooseARole_a49c49b04c")}</legend>
           <div className="rounded-xl border border-border">
             {inviteRoleOptions.map((option, index) => {
               const checked = humanRole === option.value;
@@ -210,14 +208,12 @@ export function InvitesSection() {
                   />
                   <span className="min-w-0 space-y-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium">{option.label}</span>
+                      <span className="text-sm font-medium">{localizedLabel(option)}</span>
                       {option.value === "operator" ? (
-                        <Badge variant="outline" className="border-border text-muted-foreground">
-                          Default
-                        </Badge>
+                        <Badge variant="outline" className="border-border text-muted-foreground">{uiT("common.default")}</Badge>
                       ) : null}
                     </span>
-                    <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
+                    <span className="block max-w-2xl text-sm text-muted-foreground">{localizedDescription(option)}</span>
                     <span className="block text-sm text-foreground">{option.gets}</span>
                   </span>
                 </label>
@@ -226,35 +222,29 @@ export function InvitesSection() {
           </div>
         </fieldset>
 
-        <div className="rounded-lg border border-border px-4 py-3 text-sm text-muted-foreground">
-          Each invite link is single-use. Human invitees get the selected role immediately after sign-in; agent invites still create a join request for approval.
-        </div>
+        <div className="rounded-lg border border-border px-4 py-3 text-sm text-muted-foreground">{uiT("messages.eachInviteLinkIs_879640378d")}</div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={() => createInviteMutation.mutate()} disabled={createInviteMutation.isPending}>
-            {createInviteMutation.isPending ? "Creating…" : "Create invite"}
+            {createInviteMutation.isPending ? uiT("common.creating_c79ed9") : uiT("messages.createInvite_9f395b8f6e")}
           </Button>
-          <span className="text-sm text-muted-foreground">Invite history below keeps the audit trail.</span>
+          <span className="text-sm text-muted-foreground">{uiT("messages.inviteHistoryBelowKeeps_030769230d")}</span>
         </div>
 
         {latestInviteUrl ? (
           <div className="space-y-3 rounded-lg border border-border px-4 py-4">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-3">
-                <div className="text-sm font-medium">Latest invite link</div>
+                <div className="text-sm font-medium">{uiT("messages.latestInviteLink_ee47fab1ca")}</div>
                 {latestInviteCopied ? (
                   <div className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
-                    <Check className="h-3.5 w-3.5" />
-                    Copied
-                  </div>
+                    <Check className="h-3.5 w-3.5" />{uiT("common.copied")}</div>
                 ) : null}
               </div>
-              <div className="text-sm text-muted-foreground">
-                This URL includes the current Paperclip domain returned by the server.
-              </div>
+              <div className="text-sm text-muted-foreground">{uiT("messages.thisUrlIncludesThe_3bad0330ad")}</div>
             </div>
             <label className="block space-y-1">
-              <span className="sr-only">Latest invite URL</span>
+              <span className="sr-only">{uiT("messages.latestInviteUrl_35fbc9bc2e")}</span>
               <input
                 ref={latestInviteInputRef}
                 readOnly
@@ -262,7 +252,7 @@ export function InvitesSection() {
                 onFocus={(event) => event.currentTarget.select()}
                 onClick={(event) => event.currentTarget.select()}
                 className="w-full rounded-md border border-border bg-muted/60 px-3 py-2 text-sm text-foreground outline-none transition-colors selection:bg-primary selection:text-primary-foreground focus:border-ring"
-                aria-label="Latest invite URL"
+                aria-label={uiT("messages.latestInviteUrl_35fbc9bc2e")}
               />
             </label>
             <div className="flex flex-wrap gap-2">
@@ -275,9 +265,7 @@ export function InvitesSection() {
                   setLatestInviteCopied(copied);
                 }}
               >
-                <Copy className="h-4 w-4" />
-                Copy link
-              </Button>
+                <Copy className="h-4 w-4" />{uiT("common.copyLink")}</Button>
             </div>
           </div>
         ) : null}
@@ -286,32 +274,26 @@ export function InvitesSection() {
       <section className="rounded-xl border border-border">
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="space-y-1">
-            <h2 className="text-sm font-semibold">Invite history</h2>
-            <p className="text-sm text-muted-foreground">
-              Review invite status, audience, inviter, and any linked join request.
-            </p>
+            <h2 className="text-sm font-semibold">{uiT("messages.inviteHistory_0269fea65f")}</h2>
+            <p className="text-sm text-muted-foreground">{uiT("messages.reviewInviteStatusAudience_bc3cae1e72")}</p>
           </div>
-          <Link to="/inbox/requests" className="text-sm underline underline-offset-4">
-            Open join request queue
-          </Link>
+          <Link to="/inbox/requests" className="text-sm underline underline-offset-4">{uiT("messages.openJoinRequestQueue_3f3aa696e2")}</Link>
         </div>
 
         {inviteHistory.length === 0 ? (
-          <div className="border-t border-border px-5 py-8 text-sm text-muted-foreground">
-            No invites have been created for this organization yet.
-          </div>
+          <div className="border-t border-border px-5 py-8 text-sm text-muted-foreground">{uiT("messages.noInvitesHaveBeen_c20447f407")}</div>
         ) : (
           <div className="border-t border-border">
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="px-5 py-3 font-medium text-muted-foreground">State</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">For</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Invited by</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Created</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Join request</th>
-                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Action</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{uiT("common.state")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{uiT("messages.for_ca15ebc05a")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{uiT("messages.invitedBy_c7a6f15607")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{uiT("common.created")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{uiT("messages.joinRequest_d7d9cd1963")}</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">{uiT("common.action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -324,7 +306,7 @@ export function InvitesSection() {
                       </td>
                       <td className="px-5 py-3 align-top">{formatInviteAudience(invite)}</td>
                       <td className="px-5 py-3 align-top">
-                        <div>{invite.invitedByUser?.name || invite.invitedByUser?.email || "Unknown inviter"}</div>
+                        <div>{invite.invitedByUser?.name || invite.invitedByUser?.email || uiT("messages.unknownInviter_7cf15ed2a3")}</div>
                         {invite.invitedByUser?.email && invite.invitedByUser.name ? (
                           <div className="text-xs text-muted-foreground">{invite.invitedByUser.email}</div>
                         ) : null}
@@ -334,9 +316,7 @@ export function InvitesSection() {
                       </td>
                       <td className="px-5 py-3 align-top">
                         {invite.relatedJoinRequestId ? (
-                          <Link to="/inbox/requests" className="underline underline-offset-4">
-                            Review request
-                          </Link>
+                          <Link to="/inbox/requests" className="underline underline-offset-4">{uiT("messages.reviewRequest_dcea8abbdf")}</Link>
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
@@ -348,11 +328,9 @@ export function InvitesSection() {
                             variant="outline"
                             onClick={() => revokeMutation.mutate(invite.id)}
                             disabled={revokeMutation.isPending}
-                          >
-                            Revoke
-                          </Button>
+                          >{uiT("common.revoke")}</Button>
                         ) : (
-                          <span className="text-xs text-muted-foreground">Inactive</span>
+                          <span className="text-xs text-muted-foreground">{uiT("common.inactive")}</span>
                         )}
                       </td>
                     </tr>
@@ -368,7 +346,7 @@ export function InvitesSection() {
                   onClick={() => invitesQuery.fetchNextPage()}
                   disabled={invitesQuery.isFetchingNextPage}
                 >
-                  {invitesQuery.isFetchingNextPage ? "Loading more…" : "View more"}
+                  {invitesQuery.isFetchingNextPage ? uiT("messages.loadingMore_964e5f88d0") : uiT("messages.viewMore_267e5558ef")}
                 </Button>
               </div>
             ) : null}

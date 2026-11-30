@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { ComponentProps } from "react";
 import type { IssueDocument } from "@paperclipai/shared";
 import type { MentionOption } from "@/components/MarkdownEditor";
@@ -52,6 +53,7 @@ export function TaskChatInteractionCard({
   draftKey,
   ...cardProps
 }: TaskChatInteractionCardProps) {
+  const { t: uiT } = useUiTranslation();
   const { enabled: coordinatorEnabled } = useCoordinatorWorkspaceEnabled();
   const interaction = item.interaction;
   // The timeline item owns the interaction's page anchor. The composer takeover
@@ -87,13 +89,13 @@ export function TaskChatInteractionCard({
         type="button"
         id={anchorId} data-interaction-id={interaction.id}
         data-testid="task-chat-unanswered-question"
-        aria-label={`Answer question: ${prompt}`}
+        aria-label={uiT("messages.answerQuestion_62d590ff58", { value0: prompt })}
         disabled={!onReviewRequest}
         onClick={() => onReviewRequest?.(interaction.id)}
         className="group flex w-full items-center gap-2 rounded-sm px-1 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <CircleHelp aria-hidden className="h-3.5 w-3.5 shrink-0" />
-        <span className="min-w-0 flex-1"><span className="block text-xs">Unanswered question</span><span className="block truncate">{markdownToPlainText(prompt)}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-xs">{uiT("messages.unansweredQuestion_a36c3c6b4b")}</span><span className="block truncate">{markdownToPlainText(prompt)}</span></span>
         <ChevronRight aria-hidden className="h-3 w-3 shrink-0" />
       </button>
     );
@@ -109,7 +111,7 @@ export function TaskChatInteractionCard({
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <AppLogo name={action.appDisplayName || action.toolDisplayName} size={36} />
             <div className="min-w-0 flex-1"><MarkdownBody>{action.previewMarkdown.split(/\n\s*\n/)[0] || action.toolDisplayName}</MarkdownBody></div>
-            <Button className="ml-auto" size="sm" variant="outline" disabled={!onReviewRequest} onClick={() => onReviewRequest?.(interaction.id)}>Review request</Button>
+            <Button className="ml-auto" size="sm" variant="outline" disabled={!onReviewRequest} onClick={() => onReviewRequest?.(interaction.id)}>{uiT("messages.reviewRequest_dcea8abbdf")}</Button>
           </div>
         ) : (
           <IssueThreadInteractionCard interaction={interaction} {...cardProps} />
@@ -134,7 +136,7 @@ export function TaskChatInteractionCard({
       <div className="w-full space-y-2">
         {showPlan ? <TaskChatPlanPreviewCard source={{ kind: "saved", document: planDocument }} testId="plan-review-preview" /> : null}
         <button type="button" id={anchorId} data-interaction-id={interaction.id} data-testid="task-chat-pending-request"
-          aria-label={`Open request: ${label}`} disabled={!onReviewRequest}
+          aria-label={uiT("messages.openRequest_de2cedccf8", { value0: label })} disabled={!onReviewRequest}
           onClick={() => onReviewRequest?.(interaction.id)}
           className="group flex w-full items-center gap-2 rounded-sm px-1 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <CircleHelp aria-hidden className="h-3.5 w-3.5 shrink-0" />

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { AgentAppearance } from "@paperclipai/shared";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import type { MouseEvent, ReactNode } from "react";
@@ -109,7 +110,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
   onRunNow,
   onToggleEnabled,
   onToggleArchived,
-}: RoutineRowProps<TRoutine>) {
+}: RoutineRowProps<TRoutine>, uiT: ReturnType<typeof useUiTranslation>["t"]) {
   const enabled = routine.status === "active";
   const isArchived = routine.status === "archived";
   const isStatusPending = statusMutationRoutineId === routine.id;
@@ -131,7 +132,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
           <Link data-routine-link to={href} className="truncate text-sm font-medium no-underline text-inherit">{routine.title}</Link>
           {(isArchived || routine.status === "paused" || isDraft) ? (
             <span className="text-xs text-muted-foreground">
-              {isArchived ? "archived" : isDraft ? "draft" : "paused"}
+              {isArchived ? uiT("messages.archived_dd9e881230") : isDraft ? uiT("messages.draft_7743ce348d") : uiT("messages.paused_a7a9dc5bcf")}
             </span>
           ) : null}
           {managedByLabel ? (
@@ -178,7 +179,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${routine.title}`}>
+            <Button variant="ghost" size="icon-sm" aria-label={uiT("messages.moreActionsFor_7025f2de2c", { value0: routine.title })}>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -190,7 +191,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
               disabled={runDisabled}
               onClick={() => onRunNow(routine)}
             >
-              {runningRoutineId === routine.id ? "Running..." : "Run now"}
+              {runningRoutineId === routine.id ? uiT("messages.running_4977a7e5bb") : uiT("common.runNow")}
             </DropdownMenuItem>
             {extraMenuItems ? (
               <>
@@ -203,14 +204,14 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
               onClick={() => onToggleEnabled(routine, enabled)}
               disabled={isStatusPending || isArchived || disableToggle}
             >
-              {enabled ? "Pause" : "Enable"}
+              {enabled ? uiT("common.pause") : uiT("common.enable")}
             </DropdownMenuItem>
             {!hideArchiveAction && onToggleArchived ? (
               <DropdownMenuItem
                 onClick={() => onToggleArchived(routine)}
                 disabled={isStatusPending}
               >
-                {routine.status === "archived" ? "Restore" : "Archive"}
+                {routine.status === "archived" ? uiT("common.restore") : uiT("common.archive")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>
@@ -221,7 +222,8 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
 }
 
 export function RoutineTableRow<TRoutine extends RoutineListRowItem>(props: RoutineRowProps<TRoutine> & { columns: RoutineColumn[]; userById: Map<string, CompanyUserProfile> }) {
-  const { title, selection, actions, cellByColumn } = routineRowParts(props);
+  const { t } = useUiTranslation();
+  const { title, selection, actions, cellByColumn } = routineRowParts(props, t);
   return <div role="row" onClick={openRoutineFromRow} style={{ gridTemplateColumns: routineColumnGrid(props.columns, props.selectMode) }} className={`routine-table-grid group cursor-pointer px-3 py-3 transition-colors hover:bg-accent/50${props.divider !== false ? " border-b border-border last:border-b-0" : ""}`}>
     {props.selectMode ? <div role="cell">{selection}</div> : null}
     <div role="cell" className="min-w-0">{title}</div>
@@ -231,7 +233,8 @@ export function RoutineTableRow<TRoutine extends RoutineListRowItem>(props: Rout
 }
 
 export function RoutineListRow<TRoutine extends RoutineListRowItem>(props: RoutineRowProps<TRoutine>) {
-  const { title, selection, actions, cellByColumn } = routineRowParts(props);
+  const { t } = useUiTranslation();
+  const { title, selection, actions, cellByColumn } = routineRowParts(props, t);
   return <div onClick={openRoutineFromRow} className={`group flex flex-col gap-3 px-3 py-3 transition-colors hover:bg-accent/50 sm:flex-row sm:items-center cursor-pointer${props.divider !== false ? " border-b border-border last:border-b-0" : ""}`}>
     {props.selectMode ? selection : null}
     <div className="min-w-0 flex-1 space-y-1.5">

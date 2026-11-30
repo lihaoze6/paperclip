@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, ScrollText } from "lucide-react";
@@ -144,7 +146,7 @@ function plainReason(event: ToolGatewayActivityEvent): string {
     case "failed":
       return "The app was allowed to run it, but returned an error.";
     default:
-      return "Recorded by Paperclip.";
+      return "Recorded by Workturn.";
   }
 }
 
@@ -159,8 +161,9 @@ function DetailFact({ label, value, mono }: { label: string; value: string; mono
 }
 
 function OutcomeChip({ outcome }: { outcome: ToolAuditOutcome }) {
+  const { t: uiT } = useUiTranslation();
   const meta = OUTCOME_META[outcome] ?? OUTCOME_META.unknown;
-  return <StatusBadge status={meta.status} label={meta.label} />;
+  return <StatusBadge status={meta.status} label={localizedLabel(meta)} />;
 }
 
 function ActivityRow({
@@ -170,6 +173,7 @@ function ActivityRow({
   event: ToolGatewayActivityEvent;
   ruleNamesById: Map<string, string>;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -223,17 +227,14 @@ function ActivityRow({
             <span className="block text-foreground">{lifecycle}</span>
           ) : isRuntimeMcpDeliveryDiagnostic ? (
             <span className="block text-foreground">
-              <span className="font-medium">{who}</span>'s run received 0 MCP servers —{" "}
-              <span className="font-medium">{permittedNotInstalledCount ?? permittedNotInstalledConnections.length}</span>{" "}
-              permitted {(permittedNotInstalledCount ?? permittedNotInstalledConnections.length) === 1 ? "connection" : "connections"} not installed
-            </span>
+              <span className="font-medium">{who}</span>{uiT("messages.sRunReceivedMcp_76fb41633e")}{" "}
+              <span className="font-medium">{permittedNotInstalledCount ?? permittedNotInstalledConnections.length}</span>{" "}{uiT("messages.permitted_739ffeedc3")}{" "}{(permittedNotInstalledCount ?? permittedNotInstalledConnections.length) === 1 ? uiT("messages.connection_b38d9d168c") : uiT("messages.connections_1e5fac8674")}{" "}{uiT("messages.notInstalled_e9363f76e1")}</span>
           ) : (
             <span className="block text-foreground">
-              <span className="font-medium">{who}</span> used <span className="font-medium">{action}</span>
+              <span className="font-medium">{who}</span>{" "}{uiT("messages.used_f839161355")}{" "}<span className="font-medium">{action}</span>
               {app ? (
                 <>
-                  {" "}
-                  in <span className="font-medium">{app}</span>
+                  {" "}{uiT("messages.in_582967534d")}{" "}<span className="font-medium">{app}</span>
                 </>
               ) : null}
             </span>
@@ -261,14 +262,10 @@ function ActivityRow({
 
           <div className="flex flex-wrap gap-3 text-xs">
             {issueId ? (
-              <Link to={`/issues/${issueId}`} className="text-primary hover:underline">
-                View task
-              </Link>
+              <Link to={`/issues/${issueId}`} className="text-primary hover:underline">{uiT("common.viewTask")}</Link>
             ) : null}
             {runId && agentId ? (
-              <Link to={`/agents/${agentId}/runs/${runId}`} className="text-primary hover:underline">
-                View run
-              </Link>
+              <Link to={`/agents/${agentId}/runs/${runId}`} className="text-primary hover:underline">{uiT("common.viewRun")}</Link>
             ) : null}
           </div>
 
@@ -278,33 +275,31 @@ function ActivityRow({
               onClick={() => setDetailsOpen((v) => !v)}
               className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
-              {detailsOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              Details
-            </button>
+              {detailsOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}{uiT("common.details")}</button>
             {detailsOpen ? (
               <div className="mt-2 space-y-1.5 text-xs">
-                {rawTool ? <DetailFact label="Action name" value={rawTool} mono /> : null}
-                <DetailFact label="Reason code" value={reasonCode} mono />
-                <DetailFact label="Actor type" value={event.actorType ?? "—"} />
-                {runId ? <DetailFact label="Run ID" value={runId} mono /> : null}
+                {rawTool ? <DetailFact label={uiT("messages.actionName_323a3fff01")} value={rawTool} mono /> : null}
+                <DetailFact label={uiT("messages.reasonCode_9e13ec9ee6")} value={reasonCode} mono />
+                <DetailFact label={uiT("messages.actorType_6d003d9d9a")} value={event.actorType ?? "—"} />
+                {runId ? <DetailFact label={uiT("messages.runId_26d3e7aaac")} value={runId} mono /> : null}
                 {transport ? <DetailFact label="Type" value={auditTransportLabel(transport)} /> : null}
-                {requestMethod && endpoint ? <DetailFact label="HTTP request" value={`${requestMethod} ${endpoint}`} mono /> : null}
-                {mcpMethod ? <DetailFact label="MCP method" value={mcpMethod} mono /> : null}
-                {requestId ? <DetailFact label="Request ID" value={requestId} mono /> : null}
-                {request ? <DetailFact label="Dispatched" value={request.dispatched === true ? "Yes" : "No"} /> : null}
-                {httpStatus !== undefined ? <DetailFact label="HTTP status" value={String(httpStatus)} mono /> : null}
-                {contentType ? <DetailFact label="Content type" value={contentType} mono /> : null}
-                {responseBytes !== undefined ? <DetailFact label="Response size" value={`${responseBytes} bytes`} /> : null}
-                {upstreamRequestId ? <DetailFact label="Upstream ID" value={upstreamRequestId} mono /> : null}
+                {requestMethod && endpoint ? <DetailFact label={uiT("messages.httpRequest_f1ee1152c8")} value={`${requestMethod} ${endpoint}`} mono /> : null}
+                {mcpMethod ? <DetailFact label={uiT("messages.mcpMethod_e810a950fa")} value={mcpMethod} mono /> : null}
+                {requestId ? <DetailFact label={uiT("messages.requestId_d561f528ba")} value={requestId} mono /> : null}
+                {request ? <DetailFact label={uiT("messages.dispatched_a43dccadeb")} value={request.dispatched === true ? "Yes" : "No"} /> : null}
+                {httpStatus !== undefined ? <DetailFact label={uiT("messages.httpStatus_0f7cf91f24")} value={String(httpStatus)} mono /> : null}
+                {contentType ? <DetailFact label={uiT("messages.contentType_6f51cb0403")} value={contentType} mono /> : null}
+                {responseBytes !== undefined ? <DetailFact label={uiT("messages.responseSize_3bbd79b42b")} value={`${responseBytes} bytes`} /> : null}
+                {upstreamRequestId ? <DetailFact label={uiT("messages.upstreamId_56ca20b282")} value={upstreamRequestId} mono /> : null}
                 {isRuntimeMcpDeliveryDiagnostic ? (
                   <>
-                    <DetailFact label="Delivered MCP servers" value="0" mono />
+                    <DetailFact label={uiT("messages.deliveredMcpServers_e8f93a3ea5")} value="0" mono />
                     {permittedNotInstalledConnections.map((connection) => {
                       const connectionId = detailString(connection, "id");
                       const connectionName = detailString(connection, "name") ?? "Unnamed connection";
                       return connectionId ? (
                         <div key={connectionId} className="flex gap-2">
-                          <span className="shrink-0 text-muted-foreground">Not installed</span>
+                          <span className="shrink-0 text-muted-foreground">{uiT("messages.notInstalled_d177cdc09a")}</span>
                           <Link to={`/apps/${connectionId}/permissions`} className={cn("font-medium text-primary hover:underline", ANALYTICS_MASK_CLASS)}>
                             {connectionName}
                           </Link>
@@ -315,7 +310,7 @@ function ActivityRow({
                 ) : null}
                 {argumentsText ? (
                   <div className="space-y-1">
-                    <span className="text-muted-foreground">Parameters (redacted)</span>
+                    <span className="text-muted-foreground">{uiT("messages.parametersRedacted_7aa473afa7")}</span>
                     <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
                       {argumentsText}
                     </pre>
@@ -331,6 +326,7 @@ function ActivityRow({
 }
 
 export function AuditTab({ companyId }: { companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const [app, setApp] = useState<string>(ALL);
   const [agent, setAgent] = useState<string>(ALL);
   const [outcome, setOutcome] = useState<string>(ALL);
@@ -405,17 +401,17 @@ export function AuditTab({ companyId }: { companyId: string }) {
   return (
     <div className="space-y-4">
       <ToolsPageHeader
-        title="Activity"
-        description="What your agents actually did with your apps, newest first. Each line is one decision — allowed, blocked, asked first, waiting, or failed."
+        title={uiT("common.activity")}
+        description={uiT("messages.whatYourAgentsActually_c7a12a9c26")}
       />
 
-      <div data-canonical-toolbar="tool-audit" role="toolbar" aria-label="Tool audit filters" className="flex flex-wrap items-center gap-2">
+      <div data-canonical-toolbar="tool-audit" role="toolbar" aria-label={uiT("messages.toolAuditFilters_ab990853b0")} className="flex flex-wrap items-center gap-2">
         <Select value={app} onValueChange={setApp}>
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="App" />
+            <SelectValue placeholder={uiT("messages.app_0d04bfeb7d")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All apps</SelectItem>
+            <SelectItem value={ALL}>{uiT("messages.allApps_01bed311e7")}</SelectItem>
             {(apps.data?.applications ?? []).map((a) => (
               <SelectItem key={a.id} value={a.id}>
                 {a.name}
@@ -436,7 +432,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
           <SelectContent>
             {OUTCOME_FILTERS.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {o.label}
+                {localizedLabel(o)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -448,21 +444,19 @@ export function AuditTab({ companyId }: { companyId: string }) {
           <SelectContent>
             {WINDOW_FILTERS.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {o.label}
+                {localizedLabel(o)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Input
-          placeholder="Search activity…"
+          placeholder={uiT("messages.searchActivity_6f14857bfd")}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="max-w-xs"
         />
         {hasActiveFilters ? (
-          <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear filters
-          </Button>
+          <Button variant="ghost" size="sm" onClick={clearFilters}>{uiT("common.clearFilters")}</Button>
         ) : null}
       </div>
 
@@ -471,7 +465,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
       ) : activityView.kind === "error" ? (
         <QueryErrorState
           error={activity.error}
-          action="load activity"
+          action={uiT("messages.loadActivity_0593888e29")}
           onRetry={activityView.retry}
           retrying={activityView.isFetching}
         />
@@ -481,14 +475,10 @@ export function AuditTab({ companyId }: { companyId: string }) {
             <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
               <ScrollText className="h-10 w-10 text-muted-foreground/40" />
               <div>
-                <p className="text-sm font-medium text-foreground">No activity matches these filters</p>
-                <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                  Try a wider time window or different filters.
-                </p>
+                <p className="text-sm font-medium text-foreground">{uiT("messages.noActivityMatchesThese_2acc5c1033")}</p>
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">{uiT("messages.tryAWiderTime_4e97d386c4")}</p>
               </div>
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                Clear filters
-              </Button>
+              <Button variant="outline" size="sm" onClick={clearFilters}>{uiT("common.clearFilters")}</Button>
             </CardContent>
           </Card>
         ) : (
@@ -496,10 +486,8 @@ export function AuditTab({ companyId }: { companyId: string }) {
             <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
               <ScrollText className="h-10 w-10 text-muted-foreground/40" />
               <div>
-                <p className="text-sm font-medium text-foreground">Nothing here yet</p>
-                <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                  As soon as your agents start using connected apps, what they do shows up here.
-                </p>
+                <p className="text-sm font-medium text-foreground">{uiT("messages.nothingHereYet_49abaf804a")}</p>
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">{uiT("messages.asSoonAsYour_3d3eaa1988")}</p>
               </div>
             </CardContent>
           </Card>
@@ -524,7 +512,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
             onClick={() => activity.fetchNextPage()}
             disabled={activity.isFetchingNextPage}
           >
-            {activity.isFetchingNextPage ? "Loading…" : "Load more"}
+            {activity.isFetchingNextPage ? uiT("common.loading") : uiT("common.loadMore")}
           </Button>
         </div>
       ) : null}

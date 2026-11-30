@@ -53,6 +53,7 @@ import { ResponsibilitiesEmpty } from "./ResponsibilitiesEmpty";
 import { HEALTH_ICON, HealthDot, ProposalsNotice } from "./ResponsibilityViewParts";
 import { ViewSwitcher } from "./ViewSwitcher";
 import type { DashboardViewProps } from "./view-props";
+import { useTranslation } from "@/i18n";
 
 const AVATAR_LIMIT = 5;
 const STATUS_OPTIONS = RESPONSIBILITY_STATUS_REPORT_STATUSES.map((value) => ({ value, label: RESPONSIBILITY_STATUS_REPORT_LABEL[value] }));
@@ -173,6 +174,7 @@ function ReporterCell({ row, actions }: { row: AgentStatusRow; actions: RowActio
 }
 
 const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { row: AgentStatusRow; actions: RowActions }) {
+  const { t } = useTranslation();
   const { responsibility } = row;
   const standard = responsibility.standard?.trim();
   const metric = agentStatusMetricCell(responsibility.rollup.metric);
@@ -208,7 +210,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             </span>
           </>
         ) : (
-          <span className="text-xs text-muted-foreground">No metric yet</span>
+          <span className="text-xs text-muted-foreground">{t("messages.noMetricYet_e0e3a2266d")}</span>
         )}
       </div>
       <div className="@4xl:w-32 @4xl:shrink-0">
@@ -238,9 +240,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             data-edit-status=""
             aria-label={`Edit the status of ${responsibility.title}`}
             onClick={() => actions.onEdit(row)}
-          >
-            Edit
-          </Button>
+          >{t("messages.edit_464c4ffd01")}</Button>
         </div>
       </div>
     </li>
@@ -260,6 +260,7 @@ function AreaTable({
   onAddResponsibility: (areaId: string | null) => void;
   actions: RowActions;
 }) {
+  const { t } = useTranslation();
   const key = group.area?.id ?? "none";
   const listId = `agent-status-area-${key}`;
   const headline = group.headline;
@@ -313,9 +314,7 @@ function AreaTable({
       {group.area?.status === "archived" ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" className="text-muted-foreground" onClick={() => onAddResponsibility(group.area?.id ?? null)}>
-            <Plus aria-hidden="true" />
-            New responsibility
-          </Button>
+            <Plus aria-hidden="true" />{t("messages.newResponsibility_911719af15")}</Button>
         </div>
       )}
     </div>
@@ -332,6 +331,7 @@ export function StatusReportDialog({
   onOpenChange: (open: boolean) => void;
   onSaved?: () => void;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<ResponsibilityStatusReportStatus>("on_track");
   const [message, setMessage] = useState("");
@@ -374,17 +374,17 @@ export function StatusReportDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Edit the status</DialogTitle>
+            <DialogTitle>{t("messages.editTheStatus_8b5e0e604e")}</DialogTitle>
             <DialogDescription>
               {row ? `${row.responsibility.title}: ` : ""}say where it stands and why. It shows as written by you until an agent writes a newer one.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Status</span>
+            <span className="font-medium text-foreground">{t("messages.status_920e413c7d")}</span>
             <ViewSwitcher label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
           </div>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Why, in one line</span>
+            <span className="font-medium text-foreground">{t("messages.whyInOneLine_89bb5c8924")}</span>
             <Input
               autoFocus
               value={message}
@@ -394,7 +394,7 @@ export function StatusReportDialog({
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">More detail <span className="font-normal text-muted-foreground">(optional)</span></span>
+            <span className="font-medium text-foreground">{t("messages.moreDetail_18e34b4d18")}<span className="font-normal text-muted-foreground">(optional)</span></span>
             <Textarea
               value={detail}
               rows={3}
@@ -408,9 +408,7 @@ export function StatusReportDialog({
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{t("messages.cancel_19766ed6cc")}</Button>
             <Button type="submit" disabled={!message.trim() || save.isPending}>
               {save.isPending ? "Saving…" : "Save status"}
             </Button>
@@ -442,6 +440,7 @@ function AgentStatusBody({
   read: ResponsibilityStatusReportsOverview;
   viewerUserId: string | null;
 }) {
+  const { t } = useTranslation();
   const { companyId, overview, agentsById, now, keepEmptyAreas, onAddResponsibility, onAddArea } = props;
   const queryClient = useQueryClient();
   const agentName = useCallback((id: string) => agentsById.get(id)?.name, [agentsById]);
@@ -486,7 +485,7 @@ function AgentStatusBody({
   return (
     <>
       <section aria-labelledby="agent-status-counts-heading" className="flex flex-col gap-3">
-        <h2 id="agent-status-counts-heading" className="sr-only">Where your responsibilities stand</h2>
+        <h2 id="agent-status-counts-heading" className="sr-only">{t("messages.whereYourResponsibilitiesStand_be92820884")}</h2>
         <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4" data-agent-status-tiles="">
           {tiles.tiles.map((tile) => <Tile key={tile.kind} tile={tile} />)}
         </div>
@@ -495,8 +494,8 @@ function AgentStatusBody({
 
       <Card elevation="low" className="gap-3 px-5 py-4" data-agent-status-summary="">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Summary</h2>
-          <span className="text-xs text-muted-foreground">Composed from what agents wrote</span>
+          <h2 className="text-sm font-semibold text-foreground">{t("messages.summary_8e76a94ac8")}</h2>
+          <span className="text-xs text-muted-foreground">{t("messages.composedFromWhatAgentsWrote_e2f0678ead")}</span>
         </div>
         <p className="text-sm text-foreground">{summary.lead}</p>
         {summary.lines.length > 0 ? (
@@ -513,7 +512,7 @@ function AgentStatusBody({
         ) : null}
         {summary.waiting ? (
           <p className="text-sm">
-            <span className="text-muted-foreground">Waiting on: </span>
+            <span className="text-muted-foreground">{t("messages.waitingOn_8cdc879af6")}</span>
             <span className="text-foreground">{summary.waiting}</span>
           </p>
         ) : null}
@@ -528,13 +527,11 @@ function AgentStatusBody({
       <section aria-labelledby="agent-status-areas-heading" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 id="agent-status-areas-heading" className="text-lg font-semibold text-foreground">Areas</h2>
-            <p className="text-sm text-muted-foreground">Each status as the agent closest to the work wrote it.</p>
+            <h2 id="agent-status-areas-heading" className="text-lg font-semibold text-foreground">{t("messages.areas_2d36715a6c")}</h2>
+            <p className="text-sm text-muted-foreground">{t("messages.eachStatusAsTheAgentClosestToTheWorkWroteIt_7e8d8e50cf")}</p>
           </div>
           <Button size="sm" onClick={onAddArea}>
-            <Plus aria-hidden="true" />
-            New area
-          </Button>
+            <Plus aria-hidden="true" />{t("messages.newArea_c161fe731e")}</Button>
         </div>
         {groups.length > 0 ? (
           <div className="flex flex-col gap-6">
@@ -553,7 +550,7 @@ function AgentStatusBody({
             })}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing you own yet. Review what was proposed for you, or add a new responsibility.</p>
+          <p className="text-sm text-muted-foreground">{t("messages.nothingYouOwnYetReviewWhatWasProposedForYouOrAddANewResponsibility_21dcfcf3a1")}</p>
         )}
       </section>
 

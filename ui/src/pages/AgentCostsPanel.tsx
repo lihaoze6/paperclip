@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, DollarSign, PlayCircle, ReceiptText } from "lucide-react";
@@ -8,7 +9,8 @@ import { EmptyState } from "../components/EmptyState";
 import { MetricCard } from "../components/MetricCard";
 import { PageSkeleton } from "../components/PageSkeleton";
 import { Button } from "@/components/ui/button";
-import { useDateRange, PRESET_KEYS, PRESET_LABELS } from "../hooks/useDateRange";
+import { useDateRange, PRESET_KEYS, PRESET_LABELS, PRESET_LABEL_KEYS } from "../hooks/useDateRange";
+import { localizedLabel } from "@/i18n/labels";
 import { queryKeys } from "../lib/queryKeys";
 import { billingTypeDisplayName, formatCents, formatTokens, providerDisplayName } from "../lib/utils";
 
@@ -23,6 +25,7 @@ export function agentModelCostRows(rows: readonly CostByAgentModel[] | undefined
 }
 
 export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: string; agentName: string; companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const { preset, setPreset, customFrom, setCustomFrom, customTo, setCustomTo, from, to, customReady } = useDateRange();
   const reportFrom = ["custom", "mtd", "ytd"].includes(preset) ? from || undefined : undefined;
   const reportTo = preset === "custom" ? to || undefined : preset;
@@ -47,39 +50,39 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cost period">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={uiT("messages.costPeriod_8e4e3bd50f")}>
         {PRESET_KEYS.map((key) => (
           <Button key={key} variant={preset === key ? "secondary" : "ghost"} size="sm" onClick={() => setPreset(key)} aria-pressed={preset === key}>
-            {PRESET_LABELS[key]}
+            {localizedLabel({ label: PRESET_LABELS[key], labelKey: PRESET_LABEL_KEYS[key] })}
           </Button>
         ))}
       </div>
       {preset === "custom" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
-          <input type="date" aria-label="From" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
-          <span className="text-sm text-muted-foreground">to</span>
-          <input type="date" aria-label="To" value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
+          <input type="date" aria-label={uiT("messages.from_2181976934")} value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
+          <span className="text-sm text-muted-foreground">{uiT("messages.to_663ea1bfff")}</span>
+          <input type="date" aria-label={uiT("messages.to_f4b06ef6d3")} value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
         </div>
       ) : null}
       {!customReady ? (
-        <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+        <p className="text-sm text-muted-foreground">{uiT("common.selectAStartAndEndDateToLoadData")}</p>
       ) : spend.isLoading ? (
         <PageSkeleton variant="costs" />
       ) : spend.error && !spend.data ? (
-        <p role="alert" className="text-sm text-destructive">{agentName}'s costs could not be loaded. Please try again shortly.</p>
+        <p role="alert" className="text-sm text-destructive">{agentName}{uiT("messages.sCostsCouldNot_339f150cf4")}</p>
       ) : !row ? (
-        <EmptyState icon={DollarSign} message={`No cost events for ${agentName} in this period.`} />
+        <EmptyState icon={DollarSign} message={uiT("messages.noCostEventsFor_70f50ee0b6", { value0: agentName })} />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label="Spend" description={`${row.eventCount} ledger events`} />
-            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label="Tokens" description={`in ${formatTokens(row.inputTokens + row.cachedInputTokens)} (${formatTokens(row.cachedInputTokens)} cached) · out ${formatTokens(row.outputTokens)}`} />
-            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label="Runs" description={`${row.apiRunCount} api · ${row.subscriptionRunCount} subscription`} />
+            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label={uiT("messages.spend_85f3d558db")} description={uiT("messages.ledgerEvents_4d67854a8c", { value0: row.eventCount })} />
+            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label={uiT("common.tokens")} description={uiT("messages.inCachedOut_f09dd4fd2a", { value0: formatTokens(row.inputTokens + row.cachedInputTokens), value1: formatTokens(row.cachedInputTokens), value2: formatTokens(row.outputTokens) })} />
+            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label={uiT("common.runs")} description={uiT("messages.apiSubscription_13fbb0c48e", { value0: row.apiRunCount, value1: row.subscriptionRunCount })} />
           </div>
           <section className="space-y-3" aria-labelledby="agent-cost-models-heading">
-            <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">By model</h3>
+            <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">{uiT("messages.byModel_2fbd410f09")}</h3>
             {models.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No model breakdown for this period.</p>
+              <p className="text-sm text-muted-foreground">{uiT("messages.noModelBreakdownFor_b136e20bcc")}</p>
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border">
                 {models.map((model) => {

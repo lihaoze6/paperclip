@@ -1,8 +1,10 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { AiConnectionRouterSelection } from "@paperclipai/shared";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
 export function AiConnectionPoolRunDetails({ context }: { context: Record<string, unknown> | null }) {
+  const { t: uiT } = useUiTranslation();
   const selection = context?.aiRouterSelection as AiConnectionRouterSelection | undefined;
   if (!selection) return null;
   const account = context?.aiConnection as { accountName?: string; connectionId?: string } | undefined;

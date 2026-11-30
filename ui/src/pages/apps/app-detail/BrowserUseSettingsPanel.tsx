@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useId, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -18,6 +19,7 @@ function CredentialSettings({
   companyId: string;
   grantId: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const id = useId();
   const saved = useQuery({
     queryKey: ["browser-use-cloud-settings", grantId],
@@ -50,36 +52,27 @@ function CredentialSettings({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor={`${id}-limit`}>
-          Maximum cost per browser run (USD)
-        </Label>
+        <Label htmlFor={`${id}-limit`}>{uiT("messages.maximumCostPerBrowser_b822c9653c")}</Label>
         <Input
           id={`${id}-limit`}
           type="number"
           min="0"
           step="0.01"
           value={limit}
-          placeholder="Use the remaining Paperclip budget"
+          placeholder={uiT("messages.useTheRemainingPaperclip_40c92fd203")}
           onChange={(e) => setLimit(e.target.value)}
         />
-        <p className="text-sm text-muted-foreground">
-          The agent can choose a lower limit. Paperclip also applies any
-          remaining hard budget limit.
-        </p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.theAgentCanChoose_9063e2474b")}</p>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Allowed saved profiles</legend>
-        <p className="text-sm text-muted-foreground">
-          Fresh browsers are the default. Selected profiles let agents use their
-          saved website logins. Manage profiles in{" "}
+        <legend className="text-sm font-medium">{uiT("messages.allowedSavedProfiles_f8d4da6e87")}</legend>
+        <p className="text-sm text-muted-foreground">{uiT("messages.freshBrowsersAreThe_f2318fddc8")}{" "}
           <a
             href="https://cloud.browser-use.com"
             target="_blank"
             rel="noreferrer"
             className="underline"
-          >
-            Browser Use Cloud
-          </a>
+          >{uiT("messages.browserUseCloud_276bc60ffa")}</a>
           .
         </p>
         {profiles.data?.map((p) => (
@@ -98,16 +91,16 @@ function CredentialSettings({
           </Label>
         ))}
         {profiles.data?.length === 0 && (
-          <p className="text-sm text-muted-foreground">No saved profiles.</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.noSavedProfiles_700c6320e5")}</p>
         )}
         {(profiles.isLoading || profilesView.kind === "reconnecting") && (
-          <p className="text-sm text-muted-foreground">Loading profiles…</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.loadingProfiles_16b0bbfd1d")}</p>
         )}
         {profilesView.kind === "error" && (
           <QueryErrorState
             size="inline"
             error={profiles.error}
-            action="load profiles"
+            action={uiT("messages.loadProfiles_fdbfd70b44")}
             onRetry={profilesView.retry}
             retrying={profilesView.isFetching}
           />
@@ -116,21 +109,16 @@ function CredentialSettings({
       {savedView.kind === "error" ? (
         <QueryErrorState
           error={saved.error}
-          action="load browser settings"
+          action={uiT("messages.loadBrowserSettings_7858c2402d")}
           onRetry={savedView.retry}
           retrying={savedView.isFetching}
         />
       ) : null}
       {save.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Could not save browser settings. Check your credential access and try
-          again.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{uiT("messages.couldNotSaveBrowser_83b50130d7")}</p>
       ) : null}
       {save.isSuccess && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Browser settings saved.
-        </p>
+        <p role="status" className="text-sm text-muted-foreground">{uiT("messages.browserSettingsSaved_6543378b51")}</p>
       )}
       <div className="flex justify-end">
         <Button
@@ -143,9 +131,7 @@ function CredentialSettings({
             )
           }
           onClick={() => save.mutate()}
-        >
-          Save browser settings
-        </Button>
+        >{uiT("messages.saveBrowserSettings_554278e7d8")}</Button>
       </div>
     </div>
   );
@@ -157,6 +143,7 @@ export function BrowserUseSettingsPanel({
   connection: ToolConnection;
   grants?: ConnectionGrantsResponse;
 }) {
+  const { t: uiT } = useUiTranslation();
   const eligible =
     grants?.grants.filter(
       (g) =>
@@ -169,18 +156,16 @@ export function BrowserUseSettingsPanel({
   const grantId = selected || eligible[0]?.id;
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Browser settings</h2>
+      <h2 className="text-lg font-semibold">{uiT("messages.browserSettings_29435093ce")}</h2>
       {eligible.length > 1 && (
-        <Label className="flex flex-col gap-2">
-          Credential
-          <select
+        <Label className="flex flex-col gap-2">{uiT("common.credential")}<select
             value={grantId}
             onChange={(e) => setSelected(e.target.value)}
             className="rounded-md border bg-background p-2"
           >
             {eligible.map((g, i) => (
               <option key={g.id} value={g.id}>
-                {g.kind === "user" ? "Personal" : "Shared"} credential {i + 1}
+                {g.kind === "user" ? uiT("messages.personal_845f928640") : uiT("messages.shared_e3c4b39d6d")}{" "}{uiT("messages.credential_e265b6f564")}{" "}{i + 1}
               </option>
             ))}
           </select>
@@ -193,10 +178,7 @@ export function BrowserUseSettingsPanel({
           grantId={grantId}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">
-          The credential owner or a shared connection manager can configure
-          saved profiles and cost limits.
-        </p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.theCredentialOwnerOr_54287ed2b0")}</p>
       )}
     </section>
   );

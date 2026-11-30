@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useQueryView } from "@/components/QueryView";
 import { useQuery } from "@tanstack/react-query";
 import type { Agent } from "@paperclipai/shared";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils";
 export function TaskDecisionRecord({ companyId, issueId, viewerId, agentMap }: {
   companyId: string; issueId: string; viewerId: string | null; agentMap?: Map<string, Agent>;
 }) {
+  const { t: uiT } = useUiTranslation();
   const { hash } = useLocation();
   const anchor = taskChatHashAnchor(hash);
   const decisionId = anchor?.startsWith("decision-") ? anchor.slice("decision-".length) : null;
@@ -25,15 +28,15 @@ export function TaskDecisionRecord({ companyId, issueId, viewerId, agentMap }: {
   const decision = record.data;
   const matchesTask = decision?.companyId === companyId && decision.originIssueId === issueId;
   const choice = decision?.options.find((option) => option.id === decision.chosenOptionId);
-  return <section id={anchor!} aria-label="Decision record" className="space-y-3 rounded-xl border border-border bg-card p-4">
-    <h2 className="text-sm font-medium">Decision record</h2>
-    {["loading", "reconnecting"].includes(recordView.kind) ? <p role="status" className="text-sm text-muted-foreground">Loading decision…</p> : (recordView.kind === "error") ? (
-      <div role="alert" className="text-sm"><p>Could not load this decision.</p><Button size="sm" variant="ghost" onClick={() => void record.refetch()}>Retry</Button></div>
-    ) : !matchesTask ? <p role="alert" className="text-sm text-muted-foreground">This decision is not available in this task.</p> : <>
+  return <section id={anchor!} aria-label={uiT("messages.decisionRecord_c33f22e665")} className="space-y-3 rounded-xl border border-border bg-card p-4">
+    <h2 className="text-sm font-medium">{uiT("messages.decisionRecord_c33f22e665")}</h2>
+    {["loading", "reconnecting"].includes(recordView.kind) ? <p role="status" className="text-sm text-muted-foreground">{uiT("common.loadingDecision")}</p> : (recordView.kind === "error") ? (
+      <div role="alert" className="text-sm"><p>{uiT("messages.couldNotLoadThis_004853eadb")}</p><Button size="sm" variant="ghost" onClick={() => void record.refetch()}>{uiT("common.retry")}</Button></div>
+    ) : !matchesTask ? <p role="alert" className="text-sm text-muted-foreground">{uiT("messages.thisDecisionIsNot_23e9834f59")}</p> : <>
       {decision.status !== "open" ? <dl className={cn("space-y-2 text-sm", ANALYTICS_MASK_CLASS)}>
-        <div><dt className="text-muted-foreground">Recorded choice</dt><dd>{choice?.label ?? (decision.chosenOptionId === "dismissed" ? "Dismissed" : decision.status)}</dd></div>
+        <div><dt className="text-muted-foreground">{uiT("messages.recordedChoice_41bdde8778")}</dt><dd>{choice?.label ?? (decision.chosenOptionId === "dismissed" ? uiT("messages.dismissed_9d74727714") : decision.status)}</dd></div>
         {(decision.inputs ?? []).filter((input) => decision.inputValues?.[input.id] !== undefined).map((input) => <div key={input.id}>
-          <dt className="text-muted-foreground">{input.label}</dt><dd className="whitespace-pre-wrap">{decision.inputValues![input.id]}</dd>
+          <dt className="text-muted-foreground">{localizedLabel(input)}</dt><dd className="whitespace-pre-wrap">{decision.inputValues![input.id]}</dd>
         </div>)}
       </dl> : null}
       <DecisionResolver companyId={companyId} decisionId={decisionId} agentMap={agentMap} initialDecision={decision}

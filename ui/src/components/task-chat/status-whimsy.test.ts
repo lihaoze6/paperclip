@@ -9,9 +9,9 @@ import {
 } from "./status-whimsy";
 
 describe("whimsy word pools", () => {
-  it("always includes the Clipping brand nod in the analog-office pool", () => {
-    expect(ANALOG_OFFICE_WORDS).toContain("Clipping");
-    expect(WHIMSY_WORDS).toContain("Clipping");
+  it("always includes the Turning brand nod in the analog-office pool", () => {
+    expect(ANALOG_OFFICE_WORDS).toContain("Turning");
+    expect(WHIMSY_WORDS).toContain("Turning");
   });
 
   it("keeps the pools unique and analog-office dominant (round-2 curation)", () => {

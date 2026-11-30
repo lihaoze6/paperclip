@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { describeError } from "@/api/errors";
 import { useMemo, useState } from "react";
 import { agentHarnessType } from "@paperclipai/shared";
@@ -63,6 +65,7 @@ export function ConfigureBuiltInAgentModal({
   onOpenChange,
   onConfigured,
 }: ConfigureBuiltInAgentModalProps) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { definition } = state;
 
@@ -83,7 +86,7 @@ export function ConfigureBuiltInAgentModal({
     const cents = definition.defaultBudgetMonthlyCents ?? 0;
     return cents > 0 ? String(cents / 100) : "";
   });
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
 
   // Restrict adapter choices to the registry's allow-list. Non-model adapters
   // are still selectable: provisioning creates the row, then full agent config
@@ -152,7 +155,7 @@ export function ConfigureBuiltInAgentModal({
       onOpenChange(false);
     },
     onError: (err) => {
-      setError(err instanceof ApiError ? err.message : "Failed to configure the built-in agent.");
+      setError.fromSource((err instanceof ApiError ? { value: err.message } : { value: "Failed to configure the built-in agent.", key: "messages.failedToConfigureThe_bfb4158171" }));
     },
   });
 
@@ -160,18 +163,15 @@ export function ConfigureBuiltInAgentModal({
     <Dialog open={open} onOpenChange={(next) => (provision.isPending ? undefined : onOpenChange(next))}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Set up the {definition.displayName}</DialogTitle>
+          <DialogTitle>{uiT("messages.setUpThe_6d83d31756")}{" "}{definition.displayName}</DialogTitle>
           <DialogDescription>{definition.shortPurpose}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <InlineBanner tone="info" compact>
-            Creates <strong>{definition.displayName}</strong> in your roster, badged{" "}
-            <strong>Built-in</strong>. Organizations that require hire approval will queue this for the
-            board.
-          </InlineBanner>
+          <InlineBanner tone="info" compact>{uiT("messages.creates_c65cd9c1d4")}{" "}<strong>{definition.displayName}</strong>{" "}{uiT("messages.inYourRosterBadged_3f4e690f72")}{" "}
+            <strong>{uiT("messages.builtIn_1f43948106")}</strong>{uiT("messages.organizationsThatRequireHire_879d69665a")}</InlineBanner>
 
-          <Field label="Harness">
+          <Field label={uiT("common.harness")}>
             <AdapterTypeDropdown
               value={adapterType}
               onChange={(next) => {
@@ -205,13 +205,10 @@ export function ConfigureBuiltInAgentModal({
           )}
 
           {!setupSupportedInModal && (
-            <InlineBanner tone="warning" compact>
-              This adapter needs command or endpoint fields before it can run. Provision the
-              built-in row now, then finish those fields from the full agent configuration.
-            </InlineBanner>
+            <InlineBanner tone="warning" compact>{uiT("messages.thisAdapterNeedsCommand_a9f99369f0")}</InlineBanner>
           )}
 
-          <Field label="Monthly budget (optional)" hint="Leave blank for no cap.">
+          <Field label={uiT("messages.monthlyBudgetOptional_4e44901358")} hint="Leave blank for no cap.">
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">$</span>
               <Input
@@ -224,13 +221,13 @@ export function ConfigureBuiltInAgentModal({
                 onChange={(event) => setBudgetDollars(event.target.value)}
                 className="w-32"
               />
-              <span className="text-sm text-muted-foreground">/ month</span>
+              <span className="text-sm text-muted-foreground">{uiT("messages.month_57cbd84fd6")}</span>
             </div>
           </Field>
 
           {error && (
             <p className="text-sm text-destructive" role="alert">
-              {error}
+              {renderErrorText(error)}
             </p>
           )}
         </div>
@@ -240,9 +237,7 @@ export function ConfigureBuiltInAgentModal({
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={provision.isPending}
-          >
-            Not now
-          </Button>
+          >{uiT("common.notNow")}</Button>
           <Button
             onClick={() => {
               setError(null);
@@ -250,7 +245,7 @@ export function ConfigureBuiltInAgentModal({
             }}
             disabled={!canSubmit || provision.isPending}
           >
-            {provision.isPending ? "Configuring…" : submitLabel}
+            {provision.isPending ? uiT("messages.configuring_b66afe5b6c") : submitLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

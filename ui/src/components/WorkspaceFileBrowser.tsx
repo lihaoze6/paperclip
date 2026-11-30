@@ -1,3 +1,5 @@
+import { pluralSuffix } from "@/i18n";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import {
   useEffect,
   useId,
@@ -139,11 +141,12 @@ function WorkspaceFileBreadcrumbs({
   folderPath: string | null;
   onOpenFolder: (path: string | null) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const segments = folderPath?.split("/").filter(Boolean) ?? [];
   if (!rootLabel && segments.length === 0) return null;
 
   return (
-    <nav aria-label="Current folder" className="min-w-0 overflow-hidden text-(length:--text-micro) text-muted-foreground">
+    <nav aria-label={uiT("messages.currentFolder_1a5db52359")} className="min-w-0 overflow-hidden text-(length:--text-micro) text-muted-foreground">
       <ol className="flex min-w-0 items-center gap-1 overflow-hidden">
         {rootLabel ? (
           <li className="min-w-0 shrink">
@@ -190,6 +193,7 @@ interface WorkspaceFileRowProps {
 }
 
 function WorkspaceFileRow({ item, treeItemId, selected, highlighted, depth, onOpen, onHover, downloadUrl }: WorkspaceFileRowProps) {
+  const { t: uiT } = useUiTranslation();
   const name = basename(item.relativePath);
   return (
     <div
@@ -211,8 +215,8 @@ function WorkspaceFileRow({ item, treeItemId, selected, highlighted, depth, onOp
         <a
           href={downloadUrl}
           download={name}
-          aria-label={`Download ${name}`}
-          title={`Download ${name}`}
+          aria-label={uiT("messages.download_a4924ba426", { value0: name })}
+          title={uiT("messages.download_a4924ba426", { value0: name })}
           onClick={(event) => event.stopPropagation()}
           className="ml-auto inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 hover:bg-background/70 hover:text-foreground hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -383,6 +387,7 @@ function WorkspaceFileTree({
   onHoverFile,
   getDownloadUrl,
 }: WorkspaceFileTreeProps) {
+  const { t: uiT } = useUiTranslation();
   function renderNode(node: WorkspaceFileTreeNode): ReactNode {
     if (node.kind === "folder") {
       const expanded = node.lazy
@@ -419,7 +424,7 @@ function WorkspaceFileTree({
                   style={{ paddingLeft: `${1 + (node.depth + 1) * 0.875}rem` }}
                 >
                   <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
-                  <span>Loading folder…</span>
+                  <span>{uiT("messages.loadingFolder_4cf8a251ab")}</span>
                 </div>
               ) : null}
               {truncated ? (
@@ -430,7 +435,7 @@ function WorkspaceFileTree({
                   style={{ paddingLeft: `${1 + (node.depth + 1) * 0.875}rem` }}
                 >
                   <span className="h-3.5 w-3.5 shrink-0" />
-                  <span>Load more from this folder</span>
+                  <span>{uiT("messages.loadMoreFromThis_e37b9f5892")}</span>
                 </button>
               ) : null}
             </>
@@ -455,7 +460,7 @@ function WorkspaceFileTree({
   }
 
   return (
-    <div role="tree" id={listboxId} aria-label="Workspace files" className="space-y-0.5 py-1">
+    <div role="tree" id={listboxId} aria-label={uiT("messages.workspaceFiles_bb2e2d0fd3")} className="space-y-0.5 py-1">
       {nodes.map(renderNode)}
     </div>
   );
@@ -511,6 +516,7 @@ export function WorkspaceFileBrowser({
   active = true,
   className,
 }: WorkspaceFileBrowserProps) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { visible: pageVisible } = usePageVisibility();
   const source: BrowserSource =
@@ -845,7 +851,7 @@ export function WorkspaceFileBrowser({
     if (listQuery.isError) return "Unable to load workspace files.";
     if (data?.state === "unavailable") return describeUnavailable(data.unavailableReason ?? "").title;
     if (items.length === 0) return "No matching files.";
-    return `${items.length} item${items.length === 1 ? "" : "s"} found.`;
+    return `${items.length} item${pluralSuffix(items.length)} found.`;
   }, [data, items.length, listQuery.isError, listQuery.isFetching]);
 
   function openTypedPath() {
@@ -1008,7 +1014,7 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<FolderOpen aria-hidden="true" className="h-5 w-5 text-muted-foreground" />}
-        title="No organization selected"
+        title={uiT("common.noOrganizationSelected")}
         body="Choose an organization before browsing another project workspace."
       />
     );
@@ -1016,7 +1022,7 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-muted-foreground" />}
-        title="Loading project workspaces"
+        title={uiT("messages.loadingProjectWorkspaces_93bac55507")}
         body="Registered workspaces will appear here."
       />
     );
@@ -1024,7 +1030,7 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<FolderOpen aria-hidden="true" className="h-5 w-5 text-muted-foreground" />}
-        title="No project workspaces"
+        title={uiT("messages.noProjectWorkspaces_7aa49b4707")}
         body="No same-organization project has a registered workspace to browse."
       />
     );
@@ -1043,10 +1049,10 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<AlertTriangle aria-hidden="true" className="h-5 w-5 text-amber-500" />}
-        title={changedFilesTemporarilyUnavailable ? "Changed files temporarily unavailable" : "Couldn't load files"}
+        title={changedFilesTemporarilyUnavailable ? uiT("messages.changedFilesTemporarilyUnavailable_30007ebbcc") : uiT("messages.couldnTLoadFiles_8a2c692760")}
         body={
           changedFilesTemporarilyUnavailable
-            ? "Paperclip is limiting workspace scans to keep the server responsive. Try again in a moment."
+            ? "Workturn is limiting workspace scans to keep the server responsive. Try again in a moment."
             : listErrorStatus === 404
             ? "Workspace browsing isn't available for this issue."
             : describeError(listQuery.error, { action: "load workspace files" }).body
@@ -1059,8 +1065,7 @@ export function WorkspaceFileBrowser({
             disabled={!queriesEnabled}
             onClick={() => void listQuery.refetch()}
           >
-            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> Retry
-          </Button>
+            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" />{" "}{uiT("common.retry")}</Button>
         ) : null}
       />
     );
@@ -1071,7 +1076,7 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<Search aria-hidden="true" className="h-5 w-5 text-muted-foreground" />}
-        title={isSearch ? `No files match “${q}”` : "No recently changed files yet"}
+        title={isSearch ? uiT("messages.noFilesMatch_622e9ad38b", { value0: q }) : uiT("messages.noRecentlyChangedFiles_9e13e5ac0c")}
         body="Try searching by name or path."
       />
     );
@@ -1111,8 +1116,8 @@ export function WorkspaceFileBrowser({
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Search files by name or path…"
-            aria-label="Search workspace files"
+            placeholder={uiT("messages.searchFilesByName_e4afb9af19")}
+            aria-label={uiT("messages.searchWorkspaceFiles_81293eedc5")}
             role="combobox"
             aria-expanded={items.length > 0}
             aria-controls={items.length > 0 ? listboxId : undefined}
@@ -1129,8 +1134,8 @@ export function WorkspaceFileBrowser({
           size="icon-sm"
           onClick={() => void listQuery.refetch()}
           disabled={!queriesEnabled || listQuery.isFetching}
-          aria-label="Refresh workspace files"
-          title="Refresh workspace files"
+          aria-label={uiT("messages.refreshWorkspaceFiles_fe4d202224")}
+          title={uiT("messages.refreshWorkspaceFiles_fe4d202224")}
           className="h-8 w-8 shrink-0"
         >
           <RefreshCcw aria-hidden="true" className={cn("h-3.5 w-3.5", listQuery.isFetching && "animate-spin")} />
@@ -1144,9 +1149,9 @@ export function WorkspaceFileBrowser({
       />
 
       {data?.state === "available" && data.workspace?.source ? (
-        <p aria-label="Workspace file source" className="text-(length:--text-micro) text-muted-foreground">
-          {data.workspace.source.kind === "live" ? "Live workspace" : (
-            <>Saved copy{data.workspace.source.savedAt ? <> from <time dateTime={data.workspace.source.savedAt}>{formatDateTime(data.workspace.source.savedAt)}</time></> : null}</>
+        <p aria-label={uiT("messages.workspaceFileSource_df608e4f12")} className="text-(length:--text-micro) text-muted-foreground">
+          {data.workspace.source.kind === "live" ? uiT("messages.liveWorkspace_87f917084d") : (
+            <>{uiT("messages.savedCopy_9a53ca9a01")}{data.workspace.source.savedAt ? <>{" "}{uiT("messages.from_75857a4589")}{" "}<time dateTime={data.workspace.source.savedAt}>{formatDateTime(data.workspace.source.savedAt)}</time></> : null}</>
           )}
         </p>
       ) : null}
@@ -1164,11 +1169,9 @@ export function WorkspaceFileBrowser({
               type="button"
               onClick={() => loadMoreFolder(currentFolderKey)}
               className="rounded px-1 py-0.5 text-left hover:bg-accent hover:text-foreground"
-            >
-              Load more from this folder
-            </button>
+            >{uiT("messages.loadMoreFromThis_e37b9f5892")}</button>
           ) : (
-            <>Showing first {items.length} — refine the search to narrow.</>
+            <>{uiT("messages.showingFirst_3fdf87fc15")}{" "}{items.length}{" "}{uiT("messages.refineTheSearchTo_9e7a438e14")}</>
           )}
         </div>
       ) : null}

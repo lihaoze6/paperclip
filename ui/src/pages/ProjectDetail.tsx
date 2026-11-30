@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useShowAgentCreatedTasks } from "../hooks/useShowAgentCreatedTasks";
 import { configurationWarningMessages } from "../lib/configuration-warnings";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
@@ -91,6 +92,7 @@ function ProjectTilePicker({
   onSelectIcon: (icon: string) => void;
   onSelectColor: (color: string | null) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -115,16 +117,16 @@ function ProjectTilePicker({
         <button
           type="button"
           className="shrink-0 rounded-lg cursor-pointer hover:ring-2 hover:ring-foreground/20 transition-(--tp-box-shadow)"
-          aria-label="Change project icon and color"
+          aria-label={uiT("messages.changeProjectIconAnd_c84c79faed")}
         >
           <ProjectTile color={color} icon={icon} size="md" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-3" align="start">
         {/* Icon search + grid */}
-        <p className="text-xs font-medium text-muted-foreground mb-2">Icon</p>
+        <p className="text-xs font-medium text-muted-foreground mb-2">{uiT("common.icon")}</p>
         <Input
-          placeholder="Search icons..."
+          placeholder={uiT("messages.searchIcons_d47dbbe19a")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="mb-2 h-8 text-sm"
@@ -146,13 +148,13 @@ function ProjectTilePicker({
             </button>
           ))}
           {filteredIcons.length === 0 && (
-            <p className="col-span-7 text-xs text-muted-foreground text-center py-2">No icons match</p>
+            <p className="col-span-7 text-xs text-muted-foreground text-center py-2">{uiT("messages.noIconsMatch_838e82679d")}</p>
           )}
         </div>
 
         {/* Color swatches */}
         <div className="mt-3 border-t border-border pt-3">
-          <p className="text-xs font-medium text-muted-foreground mb-2">Color</p>
+          <p className="text-xs font-medium text-muted-foreground mb-2">{uiT("common.color")}</p>
           <div className="grid grid-cols-5 gap-1.5">
             {/* Neutral / reset-to-gray option */}
             <button
@@ -163,8 +165,8 @@ function ProjectTilePicker({
                   ? "ring-2 ring-foreground ring-offset-1 ring-offset-background rounded-md"
                   : ""
               }`}
-              aria-label="Reset to neutral gray"
-              title="Neutral (default)"
+              aria-label={uiT("messages.resetToNeutralGray_e84dcf574b")}
+              title={uiT("messages.neutralDefault_be8c000445")}
             >
               <ProjectTile color={null} size="sm" />
             </button>
@@ -179,7 +181,7 @@ function ProjectTilePicker({
                     : "hover:ring-2 hover:ring-foreground/30"
                 }`}
                 style={{ backgroundColor: swatch }}
-                aria-label={`Select color ${swatch}`}
+                aria-label={uiT("messages.selectColor_4c525d6807", { value0: swatch })}
               />
             ))}
           </div>
@@ -192,6 +194,7 @@ function ProjectTilePicker({
 /* ── List (issues) tab content ── */
 
 function ProjectIssuesList({ projectId, companyId }: { projectId: string; companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const showAgentCreatedTasks = useShowAgentCreatedTasks(companyId, "paperclip:project-issues-view");
   const queryClient = useQueryClient();
 
@@ -237,7 +240,7 @@ function ProjectIssuesList({ projectId, companyId }: { projectId: string; compan
     invalidateKeys: [queryKeys.issues.listByProject(companyId, projectId), queryKeys.issues.list(companyId)],
   });
 
-  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action="load project tasks" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
+  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action={uiT("messages.loadProjectTasks_b1b224da91")} onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
 
   return (
     <IssuesList
@@ -264,6 +267,7 @@ function ProjectPluginOperationsList({
   companyId: string;
   pluginKey: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const originKindPrefix = `plugin:${pluginKey}`;
 
@@ -311,7 +315,7 @@ function ProjectPluginOperationsList({
     ],
   });
 
-  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action="load project tasks" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
+  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action={uiT("messages.loadProjectTasks_b1b224da91")} onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
 
   return (
     <IssuesList
@@ -331,6 +335,7 @@ function ProjectPluginOperationsList({
 /* ── Main project page ── */
 
 export function ProjectDetail() {
+  const { t: uiT } = useUiTranslation();
   const { companyPrefix, projectId, filter } = useParams<{
     companyPrefix?: string;
     projectId: string;
@@ -523,7 +528,7 @@ export function ProjectDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Projects", href: "/projects" },
+      { label: "Projects", labelKey: "common.projects", href: "/projects" },
       { label: project?.name ?? routeProjectRef ?? "Project" },
     ]);
   }, [setBreadcrumbs, project, routeProjectRef]);
@@ -715,7 +720,7 @@ export function ProjectDetail() {
 
   if (isLoading || projectView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (projectView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this project" onRetry={projectView.retry} retrying={projectView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action={uiT("messages.loadThisProject_9bd62d31d3")} onRetry={projectView.retry} retrying={projectView.isFetching} />;
   }
   if (!project) return null;
   const showLeftProjectNotice =
@@ -779,7 +784,7 @@ export function ProjectDetail() {
           <button
             type="button"
             className="h-6 w-6 shrink-0 text-yellow-900/70 hover:text-yellow-900 dark:text-yellow-100/70 dark:hover:text-yellow-100"
-            aria-label="Dismiss project membership notice"
+            aria-label={uiT("messages.dismissProjectMembershipNotice_8aa3b27e23")}
             onClick={() => setDismissedLeftProjectIds((current) => new Set(current).add(project.id))}
           >
             ×
@@ -804,14 +809,11 @@ export function ProjectDetail() {
           />
           {project.pauseReason === "budget" ? (
             <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-(length:--text-micro) font-medium uppercase tracking-(--tracking-caps) text-red-800 dark:text-red-200">
-              <span className="h-2 w-2 rounded-full bg-red-400" />
-              Paused by budget hard stop
-            </div>
+              <span className="h-2 w-2 rounded-full bg-red-400" />{uiT("messages.pausedByBudgetHard_bf49981db7")}</div>
           ) : null}
           {project.managedByPlugin ? (
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-(length:--text-micro) font-medium text-muted-foreground">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: project.color ?? "var(--project-seed)" }} />
-              Managed by {project.managedByPlugin.pluginDisplayName}
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: project.color ?? "var(--project-seed)" }} />{uiT("messages.managedBy_86fa68de4f")}{" "}{project.managedByPlugin.pluginDisplayName}
             </div>
           ) : null}
         </div>
@@ -837,8 +839,8 @@ export function ProjectDetail() {
         companyId={resolvedCompanyId}
         scopeKind="project"
         scopeId={project.id}
-        title="Project summary"
-        description="Summarizer keeps the latest project status, next step, and operator-needed items here."
+        title={uiT("messages.projectSummary_34c863b318")}
+        description={uiT("messages.summarizerKeepsTheLatest_6420c7957e")}
       />
 
       <PluginSlotOutlet
@@ -911,7 +913,7 @@ export function ProjectDetail() {
           workspaceTabFailure ? (
             <QueryErrorState
               error={workspaceTabFailure.error}
-              action="load workspaces"
+              action={uiT("messages.loadWorkspaces_71cd415469")}
               onRetry={workspaceTabFailure.retry}
               retrying={workspaceTabFailure.isFetching}
             />
@@ -924,7 +926,7 @@ export function ProjectDetail() {
             />
           )
         ) : (
-          <p className="text-sm text-muted-foreground">Loading workspaces...</p>
+          <p className="text-sm text-muted-foreground">{uiT("common.loadingWorkspaces")}</p>
         )
       ) : null}
 

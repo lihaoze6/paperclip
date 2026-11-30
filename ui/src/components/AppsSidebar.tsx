@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useLocation } from "@/lib/router";
 import { ChatDetailMobileNav, ChatDetailSidebar } from "./chat/ChatDetailSidebar";
 import { ChatSetupSidebar } from "./chat/ChatSetupNavigation";
@@ -7,6 +9,8 @@ import { useSmokeLabEnabled } from "@/hooks/useSmokeLabEnabled";
 import { MobileContextualNav } from "./MobileContextualNav";
 import { SidebarNavItem } from "./SidebarNavItem";
 import { contextualSidebarStyles } from "./contextual-sidebar-styles";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 const CHAT_DETAIL_PATH_RE = /\/apps\/chat\/([^/]+)(?:\/(?:settings|access|conversations|activity)|\/reviews(?:\/[^/]+)?)?\/?$/;
 
@@ -35,6 +39,7 @@ export function useAppsDeveloperTabs() {
  * Review have no rail; their page headers link to each other.
  */
 export function AppsSidebar() {
+  const { t: uiT } = useWorkturnTranslation();
   const { pathname } = useLocation();
   const developerTabs = useAppsDeveloperTabs();
 
@@ -57,21 +62,17 @@ export function AppsSidebar() {
             <div
               data-slot="contextual-sidebar-section-label"
               className={contextualSidebarStyles.sectionLabel}
-            >
-              Developer
-            </div>
+            >{uiT("messages.developer_3fb7b39416")}</div>
             <p
               data-slot="contextual-sidebar-section-description"
               className={contextualSidebarStyles.sectionDescription}
-            >
-              Advanced setup for developers.
-            </p>
+            >{uiT("messages.advancedSetupForDevelopers_7ee7c5aabb")}</p>
             <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
               {developerTabs.map((tab) => (
                 <SidebarNavItem
                   key={tab.key}
                   to={advancedTabHref(tab.key)}
-                  label={tab.label}
+                  label={localizedLabel(tab)}
                   icon={tab.icon}
                   end
                 />

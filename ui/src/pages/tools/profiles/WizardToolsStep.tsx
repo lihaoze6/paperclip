@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Plug, Plus, Search, X } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -52,6 +54,7 @@ export interface WizardToolsStepProps {
 }
 
 export function WizardToolsStep(props: WizardToolsStepProps) {
+  const { t: uiT } = useUiTranslation();
   const { appGroups, catalogLoading, selections, onSelectionsChange } = props;
   const [search, setSearch] = useState("");
   const [capabilityFilter, setCapabilityFilter] = useState<ToolCapability | null>(null);
@@ -74,7 +77,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
       .filter((entry) => entry.tools.length > 0);
   }, [appGroups, search, capabilityFilter]);
 
-  if (catalogLoading) return <LoadingState label="Loading tools…" />;
+  if (catalogLoading) return <LoadingState label={uiT("messages.loadingTools_ff20973001")} />;
 
   // Cold state A (AP17): nothing connected at all.
   if (appGroups.length === 0) {
@@ -82,14 +85,11 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
       <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border py-12 text-center">
         <Plug className="h-6 w-6 text-muted-foreground" />
         <div>
-          <p className="text-sm font-medium text-foreground">App connections are coming soon</p>
-          <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-            Profiles will be available once app connections are ready. Browse the planned integrations in the
-            meantime.
-          </p>
+          <p className="text-sm font-medium text-foreground">{uiT("messages.appConnectionsAreComing_0b9d3ae749")}</p>
+          <p className="mx-auto max-w-sm text-sm text-muted-foreground">{uiT("messages.profilesWillBeAvailable_838a081bdd")}</p>
         </div>
         <Button asChild variant="outline">
-          <Link to="/apps">Browse app connections</Link>
+          <Link to="/apps">{uiT("messages.browseAppConnections_a60b4f5ff6")}</Link>
         </Button>
       </div>
     );
@@ -103,7 +103,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tools…"
+            placeholder={uiT("messages.searchTools_e4245bd3a7")}
             className="pl-8"
           />
         </div>
@@ -129,7 +129,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
       {filteredGroups.length === 0 ? (
         // Cold state B (AP17): a search/filter that matches nothing.
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-10 text-center">
-          <p className="text-sm font-medium text-foreground">No tools match “{search}”.</p>
+          <p className="text-sm font-medium text-foreground">{uiT("messages.noToolsMatch_4c96c2da77")}{search}”.</p>
           <button
             type="button"
             onClick={() => {
@@ -137,9 +137,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
               setCapabilityFilter(null);
             }}
             className="text-sm font-medium text-primary hover:underline"
-          >
-            Clear search
-          </button>
+          >{uiT("common.clearSearch")}</button>
         </div>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
@@ -183,6 +181,7 @@ function AppRow({
   onToggleApp: () => void;
   onToggleTool: (toolId: string) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [expanded, setExpanded] = useState(false);
   const state = appCheckState(group, selection);
   const checked = state === "checked" ? true : state === "indeterminate" ? "indeterminate" : false;
@@ -190,7 +189,7 @@ function AppRow({
   return (
     <div>
       <div className="flex items-center gap-2.5 px-3 py-2">
-        <Checkbox checked={checked} onCheckedChange={onToggleApp} aria-label={`All ${group.name} tools`} />
+        <Checkbox checked={checked} onCheckedChange={onToggleApp} aria-label={uiT("messages.allTools_e4b2344251", { value0: group.name })} />
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
@@ -202,13 +201,12 @@ function AppRow({
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           )}
           <span className="flex flex-col">
-            <span className="text-sm font-medium text-foreground">
-              All {group.name} tools ({group.tools.length})
+            <span className="text-sm font-medium text-foreground">{uiT("common.all")}{" "}{group.name}{" "}{uiT("messages.tools_a4d2ca0ece")}{group.tools.length})
             </span>
             <span className="text-xs text-muted-foreground">
               {state === "indeterminate"
                 ? appSelectionLabel(group, selection)
-                : "includes tools " + group.name + " adds later"}
+                : (uiT("messages.includesTools_ae83a2a592") + " ") + group.name + (" " + uiT("messages.addsLater_547a30e031"))}
             </span>
           </span>
         </button>
@@ -255,7 +253,8 @@ function NewToolsRadio({
   value: NewToolsAction;
   onChange: (next: NewToolsAction) => void;
 }) {
-  const options: Array<{ value: NewToolsAction; label: string; hint: string; recommended?: boolean }> = [
+  const { t: uiT } = useUiTranslation();
+  const options: Array<{ value: NewToolsAction; label: string; labelKey?: string; hint: string; recommended?: boolean }> = [
     {
       value: "deny",
       label: "Stay blocked until someone allows them",
@@ -270,7 +269,7 @@ function NewToolsRadio({
   ];
   return (
     <fieldset className="space-y-2 rounded-lg border border-border p-4">
-      <legend className="px-1 text-sm font-medium text-foreground">New tools that appear later</legend>
+      <legend className="px-1 text-sm font-medium text-foreground">{uiT("messages.newToolsThatAppear_ffe6636881")}</legend>
       <div className="space-y-2">
         {options.map((opt) => (
           <label key={opt.value} className="flex cursor-pointer items-start gap-2.5">
@@ -283,13 +282,11 @@ function NewToolsRadio({
             />
             <span className="flex flex-col gap-0.5">
               <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                {opt.label}
+                {localizedLabel(opt)}
                 {opt.recommended ? (
-                  <Badge variant="outline" className="text-(length:--text-nano)">
-                    Recommended
-                  </Badge>
+                  <Badge variant="outline" className="text-(length:--text-nano)">{uiT("common.recommended")}</Badge>
                 ) : (
-                  <span className="text-xs font-normal text-amber-600">(risky)</span>
+                  <span className="text-xs font-normal text-amber-600">{uiT("messages.risky_9f4875c487")}</span>
                 )}
               </span>
               <span className="text-xs text-muted-foreground">{opt.hint}</span>
@@ -301,10 +298,10 @@ function NewToolsRadio({
   );
 }
 
-const RULE_KIND_OPTIONS: Array<{ value: AdvancedRuleKind; label: string }> = [
-  { value: "tool_name", label: "Tool name pattern" },
-  { value: "risk_level", label: "Risk level" },
-  { value: "catalog_entry", label: "By tool ID" },
+const RULE_KIND_OPTIONS: Array<{ value: AdvancedRuleKind; label: string; labelKey?: string }> = [
+  { value: "tool_name", label: "Tool name pattern", labelKey: "messages.toolNamePattern_df0ac12b59" },
+  { value: "risk_level", label: "Risk level", labelKey: "messages.riskLevel_d4419ea33b" },
+  { value: "catalog_entry", label: "By tool ID", labelKey: "messages.byToolId_9c7511c18d" },
 ];
 
 function createAdvancedRuleId() {
@@ -327,6 +324,7 @@ function AdvancedRules({
   rules: AdvancedRule[];
   onChange: (next: AdvancedRule[]) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<AdvancedRuleKind>("tool_name");
   const [value, setValue] = useState("");
@@ -349,14 +347,11 @@ function AdvancedRules({
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-lg border border-border">
       <CollapsibleTrigger className="flex w-full items-center justify-between px-4 py-3 text-left">
-        <span className="text-sm font-medium text-foreground">Advanced rules</span>
+        <span className="text-sm font-medium text-foreground">{uiT("messages.advancedRules_8f58d324c8")}</span>
         <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-3 border-t border-border px-4 py-3">
-        <p className="text-xs text-muted-foreground">
-          Match tools by a name pattern, a risk level, or a specific tool ID. These run on top of the choices
-          above.
-        </p>
+        <p className="text-xs text-muted-foreground">{uiT("messages.matchToolsByA_97f1963e2c")}</p>
 
         {rules.length > 0 ? (
           <ul className="space-y-1.5">
@@ -368,7 +363,7 @@ function AdvancedRules({
                 <span className="text-foreground">{ruleSummary(rule)}</span>
                 <button
                   type="button"
-                  aria-label="Remove rule"
+                  aria-label={uiT("messages.removeRule_3fab7379af")}
                   onClick={() => onChange(rules.filter((r) => r.id !== rule.id))}
                   className="text-muted-foreground hover:text-destructive"
                 >
@@ -385,8 +380,8 @@ function AdvancedRules({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="include">Allow</SelectItem>
-              <SelectItem value="exclude">Block</SelectItem>
+              <SelectItem value="include">{uiT("common.allow")}</SelectItem>
+              <SelectItem value="exclude">{uiT("messages.block_211d0bb8cf")}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={kind} onValueChange={(v) => setKind(v as AdvancedRuleKind)}>
@@ -396,7 +391,7 @@ function AdvancedRules({
             <SelectContent>
               {RULE_KIND_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {localizedLabel(opt)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -407,23 +402,21 @@ function AdvancedRules({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="read">Read-only</SelectItem>
-                <SelectItem value="write">Makes changes</SelectItem>
-                <SelectItem value="destructive">Destructive</SelectItem>
+                <SelectItem value="read">{uiT("common.readonly")}</SelectItem>
+                <SelectItem value="write">{uiT("messages.makesChanges_f85b609334")}</SelectItem>
+                <SelectItem value="destructive">{uiT("common.destructive")}</SelectItem>
               </SelectContent>
             </Select>
           ) : (
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={kind === "tool_name" ? "e.g. gmail.send*" : "tool ID"}
+              placeholder={kind === "tool_name" ? uiT("messages.eGGmailSend_497b3e836e") : uiT("messages.toolId_5e1e780f9a")}
               className="w-44"
             />
           )}
           <Button type="button" variant="outline" size="sm" onClick={addRule}>
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            Add rule
-          </Button>
+            <Plus className="mr-1 h-3.5 w-3.5" />{uiT("messages.addRule_a27cff51a2")}</Button>
         </div>
       </CollapsibleContent>
     </Collapsible>

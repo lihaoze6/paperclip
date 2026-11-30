@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Agent, AcceptedPlanDecompositionSummary } from "@paperclipai/shared";
@@ -14,19 +15,16 @@ interface IssuePlanDecompositionsSectionProps {
 }
 
 function StatusBadge({ status }: { status: AcceptedPlanDecompositionSummary["status"] }) {
+  const { t: uiT } = useUiTranslation();
   if (status === "completed") {
     return (
       <span className="inline-flex items-center gap-1 rounded-sm border border-emerald-500/50 bg-emerald-500/10 px-2 py-0.5 text-(length:--text-micro) font-medium text-emerald-900 dark:text-emerald-100">
-        <CheckCircle2 className="h-3 w-3" />
-        Completed
-      </span>
+        <CheckCircle2 className="h-3 w-3" />{uiT("common.completed")}</span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-(length:--text-micro) font-medium text-amber-900 dark:text-amber-100">
-      <Loader2 className="h-3 w-3 animate-spin" />
-      In flight
-    </span>
+      <Loader2 className="h-3 w-3 animate-spin" />{uiT("messages.inFlight_b65abbf592")}</span>
   );
 }
 
@@ -35,6 +33,7 @@ export function IssuePlanDecompositionsSection({
   issueIdentifier,
   agentMap,
 }: IssuePlanDecompositionsSectionProps) {
+  const { t: uiT } = useUiTranslation();
   const { data: decompositions } = useQuery({
     queryKey: queryKeys.issues.acceptedPlanDecompositions(issueId),
     queryFn: () => issuesApi.listAcceptedPlanDecompositions(issueId),
@@ -46,9 +45,9 @@ export function IssuePlanDecompositionsSection({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">Plan decomposition</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">{uiT("messages.planDecomposition_b574bd1cca")}</h3>
         <span className="text-(length:--text-micro) text-muted-foreground/80">
-          {items.length === 1 ? "1 accepted plan revision" : `${items.length} accepted plan revisions`}
+          {items.length === 1 ? uiT("messages.acceptedPlanRevision_991dbe78cf") : uiT("messages.acceptedPlanRevisions_074621354d", { value0: items.length })}
         </span>
       </div>
 
@@ -90,42 +89,36 @@ export function IssuePlanDecompositionsSection({
             >
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={record.status} />
-                <span className="text-xs text-muted-foreground">
-                  Plan {revisionLabel}
+                <span className="text-xs text-muted-foreground">{uiT("common.plan")}{" "}{revisionLabel}
                 </span>
                 <span className="text-xs text-muted-foreground/70">·</span>
                 <span className="inline-flex items-center gap-1 text-xs text-foreground">
                   <GitBranch className="h-3 w-3 text-muted-foreground" />
-                  {created} of {requested} child {requested === 1 ? "task" : "tasks"} created
-                </span>
+                  {created}{" "}{uiT("messages.of_28391d3bc6")}{" "}{requested}{" "}{uiT("messages.child_ddc9e66919")}{" "}{requested === 1 ? uiT("messages.task_0ebb429fa8") : uiT("messages.tasks_085154084c")}{" "}{uiT("messages.created_406effb1e9")}</span>
                 {record.status === "completed" && requested > 0 ? (
                   <span
                     className="inline-flex items-center gap-1 rounded-sm border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 text-(length:--text-nano) font-medium text-sky-900 dark:text-sky-100"
-                    title="Repeat attempts with this fingerprint reuse this record instead of creating new children"
+                    title={uiT("messages.repeatAttemptsWithThis_0c407f0aaf")}
                   >
-                    <Repeat className="h-3 w-3" />
-                    Idempotent claim
-                  </span>
+                    <Repeat className="h-3 w-3" />{uiT("messages.idempotentClaim_33d4ffdad2")}</span>
                 ) : null}
               </div>
 
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-(length:--text-micro) text-muted-foreground">
-                {ownerName ? <span>Owner: {ownerName}</span> : null}
+                {ownerName ? <span>{uiT("messages.owner_9a638cfefd")}{" "}{ownerName}</span> : null}
                 {startedAt ? (
-                  <span title={formatDateTime(startedAt)}>Started {relativeTime(startedAt)}</span>
+                  <span title={formatDateTime(startedAt)}>{uiT("common.started")}{" "}{relativeTime(startedAt)}</span>
                 ) : null}
                 {completedAt ? (
-                  <span title={formatDateTime(completedAt)}>Completed {relativeTime(completedAt)}</span>
+                  <span title={formatDateTime(completedAt)}>{uiT("common.completed")}{" "}{relativeTime(completedAt)}</span>
                 ) : updatedAt ? (
-                  <span title={formatDateTime(updatedAt)}>Updated {relativeTime(updatedAt)}</span>
+                  <span title={formatDateTime(updatedAt)}>{uiT("common.updated")}{" "}{relativeTime(updatedAt)}</span>
                 ) : null}
                 {issueIdentifier ? (
                   <Link
                     to={`/issues/${issueIdentifier}#document-plan`}
                     className="underline-offset-2 hover:underline"
-                  >
-                    Plan document
-                  </Link>
+                  >{uiT("messages.planDocument_f0f6f35020")}</Link>
                 ) : null}
               </div>
 

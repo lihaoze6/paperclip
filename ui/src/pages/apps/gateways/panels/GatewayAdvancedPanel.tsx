@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
@@ -25,6 +26,7 @@ export function GatewayAdvancedPanel({
   companyId: string;
   gateway: ToolMcpGatewayWithTokens;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pushToast } = useToast();
@@ -54,13 +56,13 @@ export function GatewayAdvancedPanel({
   const archiveMutation = useMutation({
     mutationFn: () => toolsApi.updateGateway(companyId, gateway.id, { status: "archived" }),
     onSuccess: async () => {
-      pushToast({ title: "Gateway archived", body: `${gateway.name} is no longer reachable.`, tone: "success" });
+      pushToast({ title: "Gateway archived", titleKey: "messages.gatewayArchived_b6b73fd72e", body: `${gateway.name} is no longer reachable.`, tone: "success" });
       await queryClient.invalidateQueries({ queryKey: gatewaysQueryKey(companyId) });
       navigate("/apps/gateways");
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't archive the gateway",
+        title: "Couldn't archive the gateway", titleKey: "messages.couldnTArchiveThe_ab9a7739f3",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -69,40 +71,36 @@ export function GatewayAdvancedPanel({
   async function copy(value: string, label: string) {
     try {
       await copyTextToClipboard(value);
-      pushToast({ title: "Copied", body: label, tone: "success" });
+      pushToast({ title: "Copied", titleKey: "messages.copied_8d525e5f15", body: label, tone: "success" });
     } catch {
-      pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+      pushToast({ title: "Copy failed", titleKey: "messages.copyFailed_5b50e7a693", body: "Clipboard access is unavailable.", bodyKey: "messages.clipboardAccessIsUnavailable_0899c211b7", tone: "error" });
     }
   }
 
   return (
     <div className="space-y-5">
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold text-foreground">Transport</h3>
+        <h3 className="text-sm font-semibold text-foreground">{uiT("common.transport")}</h3>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          <Row label="Transport" value="streamable_http" />
-          <Row label="Authentication" value="bearer" />
-          <Row label="Protocol version" value="2025-03-26" />
-          <Row label="Public ID" value={gateway.gatewayPublicId} mono />
+          <Row label={uiT("common.transport")} value="streamable_http" />
+          <Row label={uiT("common.authentication")} value="bearer" />
+          <Row label={uiT("messages.protocolVersion_cdd7356ea3")} value="2025-03-26" />
+          <Row label={uiT("messages.publicId_3705b64fd5")} value={gateway.gatewayPublicId} mono />
         </dl>
         <div className="flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
             {endpoint}
           </code>
           <Button variant="outline" size="sm" onClick={() => void copy(endpoint, "Endpoint URL")}>
-            <Copy className="mr-1 h-3.5 w-3.5" />
-            Copy
-          </Button>
+            <Copy className="mr-1 h-3.5 w-3.5" />{uiT("common.copy")}</Button>
         </div>
       </section>
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-foreground">Raw configuration</h3>
+          <h3 className="text-sm font-semibold text-foreground">{uiT("messages.rawConfiguration_493d4f2717")}</h3>
           <Button variant="outline" size="sm" onClick={() => void copy(rawConfig, "Gateway config JSON")}>
-            <Copy className="mr-1 h-3.5 w-3.5" />
-            Copy JSON
-          </Button>
+            <Copy className="mr-1 h-3.5 w-3.5" />{uiT("messages.copyJson_7708c6e2ae")}</Button>
         </div>
         <pre className={cn("max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
           {rawConfig}
@@ -110,18 +108,15 @@ export function GatewayAdvancedPanel({
       </section>
 
       <section className="space-y-2 rounded-lg border border-destructive/40 p-4">
-        <h3 className="text-sm font-semibold text-destructive">Danger zone</h3>
-        <p className="text-sm text-muted-foreground">
-          Archiving takes the gateway offline for every client. Existing tokens stop working. Type the
-          gateway name to confirm.
-        </p>
+        <h3 className="text-sm font-semibold text-destructive">{uiT("common.dangerZone")}</h3>
+        <p className="text-sm text-muted-foreground">{uiT("messages.archivingTakesTheGateway_7297cf457f")}</p>
         {confirming ? (
           <div className="space-y-2">
             <Input
               value={confirmName}
               onChange={(e) => setConfirmName(e.target.value)}
               placeholder={gateway.name}
-              aria-label="Type the gateway name to confirm archive"
+              aria-label={uiT("messages.typeTheGatewayName_7add56c9ba")}
             />
             <div className="flex gap-2">
               <Button
@@ -130,17 +125,13 @@ export function GatewayAdvancedPanel({
                 disabled={confirmName.trim() !== gateway.name || archiveMutation.isPending}
                 onClick={() => archiveMutation.mutate()}
               >
-                {archiveMutation.isPending ? "Archiving…" : "Archive gateway"}
+                {archiveMutation.isPending ? uiT("messages.archiving_af9e1c99f1") : uiT("messages.archiveGateway_62da42a3ae")}
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => { setConfirming(false); setConfirmName(""); }}>
-                Cancel
-              </Button>
+              <Button variant="ghost" size="sm" onClick={() => { setConfirming(false); setConfirmName(""); }}>{uiT("common.cancel")}</Button>
             </div>
           </div>
         ) : (
-          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirming(true)}>
-            Archive gateway
-          </Button>
+          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirming(true)}>{uiT("messages.archiveGateway_62da42a3ae")}</Button>
         )}
       </section>
     </div>

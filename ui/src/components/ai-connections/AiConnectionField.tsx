@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -29,6 +30,8 @@ import {
 } from "@/components/ui/dialog";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 export function aiProviderForAdapter(
   adapterType: string,
@@ -76,6 +79,7 @@ export function AiConnectionField({
   routerAdapterType?: string;
   onUseHarnessAuth?: () => void;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const piProvider = adapterType === "pi_local" ? model?.split("/")[0] : undefined;
   const provider = adapterType === "pi_local" && ["anthropic", "openai", "google", "openrouter"].includes(piProvider ?? "")
     ? piProvider as AiProvider
@@ -154,11 +158,11 @@ export function AiConnectionField({
           if (event.target.value) changeBinding({ mode: "router", connectionId: event.target.value });
           else changeBinding({ mode: "responsible_user", provider, method });
         }}>
-          <option value="">Individual account</option>
-          {compatiblePools.map(pool => <option key={pool.id} value={pool.id}>{pool.name} · Experimental pool</option>)}
-          {value?.mode === "router" && !compatiblePools.some(pool => pool.id === value.connectionId) && <option value={value.connectionId}>Pool unavailable — enable routing and the pool</option>}
+          <option value="">{uiT("messages.individualAccount_911d8eb138")}</option>
+          {compatiblePools.map(pool => <option key={pool.id} value={pool.id}>{pool.name}{" "}{uiT("messages.experimentalPool_a764dd2ca8")}</option>)}
+          {value?.mode === "router" && !compatiblePools.some(pool => pool.id === value.connectionId) && <option value={value.connectionId}>{uiT("messages.poolUnavailableEnableRouting_bff15b9c85")}</option>}
         </select>
-        {value?.mode === "router" && <span className="text-muted-foreground">New tasks rotate. Existing tasks keep their account.</span>}
+        {value?.mode === "router" && <span className="text-muted-foreground">{uiT("messages.newTasksRotateExisting_e293f245a1")}</span>}
       </label>}
       {value?.mode !== "router" && <AiConnectionSelect
         adapterType={adapterType}
@@ -190,32 +194,27 @@ export function AiConnectionField({
           <DialogHeader>
             <DialogTitle className={ANALYTICS_MASK_CLASS}>{pendingAdoption?.mode === "router" ? `Use ${accounts.data?.pools?.find(pool => pool.id === pendingAdoption.connectionId)?.name ?? "this pool"}?` : `Adopt Connections for ${agentName}`}</DialogTitle>
             <DialogDescription>
-              {pendingAdoption?.mode === "router" ? "Reset existing sessions that use an account outside this pool." : "Saving validates access to the selected connection. Existing sessions keep their account or require an explicit reset before adoption."}
+              {pendingAdoption?.mode === "router" ? uiT("messages.resetExistingSessionsThat_92b3048483") : uiT("messages.savingValidatesAccessTo_817695f829")}
             </DialogDescription>
           </DialogHeader>
           {pendingAdoption?.mode !== "router" && <p className={cn("text-sm", ANALYTICS_MASK_CLASS)}>
             {pendingAdoption?.mode === "responsible_user"
-              ? `Responsible user’s default. For you: ${pendingAccount ? aiConnectionDisplayLabel(pendingAccount) : "Not connected"}. Other users use their own default.`
+              ? uiT("messages.responsibleUserSDefault_5ccf703147", { value0: pendingAccount ? aiConnectionDisplayLabel(pendingAccount) : "Not connected" })
               : pendingAccount && aiConnectionDisplayLabel(pendingAccount)}
           </p>}
-          {pendingAdoption?.mode !== "router" && <p className="text-xs text-muted-foreground">
-            After adoption, missing credentials block execution. Previous
-            authentication will not be used as a fallback.
-          </p>}
+          {pendingAdoption?.mode !== "router" && <p className="text-xs text-muted-foreground">{uiT("messages.afterAdoptionMissingCredentials_f32239bbb4")}</p>}
           <DialogFooter>
             <Button
               variant="ghost"
               onClick={() => setPendingAdoption(undefined)}
-            >
-              Cancel
-            </Button>
+            >{uiT("common.cancel")}</Button>
             <Button
               onClick={() => {
                 if (pendingAdoption) onChange(pendingAdoption);
                 setPendingAdoption(undefined);
               }}
             >
-              {pendingAdoption?.mode === "router" ? "Use pool" : "Use this binding when saved"}
+              {pendingAdoption?.mode === "router" ? uiT("messages.usePool_1c7dec0cf3") : uiT("messages.useThisBindingWhen_3a51030edb")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -223,9 +222,9 @@ export function AiConnectionField({
       <Dialog open={connecting} onOpenChange={(open) => { if (!selectDefault.isPending) setConnecting(open); }}>
         <DialogContent className={cn("max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl", ANALYTICS_MASK_CLASS)} onCloseAutoFocus={restoreFocus}>
           <DialogHeader>
-            <DialogTitle>{reconnecting ? "Reconnect account" : "Connect account"}</DialogTitle>
+            <DialogTitle>{reconnecting ? uiT("messages.reconnectAccount_8e44ffb1e3") : uiT("messages.connectAccount_f7d845186f")}</DialogTitle>
             <DialogDescription>
-              {advancedSetup ? "Choose a provider connection for this agent." : reconnecting ? "Sign in again to repair your current default account. Its agent access stays the same." : "This account will become your default for this provider. Your tasks will use it; other users keep their own default."}
+              {advancedSetup ? uiT("messages.chooseAProviderConnection_e1594231b2") : reconnecting ? uiT("messages.signInAgainTo_42e7931cf8") : uiT("messages.thisAccountWillBecome_57a9c208fe")}
             </DialogDescription>
           </DialogHeader>
           {advancedSetup ? <AiProviderSetup
@@ -240,14 +239,12 @@ export function AiConnectionField({
             }}
           /> : <>
           {!reconnecting && !savedAccount && <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={allAgents} disabled={!accounts.data?.canManageConnections} onCheckedChange={(checked) => setAllAgents(checked === true)} />
-            Allow all agents in this company to use this account for my tasks
-          </label>}
+            <Checkbox checked={allAgents} disabled={!accounts.data?.canManageConnections} onCheckedChange={(checked) => setAllAgents(checked === true)} />{uiT("messages.allowAllAgentsIn_56090f4bc6")}</label>}
           {savedAccount ? <div className="space-y-4">
             {selectDefault.error ? <>
               <p role="alert" className="text-sm text-destructive">{describeError(selectDefault.error).body}</p>
-              <Button onClick={() => selectDefault.mutate(savedAccount)}>Retry default selection</Button>
-            </> : <p role="status" className="text-sm text-muted-foreground">Selecting your default account…</p>}
+              <Button onClick={() => selectDefault.mutate(savedAccount)}>{uiT("messages.retryDefaultSelection_e26adc9f4b")}</Button>
+            </> : <p role="status" className="text-sm text-muted-foreground">{uiT("messages.selectingYourDefaultAccount_5af76ee016")}</p>}
           </div> :
           <AiConnectionCredentialStep
             companyId={companyId}
@@ -268,8 +265,8 @@ export function AiConnectionField({
             }}
           />}
           {!reconnecting && !savedAccount && <details>
-            <summary className="cursor-pointer text-sm text-muted-foreground">Advanced providers</summary>
-            <Button type="button" variant="ghost" onClick={() => setAdvancedSetup(true)}>Choose another provider or gateway</Button>
+            <summary className="cursor-pointer text-sm text-muted-foreground">{uiT("messages.advancedProviders_2eafb29b25")}</summary>
+            <Button type="button" variant="ghost" onClick={() => setAdvancedSetup(true)}>{uiT("messages.chooseAnotherProviderOr_89999001e9")}</Button>
           </details>}
           </>}
         </DialogContent>

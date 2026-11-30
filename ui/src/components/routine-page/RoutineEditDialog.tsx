@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { deriveInitials } from "@/components/Identity";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { RoutinePageAgent, RoutinePageProject, RoutinePerson } from "./RoutinePage";
 import { WEBHOOK_HEALTH_LABELS, webhookHealth, webhookTitle } from "./routine-summary";
@@ -119,6 +120,7 @@ export function RoutineEditDialog({
   onRestoreWebhook,
   children,
 }: RoutineEditDialogProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(initial);
   const [secretsOpen, setSecretsOpen] = useState(() => Object.keys(initial.env ?? {}).length > 0);
   const [scheduleValid, setScheduleValid] = useState(true);
@@ -190,9 +192,9 @@ export function RoutineEditDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
       <DialogContent className="flex max-h-(--sz-calc-18) flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
         <DialogHeader className="px-6 pb-4 pt-6">
-          <DialogTitle>{mode === "create" ? "New routine" : "Edit routine"}</DialogTitle>
+          <DialogTitle>{mode === "create" ? t("common.newRoutine") : t("common.editRoutine")}</DialogTitle>
           <DialogDescription className="sr-only">
-            {mode === "create" ? "Describe the work, then choose who does it and when." : "Change what this routine does, who does it, and when."}
+            {mode === "create" ? t("common.newRoutineDescription") : t("common.editRoutineDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -205,18 +207,18 @@ export function RoutineEditDialog({
           }}
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor={titleId}>Title</Label>
+            <Label htmlFor={titleId}>{t("common.title")}</Label>
             <Input
               id={titleId}
               value={draft.title}
               autoFocus={mode === "create"}
-              placeholder="Send the weekly digest"
+              placeholder={t("common.routineWeeklyDigestExample")}
               onChange={(event) => patch({ title: event.target.value })}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Instructions</Label>
+            <Label>{t("common.instructions")}</Label>
             {/* The frame owns the border and the drag handle; the editor scrolls inside it. */}
             <div
               className="h-48 min-h-32 resize-y overflow-y-auto rounded-md border border-border px-3 py-2 focus-within:border-ring"
@@ -227,7 +229,7 @@ export function RoutineEditDialog({
             <MarkdownEditor
               ref={editorRef}
               bordered={false}
-              ariaLabel="Instructions"
+              ariaLabel={t("common.instructions")}
               value={draft.description}
               onChange={(description) => patch({ description })}
               placeholder="What should the agent do each time? Type / for skills and routines, @ to mention, {{name}} to ask for a value."
@@ -248,7 +250,7 @@ export function RoutineEditDialog({
           />
 
           <div className="flex flex-col gap-2">
-            <Label>Repeats</Label>
+            <Label>{t("common.routineRepeats")}</Label>
             {draft.schedule ? (
               <div className="flex flex-col gap-3">
                 <ScheduleEditor
@@ -265,7 +267,7 @@ export function RoutineEditDialog({
                         setDraft((current) => (current.schedule ? { ...current, schedule: { ...current.schedule, timezone } } : current))
                       }
                     >
-                      <SelectTrigger className="w-48" aria-label="Time zone">
+                      <SelectTrigger className="w-48" aria-label={t("common.timeZone")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -286,7 +288,7 @@ export function RoutineEditDialog({
                     patch({ schedule: null });
                   }}
                 >
-                  Remove schedule
+                  {t("common.removeRoutineSchedule")}
                 </Button>
               </div>
             ) : (
@@ -298,7 +300,7 @@ export function RoutineEditDialog({
                 onClick={() => patch({ schedule: { cronExpression: "0 9 * * 1-5", timezone: localTimezone() } })}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add schedule
+                {t("common.addSchedule")}
               </Button>
             )}
           </div>
@@ -357,11 +359,11 @@ export function RoutineEditDialog({
 
           <div className="flex max-w-xs flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Default agent</Label>
+              <Label>{t("common.defaultAgent")}</Label>
               <InlineEntitySelector
                 value={draft.assigneeAgentId}
                 options={agents.map((agent) => ({ id: agent.id, label: agent.name }))}
-                placeholder="Choose an agent"
+                placeholder={t("common.chooseAnAgent")}
                 noneLabel="No default agent"
                 searchPlaceholder="Search agents…"
                 emptyMessage="No agents found."
@@ -376,7 +378,7 @@ export function RoutineEditDialog({
                       <span className="truncate">{agent.name}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Choose an agent</span>
+                    <span className="text-muted-foreground">{t("common.chooseAnAgent")}</span>
                   );
                 }}
                 renderOption={(option) => {
@@ -392,7 +394,7 @@ export function RoutineEditDialog({
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Project</Label>
+              <Label>{t("common.project")}</Label>
               <InlineEntitySelector
                 value={draft.projectId}
                 options={projects.map((project) => ({ id: project.id, label: project.name }))}
@@ -490,7 +492,7 @@ export function RoutineEditDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Secrets</Label>
+            <Label>{t("common.secrets")}</Label>
             {secretsOpen ? (
               <EnvironmentVariablesEditor
                 ref={secretsRef}
@@ -531,11 +533,11 @@ export function RoutineEditDialog({
             </>
           ) : (
             <>
-              <Button variant="ghost" onClick={requestClose} disabled={saving}>Cancel</Button>
+              <Button variant="ghost" onClick={requestClose} disabled={saving}>{t("common.cancel")}</Button>
               <div className="flex min-w-0 items-center gap-3">
                 {error ? <p className="min-w-0 text-sm text-destructive" role="alert">{error}</p> : null}
                 <Button type="submit" form={`${titleId}-form`} disabled={!canSave}>
-                  {saving ? "Saving…" : mode === "create" ? "Create routine" : "Save changes"}
+                  {saving ? t("common.saving") : mode === "create" ? t("common.createRoutine") : t("common.saveChanges")}
                 </Button>
               </div>
             </>

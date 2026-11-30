@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCompany } from "../context/CompanyContext";
@@ -34,6 +35,7 @@ import {
 } from "lucide-react";
 
 export function Companies() {
+  const { t: uiT } = useUiTranslation();
   const {
     companies,
     selectedCompanyId,
@@ -91,7 +93,7 @@ export function Companies() {
   });
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Organizations" }]);
+    setBreadcrumbs([{ label: "Organizations", labelKey: "common.organizations" }]);
   }, [setBreadcrumbs]);
 
   function startEdit(companyId: string, currentName: string) {
@@ -114,16 +116,14 @@ export function Companies() {
       <div className="flex items-center justify-end">
         {isCloud ? null : (
           <Button size="sm" onClick={() => openOnboarding()}>
-            <Plus className="h-3.5 w-3.5 mr-1.5" />
-            New Organization
-          </Button>
+            <Plus className="h-3.5 w-3.5 mr-1.5" />{uiT("messages.newOrganization_4876e64736")}</Button>
         )}
       </div>
 
       <div className="min-h-6">
-        {loading && <p className="text-sm text-muted-foreground">Loading organizations...</p>}
+        {loading && <p className="text-sm text-muted-foreground">{uiT("messages.loadingOrganizations_a47e333dbd")}</p>}
         {error ? (
-          <QueryErrorState size="inline" error={error} action="load organizations" onRetry={() => void retryCompanies()} />
+          <QueryErrorState size="inline" error={error} action={uiT("messages.loadOrganizations_9fe9c4f42b")} onRetry={() => void retryCompanies()} />
         ) : null}
       </div>
 
@@ -239,26 +239,20 @@ export function Companies() {
                       <DropdownMenuItem
                         onClick={() => startEdit(company.id, company.name)}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Rename
-                      </DropdownMenuItem>
+                        <Pencil className="h-3.5 w-3.5" />{uiT("common.rename")}</DropdownMenuItem>
                       {company.status === "archived" && (
                         <DropdownMenuItem
                           disabled={unarchiveMutation.isPending}
                           onClick={() => unarchiveMutation.mutate(company.id)}
                         >
-                          <ArchiveRestore className="h-3.5 w-3.5" />
-                          Unarchive
-                        </DropdownMenuItem>
+                          <ArchiveRestore className="h-3.5 w-3.5" />{uiT("common.unarchive")}</DropdownMenuItem>
                       )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         variant="destructive"
                         onClick={() => setConfirmDeleteId(company.id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete Organization
-                      </DropdownMenuItem>
+                        <Trash2 className="h-3.5 w-3.5" />{uiT("messages.deleteOrganization_54b2edc724")}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -269,13 +263,13 @@ export function Companies() {
                 <div className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" />
                   <span>
-                    {agentCount} {agentCount === 1 ? "agent" : "agents"}
+                    {agentCount} {agentCount === 1 ? uiT("messages.agent_d4f0bc5a29") : uiT("messages.agents_8c70b25cbb")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CircleDot className="h-3.5 w-3.5" />
                   <span>
-                    {issueCount} {issueCount === 1 ? "task" : "tasks"}
+                    {issueCount} {issueCount === 1 ? uiT("messages.task_0ebb429fa8") : uiT("messages.tasks_085154084c")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 tabular-nums">
@@ -284,12 +278,12 @@ export function Companies() {
                     {formatCents(company.spentMonthlyCents)}
                     {company.budgetMonthlyCents > 0
                       ? <> / {formatCents(company.budgetMonthlyCents)} <span className="text-xs">({budgetPct}%)</span></>
-                      : <span className="text-xs ml-1">Unlimited budget</span>}
+                      : <span className="text-xs ml-1">{uiT("messages.unlimitedBudget_3c7719943f")}</span>}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 ml-auto">
                   <Calendar className="h-3.5 w-3.5" />
-                  <span>Created {relativeTime(company.createdAt)}</span>
+                  <span>{uiT("common.created")}{" "}{relativeTime(company.createdAt)}</span>
                 </div>
               </div>
 
@@ -299,25 +293,21 @@ export function Companies() {
                   className="mt-4 flex items-center justify-between bg-destructive/5 border border-destructive/20 rounded-md px-4 py-3"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <p className="text-sm text-destructive font-medium">
-                    Delete this organization and all its data? This cannot be undone.
-                  </p>
+                  <p className="text-sm text-destructive font-medium">{uiT("messages.deleteThisOrganizationAnd_6287a8fc9d")}</p>
                   <div className="flex items-center gap-2 ml-4 shrink-0">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setConfirmDeleteId(null)}
                       disabled={deleteMutation.isPending}
-                    >
-                      Cancel
-                    </Button>
+                    >{uiT("common.cancel")}</Button>
                     <Button
                       variant="destructive"
                       size="sm"
                       onClick={() => deleteMutation.mutate(company.id)}
                       disabled={deleteMutation.isPending}
                     >
-                      {deleteMutation.isPending ? "Deleting…" : "Delete"}
+                      {deleteMutation.isPending ? uiT("common.deleting_43b589") : uiT("common.delete")}
                     </Button>
                   </div>
                 </div>

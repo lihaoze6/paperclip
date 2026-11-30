@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { executionWorkspacesApi } from "@/api/execution-workspaces";
 import { useCompany } from "@/context/CompanyContext";
@@ -32,7 +33,7 @@ function workspaceLookupGate(view: QueryViewState<unknown>, companiesLoading: bo
       <QueryErrorState
         size="page"
         error={view.error}
-        action="open this workspace"
+        action={t("messages.openThisWorkspace_df6308b190")}
         onRetry={view.retry}
         retrying={view.isFetching}
       />

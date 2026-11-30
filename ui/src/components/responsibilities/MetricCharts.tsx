@@ -18,6 +18,7 @@ import {
 } from "@/lib/metric-charts";
 import { RESPONSIBILITY_HEALTH_TEXT_VAR } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/i18n";
 
 /**
  * Small charts for a responsibility's metrics, drawn as inline SVG with
@@ -46,6 +47,7 @@ function percent(share: number) {
 
 /** The readings as a table, for screen readers. */
 function ReadingsTable({ metric }: { metric: ChartMetric & Pick<ResponsibilityMetricView, "title"> }) {
+  const { t } = useTranslation();
   if (metric.readings.length === 0) return null;
   return (
     <table className="sr-only">
@@ -53,7 +55,7 @@ function ReadingsTable({ metric }: { metric: ChartMetric & Pick<ResponsibilityMe
       <thead>
         <tr>
           <th scope="col">{metric.period === "week" ? "Week of" : "Read on"}</th>
-          <th scope="col">Value</th>
+          <th scope="col">{t("common.value")}</th>
         </tr>
       </thead>
       <tbody>

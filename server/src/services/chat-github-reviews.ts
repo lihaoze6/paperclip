@@ -1419,7 +1419,7 @@ export function githubChatReviewService(db: Db, fetchImpl = fetch) {
                 app?: { id?: number };
               }>;
             }>(
-              `/commits/${review.headSha}/check-runs?check_name=Paperclip%20Review&per_page=100`,
+              `/commits/${review.headSha}/check-runs?check_name=Workturn%20Review&per_page=100`,
             );
             const check = checks.check_runs.find(
               (item) =>

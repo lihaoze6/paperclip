@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
@@ -31,6 +32,7 @@ import { describeError } from "@/api/errors";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 
 export function GatewaysList() {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
@@ -42,7 +44,7 @@ export function GatewaysList() {
   useEffect(() => {
     setBreadcrumbs([
       { label: "Plugins", href: "/apps" },
-      { label: "Gateways" },
+      { label: "Gateways", labelKey: "messages.gateways_9e4635769f" },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -109,14 +111,14 @@ export function GatewaysList() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the gateway",
+        title: "Couldn't update the gateway", titleKey: "messages.couldnTUpdateThe_539a9ea1ac",
         body: describeError(error).body,
         tone: "error",
       }),
   });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage gateways.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_3ae455c08f")}</div>;
   }
 
   const gateways = gatewaysQuery.data?.gateways ?? [];
@@ -135,11 +137,8 @@ export function GatewaysList() {
   return (
     <div className="max-w-5xl space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Apps</h1>
-        <p className="text-sm text-muted-foreground">
-          A gateway is one safe MCP endpoint that exposes only the apps you assign. Hand it to a client
-          like Cursor or Claude Desktop.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{uiT("common.apps")}</h1>
+        <p className="text-sm text-muted-foreground">{uiT("messages.aGatewayIsOne_9f0042a3aa")}</p>
       </header>
 
       {gatewaysQuery.isLoading || gatewaysView.kind === "reconnecting" ? (
@@ -150,7 +149,7 @@ export function GatewaysList() {
       ) : gatewaysView.kind === "error" ? (
         <QueryErrorState
           error={gatewaysQuery.error}
-          action="load gateways"
+          action={uiT("messages.loadGateways_7ede726f46")}
           onRetry={gatewaysView.retry}
           retrying={gatewaysView.isFetching}
         />
@@ -158,21 +157,19 @@ export function GatewaysList() {
         <EmptyGateways onCreate={() => setCreating(true)} />
       ) : (
         <div className="space-y-4 pt-1">
-          <div data-canonical-toolbar="gateways" role="toolbar" aria-label="Gateway controls" className="flex flex-wrap items-center justify-between gap-3">
+          <div data-canonical-toolbar="gateways" role="toolbar" aria-label={uiT("messages.gatewayControls_653b19e8c7")} className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-sm">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by name, app, or owner"
+                placeholder={uiT("messages.searchByNameApp_aa94f2364c")}
                 className="pl-9"
-                aria-label="Search gateways"
+                aria-label={uiT("messages.searchGateways_774e93aa11")}
               />
             </div>
             <Button data-toolbar-primary className="ml-auto" onClick={() => setCreating(true)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              New gateway
-            </Button>
+              <Plus className="mr-1.5 h-4 w-4" />{uiT("messages.newGateway_9dff4bab33")}</Button>
           </div>
 
           {(() => {
@@ -202,12 +199,11 @@ export function GatewaysList() {
                 disabled={toggleMutation.isPending}
                 onClick={(event) => event.stopPropagation()}
                 onCheckedChange={() => toggleMutation.mutate({ gateway })}
-                aria-label={`Turn ${gateway.name} ${isGatewayOn(gateway) ? "off" : "on"}`}
+                aria-label={uiT("messages.turn_0803f73ad5", { value0: gateway.name, value1: isGatewayOn(gateway) ? "off" : "on" })}
               />
             );
             const empty = (
-              <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                No gateways match “{search.trim()}”.
+              <div className="px-4 py-8 text-center text-sm text-muted-foreground">{uiT("messages.noGatewaysMatch_8dbfb6c1a5")}{search.trim()}”.
               </div>
             );
             return (
@@ -217,12 +213,12 @@ export function GatewaysList() {
                   <table className="w-full min-w-(--sz-40rem) text-sm">
                     <thead>
                       <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                        <th className="whitespace-nowrap px-4 py-2.5">Gateway</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Scope</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Apps</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Tokens</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Last used</th>
-                        <th className="whitespace-nowrap px-4 py-2.5 text-right">On</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{uiT("messages.gateway_41ed529216")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{uiT("common.scope")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{uiT("common.apps")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{uiT("common.tokens")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{uiT("common.lastUsed")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5 text-right">{uiT("common.on")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -239,7 +235,7 @@ export function GatewaysList() {
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{scope}</td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{appsLabel}</td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-                            {active} active{expiring > 0 ? ` · ${expiring} expiring` : ""}
+                            {active}{" "}{uiT("messages.active_9687961165")}{expiring > 0 ? (" " + uiT("messages.expiring_512caa5909", { value0: expiring })) : ""}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                             {lastUsed ? <RelativeTime value={lastUsed} /> : "—"}
@@ -274,14 +270,14 @@ export function GatewaysList() {
                         <div className="shrink-0">{toggle(gateway)}</div>
                       </div>
                       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        <MobileField label="Scope" value={scope} />
-                        <MobileField label="Apps" value={appsLabel} />
+                        <MobileField label={uiT("common.scope")} value={scope} />
+                        <MobileField label={uiT("common.apps")} value={appsLabel} />
                         <MobileField
-                          label="Tokens"
+                          label={uiT("common.tokens")}
                           value={`${active} active${expiring > 0 ? ` · ${expiring} expiring` : ""}`}
                         />
                         <MobileField
-                          label="Last used"
+                          label={uiT("common.lastUsed")}
                           value={lastUsed ? <RelativeTime value={lastUsed} /> : "—"}
                         />
                       </dl>
@@ -296,11 +292,8 @@ export function GatewaysList() {
           })()}
 
           <div className="rounded-lg border border-border bg-muted/30 px-4 py-3">
-            <div className="text-sm font-semibold text-foreground">Why a gateway?</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              You pick which apps go through it, who can use it, and how. Revoke the token, the whole
-              gateway goes silent — no app-by-app cleanup.
-            </p>
+            <div className="text-sm font-semibold text-foreground">{uiT("messages.whyAGateway_3918f1693a")}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.youPickWhichApps_7c2598f1a6")}</p>
           </div>
         </div>
       )}
@@ -316,7 +309,7 @@ export function GatewaysList() {
 }
 
 /** One label:value pair inside a mobile stacked card. */
-function MobileField({ label, value }: { label: string; value: ReactNode }) {
+function MobileField({ label, value }: { label: string; labelKey?: string; value: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{label}</dt>
@@ -326,17 +319,13 @@ function MobileField({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function EmptyGateways({ onCreate }: { onCreate: () => void }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-      <h2 className="text-lg font-semibold text-foreground">No gateways yet</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-        Group your connected apps into one safe endpoint you can hand to a client, then revoke it in one
-        move.
-      </p>
+      <h2 className="text-lg font-semibold text-foreground">{uiT("messages.noGatewaysYet_b7cc13ba88")}</h2>
+      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{uiT("messages.groupYourConnectedApps_17f06094e5")}</p>
       <Button className="mt-5" onClick={onCreate}>
-        <Plus className="mr-1.5 h-4 w-4" />
-        New gateway
-      </Button>
+        <Plus className="mr-1.5 h-4 w-4" />{uiT("messages.newGateway_9dff4bab33")}</Button>
     </div>
   );
 }

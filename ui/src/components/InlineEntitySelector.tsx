@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Search, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -98,6 +100,7 @@ export const InlineEntitySelector = forwardRef<HTMLButtonElement, InlineEntitySe
     },
     ref,
   ) {
+  const { t: uiT } = useUiTranslation();
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -227,7 +230,7 @@ export const InlineEntitySelector = forwardRef<HTMLButtonElement, InlineEntitySe
             <button
               type="button"
               className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-              aria-label="Close selector"
+              aria-label={uiT("messages.closeSelector_74de5f1da8")}
               onClick={() => {
                 shouldPreventCloseAutoFocusRef.current = true;
                 setOpen(false);
@@ -303,7 +306,7 @@ export const InlineEntitySelector = forwardRef<HTMLButtonElement, InlineEntitySe
                     onMouseEnter={() => setHighlightedIndexValue(index)}
                     onClick={() => commitSelection(index, true)}
                   >
-                    {renderOption ? renderOption(option, isSelected) : <span className="truncate">{option.label}</span>}
+                    {renderOption ? renderOption(option, isSelected) : <span className="truncate">{localizedLabel(option)}</span>}
                     <Check className={cn("ml-auto h-3.5 w-3.5 text-muted-foreground", isSelected ? "opacity-100" : "opacity-0")} />
                   </button>
                 );

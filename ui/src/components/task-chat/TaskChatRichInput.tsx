@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2 } from "lucide-react";
 import {
@@ -41,11 +43,12 @@ export function TaskChatRichInput({
   showImageAttachControls = false,
   questionAnswer = false,
 }: TaskChatRichInputProps) {
+  const { t: uiT } = useUiTranslation();
   const editorRef = useRef<MarkdownEditorRef>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadCountRef = useRef(0);
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadError, setUploadError, renderUploadErrorText] = useLocalizedTextState<string | null>(null);
 
   useEffect(() => {
     if (!autoFocus) return;
@@ -66,11 +69,7 @@ export function TaskChatRichInput({
     try {
       return await imageUploadHandler(file);
     } catch (error) {
-      setUploadError(
-        error instanceof Error
-          ? error.message
-          : "The image could not be uploaded.",
-      );
+      setUploadError.fromSource((error instanceof Error ? { value: error.message } : { value: "The image could not be uploaded.", key: "messages.theImageCouldNot_323e3faa20" }));
       throw error;
     } finally {
       uploadCountRef.current = Math.max(0, uploadCountRef.current - 1);
@@ -134,15 +133,13 @@ export function TaskChatRichInput({
               <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <ImagePlus aria-hidden className="h-3.5 w-3.5" />
-            )}
-            Attach image
-          </Button>
-          <span>or drop/paste an image into the note</span>
+            )}{uiT("messages.attachImage_2eacc5e027")}</Button>
+          <span>{uiT("messages.orDropPasteAn_91c413d378")}</span>
         </div>
       ) : null}
       {uploadError ? (
         <p className="mt-1 text-xs text-destructive" role="alert">
-          {uploadError}
+          {renderUploadErrorText(uploadError)}
         </p>
       ) : null}
     </div>

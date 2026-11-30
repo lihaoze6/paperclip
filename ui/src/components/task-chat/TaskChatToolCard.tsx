@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useTaskChatExpansion } from "./expansion-state";
 import { cn } from "@/lib/utils";
 import {
@@ -17,6 +18,8 @@ import { ProviderToolIcon, useProviderToolIcons } from "@/components/ProviderToo
 import type { ToolCallProgressSnapshot } from "@paperclipai/shared";
 import { TaskChatToolProgress, useToolCallProgress } from "./tool-call-progress";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 const STATUS_ICON = {
   pending: { Icon: Loader2, spin: false, tone: "text-muted-foreground" },
@@ -56,6 +59,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
   /** A fixed progress state (stories); otherwise a running call's live progress is shown. */
   progress?: ToolCallProgressSnapshot | null;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const { Icon, spin, tone } = STATUS_ICON[item.status];
   const liveProgress = useToolCallProgress(item);
   // Progress belongs to the running call only; a finished row drops it.
@@ -134,9 +138,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
             aria-hidden
           />
           {item.status === "interrupted" ? (
-            <span className="text-(length:--text-micro) text-muted-foreground">
-              Interrupted
-            </span>
+            <span className="text-(length:--text-micro) text-muted-foreground">{uiT("messages.interrupted_132d124d6b")}</span>
           ) : null}
         </span>
       </button>
@@ -165,7 +167,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
             data-testid="task-chat-tool-change-summary"
           >
             <div className="flex min-w-0 items-center gap-2 text-(length:--text-micro) text-muted-foreground">
-              <span className="shrink-0">Changed</span>
+              <span className="shrink-0">{uiT("common.changed")}</span>
               {item.diff.path ? (
                 <span className="min-w-0 truncate font-mono text-foreground">
                   {item.diff.path}

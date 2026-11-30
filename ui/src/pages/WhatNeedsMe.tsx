@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useCoordinatorWorkspaceEnabled } from "../hooks/useCoordinatorWorkspaceEnabled";
@@ -58,6 +59,8 @@ import { DecisionQueueRail } from "../components/DecisionQueueRail";
 import { DecisionDateChips, type AttentionCustomRange } from "../components/DecisionDateChips";
 import { DecisionResolver } from "../components/DecisionResolver";
 import { IssueGroupHeader } from "../components/IssueGroupHeader";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 // Incremental rendering (PAP-13784, same pattern as IssuesList): the feed is
 // uncapped, so mounting every row up front makes the page slow to paint and
@@ -98,6 +101,7 @@ export function WhatNeedsMe() {
 }
 
 function ClassicWhatNeedsMe() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   // The signed-in person; it keys every list so an account switch never shows
   // the previous person's cards (PAP-749 plan §1).
@@ -171,7 +175,7 @@ function ClassicWhatNeedsMe() {
   );
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Decisions" }]);
+    setBreadcrumbs([{ label: "Decisions", labelKey: "common.decisions" }]);
   }, [setBreadcrumbs]);
 
   // Re-hydrate per-company preferences when the company changes.
@@ -575,7 +579,7 @@ function ClassicWhatNeedsMe() {
   }, [handleDismiss, keyboardItems, navigate, selectedAttentionId]);
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">{uiT("common.selectAnOrganizationFirst")}</p>;
   }
 
   // Keep a loaded feed on screen through a failed refetch; only a real
@@ -588,7 +592,7 @@ function ClassicWhatNeedsMe() {
       <QueryErrorState
         size="page"
         error={feedView.error}
-        action="load your decisions"
+        action={uiT("messages.loadYourDecisions_c769ec801c")}
         onRetry={feedView.retry}
         retrying={feedView.isFetching}
       />
@@ -808,14 +812,12 @@ function ClassicWhatNeedsMe() {
 
           {agingItems.length > 0 && (
             <Curtain
-              label="Aging"
+              label={uiT("messages.aging_90dd095da6")}
               count={agingItems.length}
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
-              <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the desk. Keep any you still want surfaced.
-              </p>
+              <p className="text-xs text-muted-foreground">{uiT("messages.idlePast_ed89ccf7bd")}{" "}{ATTENTION_AGING_DAYS}{" "}{uiT("messages.daysKeptOffThe_4282ad7bff")}</p>
               {agingItems.map((item) => (
                 <AgingItemRow
                   key={item.id}
@@ -840,13 +842,13 @@ function ClassicWhatNeedsMe() {
 
       <div className="space-y-4">
         <Curtain
-          label="Decided"
+          label={uiT("messages.decided_30ba702eee")}
           count={decisionHistoryCount(decidedDecisions?.length)}
           open={decidedOpen}
           onToggle={() => setDecidedOpen((prev) => !prev)}
         >
           {decidedDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading decided decisions…</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.loadingDecidedDecisions_4446219244")}</p>
           ) : (decidedDecisions?.length ?? 0) > 0 ? (
             decidedDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -858,18 +860,18 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No decided decisions.</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.noDecidedDecisions_455204da7d")}</p>
           )}
         </Curtain>
 
         <Curtain
-          label="Expired"
+          label={uiT("common.expired")}
           count={decisionHistoryCount(expiredDecisions?.length)}
           open={expiredOpen}
           onToggle={() => setExpiredOpen((prev) => !prev)}
         >
           {expiredDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading expired decisions…</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.loadingExpiredDecisions_16b6f10a83")}</p>
           ) : (expiredDecisions?.length ?? 0) > 0 ? (
             expiredDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -881,7 +883,7 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No expired decisions.</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.noExpiredDecisions_56b04ba292")}</p>
           )}
         </Curtain>
       </div>
@@ -905,15 +907,16 @@ export function DecisionBundleHeader({
   originIssue: AttentionSubject | null;
   count: number;
 }) {
+  const { t: uiT } = useUiTranslation();
   const noun = count === 1 ? "decision" : "decisions";
   return (
     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-sm border-l-2 border-violet-500/60 bg-violet-500/5 px-3 py-1.5 text-xs">
       <span className="font-semibold text-violet-800 dark:text-violet-200">
-        {agentName ?? "An agent"} proposed {count} {noun}
+        {agentName ?? uiT("messages.anAgent_ea6a03636c")}{" "}{uiT("messages.proposed_81e766d897")}{" "}{count} {noun}
       </span>
       {originIssue && (originIssue.identifier || originIssue.title) && (
         <span className="text-muted-foreground">
-          {"· from "}
+          {(uiT("messages.from_6c534be303") + " ")}
           {originIssue.href ? (
             <a href={originIssue.href} className="hover:underline">
               {originIssue.identifier ?? originIssue.title}
@@ -924,7 +927,7 @@ export function DecisionBundleHeader({
         </span>
       )}
       {title && <span className="text-muted-foreground">· {title}</span>}
-      <span className="text-muted-foreground">· {count} pending</span>
+      <span className="text-muted-foreground">· {count}{" "}{uiT("messages.pending_62a2fed3d6")}</span>
     </div>
   );
 }
@@ -938,6 +941,7 @@ const CAUGHT_UP_TEXT: Record<AttentionPersonalView, string> = {
 };
 
 function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: boolean; view: AttentionPersonalView; snoozedBelow?: boolean }) {
+  const { t: uiT } = useWorkturnTranslation();
   return (
     <div className="rounded-xl border border-dashed border-border py-10 text-center">
       <p className="text-sm font-medium text-foreground">
@@ -946,7 +950,7 @@ function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: bool
           : snoozedBelow ? "No archived cards. Snoozed cards are below." : CAUGHT_UP_TEXT[view]}
       </p>
       {filtered && (
-        <p className="mt-1 text-xs text-muted-foreground">Adjust or clear your search and filters to see the rest.</p>
+        <p className="mt-1 text-xs text-muted-foreground">{uiT("messages.adjustOrClearYour_5040e96352")}</p>
       )}
     </div>
   );

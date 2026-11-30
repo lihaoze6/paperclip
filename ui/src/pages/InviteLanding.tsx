@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AGENT_ADAPTER_TYPES } from "@paperclipai/shared";
@@ -17,6 +18,8 @@ import { clearPendingInviteToken, rememberPendingInviteToken } from "../lib/invi
 import { queryKeys } from "../lib/queryKeys";
 import { cn, formatDate } from "../lib/utils";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 type AuthMode = "sign_in" | "sign_up";
 type AuthFeedback = { tone: "error" | "info"; message: string };
@@ -94,7 +97,7 @@ function mapInviteAuthFeedback(
     return {
       tone: "error",
       message:
-        "That email and password did not match an existing Paperclip account. Check both fields, or create an account first if you are new here.",
+        "That email and password did not match an existing Workturn account. Check both fields, or create an account first if you are new here.",
     };
   }
 
@@ -102,7 +105,7 @@ function mapInviteAuthFeedback(
     return {
       tone: "error",
       message:
-        "That email and password did not match an existing Paperclip account. Check both fields, or create an account first if you are new here.",
+        "That email and password did not match an existing Workturn account. Check both fields, or create an account first if you are new here.",
     };
   }
 
@@ -169,6 +172,7 @@ function AwaitingJoinApprovalPanel({
   claimApiKeyPath = null,
   onboardingTextUrl = null,
 }: AwaitingJoinApprovalPanelProps) {
+  const { t: uiT } = useUiTranslation();
   const approverLabel = invitedByUserName ?? "An organization admin";
 
   return (
@@ -180,28 +184,22 @@ function AwaitingJoinApprovalPanel({
             companyLogoUrl={companyLogoUrl}
             className="h-12 w-12 border border-zinc-800 rounded-none"
           />
-          <h1 className="text-lg font-semibold">Request to join {companyDisplayName}</h1>
+          <h1 className="text-lg font-semibold">{uiT("messages.requestToJoin_dc80ecbe94")}{" "}{companyDisplayName}</h1>
         </div>
         <div className="mt-4 space-y-3">
-          <p className="text-sm text-zinc-400">
-            Your request is still awaiting approval. {approverLabel} must approve your request to join.
-          </p>
+          <p className="text-sm text-zinc-400">{uiT("messages.yourRequestIsStill_b34ccff487")}{" "}{approverLabel}{" "}{uiT("messages.mustApproveYourRequest_ece15e11e5")}</p>
           <div className="border border-zinc-800 p-3">
-            <p className="text-xs text-zinc-500 mb-1">Approval page</p>
-            <p className="text-sm text-zinc-200">Settings → Members</p>
+            <p className="text-xs text-zinc-500 mb-1">{uiT("messages.approvalPage_ea630b3133")}</p>
+            <p className="text-sm text-zinc-200">{uiT("messages.settingsMembers_790e2ba9f1")}</p>
           </div>
-          <p className="text-sm text-zinc-400">
-            Ask them to visit <span className="text-zinc-200">Settings → Members</span> to approve your request.
-          </p>
-          <p className="text-xs text-zinc-500">
-            Refresh this page after you've been approved — you'll be redirected automatically.
-          </p>
+          <p className="text-sm text-zinc-400">{uiT("messages.askThemToVisit_1806bd3563")}{" "}<span className="text-zinc-200">{uiT("messages.settingsMembers_790e2ba9f1")}</span>{" "}{uiT("messages.toApproveYourRequest_77bd5c9a9c")}</p>
+          <p className="text-xs text-zinc-500">{uiT("messages.refreshThisPageAfter_202163eb35")}</p>
         </div>
         {claimSecret && claimApiKeyPath ? (
           <div className="mt-4 space-y-1 border border-zinc-800 p-3 text-xs text-zinc-400">
-            <div className="text-zinc-200">Claim secret</div>
+            <div className="text-zinc-200">{uiT("messages.claimSecret_97a5b1cdc7")}</div>
             <div className={cn("font-mono break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{claimSecret}</div>
-            <div className="font-mono break-all">POST {claimApiKeyPath}</div>
+            <div className="font-mono break-all">{uiT("messages.post_9aee6b1bcd")}{" "}{claimApiKeyPath}</div>
           </div>
         ) : null}
         {onboardingTextUrl ? (
@@ -215,6 +213,7 @@ function AwaitingJoinApprovalPanel({
 }
 
 export function InviteLandingPage() {
+  const { t: uiT } = useWorkturnTranslation();
   const harnessPolicy = useCloudHarnessPolicy();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -303,7 +302,7 @@ export function InviteLandingPage() {
     Boolean(invite?.companyId) &&
     companyList.some((company) => company.id === invite?.companyId);
   const companyName = invite?.companyName?.trim() || null;
-  const companyDisplayName = companyName || "this Paperclip company";
+  const companyDisplayName = companyName || "this Workturn company";
   const companyLogoUrl = invite?.companyLogoUrl?.trim() || null;
   const invitedByUserName = invite?.invitedByUserName?.trim() || null;
   const inviteMessage = invite?.inviteMessage?.trim() || null;
@@ -446,25 +445,23 @@ export function InviteLandingPage() {
   }, [invite, isCurrentMember, sessionQuery.data, showsAgentForm]);
 
   if (!token) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Invalid invite token.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">{uiT("messages.invalidInviteToken_693f63a66d")}</div>;
   }
 
   if (inviteQuery.isLoading || healthQuery.isLoading || sessionQuery.isLoading) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Loading invite...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{uiT("messages.loadingInvite_49b650f67e")}</div>;
   }
 
   if (isCheckingExistingMembership) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Checking your access...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{uiT("messages.checkingYourAccess_1cc593f956")}</div>;
   }
 
   if (inviteQuery.error || !invite) {
     return (
       <div className="mx-auto max-w-xl py-10">
         <div className="border border-border bg-card p-6" data-testid="invite-error">
-          <h1 className="text-lg font-semibold">Invite not available</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            This invite may be expired, revoked, or already used.
-          </p>
+          <h1 className="text-lg font-semibold">{uiT("messages.inviteNotAvailable_87b8d3c003")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.thisInviteMayBe_0ef1443002")}</p>
         </div>
       </div>
     );
@@ -475,7 +472,7 @@ export function InviteLandingPage() {
     inviteJoinRequestType === "human" &&
     isCurrentMember
   ) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Opening organization...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{uiT("messages.openingOrganization_3a2a1b1600")}</div>;
   }
 
   if (inviteJoinRequestStatus === "pending_approval" && !canCompleteAcceptedHumanInvite) {
@@ -492,11 +489,11 @@ export function InviteLandingPage() {
     return (
       <div className="mx-auto max-w-xl py-10">
         <div className="border border-border bg-card p-6" data-testid="invite-error">
-          <h1 className="text-lg font-semibold">Invite not available</h1>
+          <h1 className="text-lg font-semibold">{uiT("messages.inviteNotAvailable_87b8d3c003")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {inviteJoinRequestStatus === "rejected"
-              ? "This join request was not approved."
-              : "This invite has already been used."}
+              ? uiT("messages.thisJoinRequestWas_8e9d16f27b")
+              : uiT("messages.thisInviteHasAlready_27a740b212")}
           </p>
         </div>
       </div>
@@ -507,10 +504,10 @@ export function InviteLandingPage() {
     return (
       <div className="min-h-screen bg-zinc-950 px-6 py-12 text-zinc-100">
         <div className="mx-auto max-w-md border border-zinc-800 bg-zinc-950 p-6">
-          <h1 className="text-lg font-semibold">Bootstrap complete</h1>
+          <h1 className="text-lg font-semibold">{uiT("messages.bootstrapComplete_51f233e323")}</h1>
           <div className="mt-4">
             <Button asChild className="rounded-none">
-              <Link to="/">Open board</Link>
+              <Link to="/">{uiT("messages.openBoard_673ae8242d")}</Link>
             </Button>
           </div>
         </div>
@@ -539,11 +536,11 @@ export function InviteLandingPage() {
                 companyLogoUrl={companyLogoUrl}
                 className="h-12 w-12 border border-zinc-800 rounded-none"
               />
-              <h1 className="text-lg font-semibold">You joined the organization</h1>
+              <h1 className="text-lg font-semibold">{uiT("messages.youJoinedTheOrganization_f7f8d22c13")}</h1>
             </div>
             <div className="mt-4">
               <Button asChild className="w-full rounded-none">
-                <Link to="/">Open board</Link>
+                <Link to="/">{uiT("messages.openBoard_673ae8242d")}</Link>
               </Button>
             </div>
           </div>
@@ -573,53 +570,50 @@ export function InviteLandingPage() {
                 className="h-16 w-16 rounded-none border border-zinc-800"
               />
               <div className="min-w-0">
-                <p className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">
-                  You&apos;ve been invited to join Paperclip
-                </p>
+                <p className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{uiT("messages.youVeBeenInvited_4ec1c2d371")}</p>
                 <h1 className="mt-2 text-2xl font-semibold">
-                  {invite.inviteType === "bootstrap_ceo" ? "Set up Paperclip" : `Join ${companyDisplayName}`}
+                  {invite.inviteType === "bootstrap_ceo" ? uiT("messages.setUpPaperclip_dda1351351") : uiT("messages.join_0b8eeac901", { value0: companyDisplayName })}
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-300">
                   {showsAgentForm
-                    ? "Review the invite details, then submit the agent information below to start the join request."
+                    ? uiT("messages.reviewTheInviteDetails_98fb0b9bb4")
                     : requiresHumanAccount
-                      ? "Create your Paperclip account first. If you already have one, switch to sign in and continue the invite with the same email."
-                      : "Your account is ready. Review the invite details, then accept it to continue."}
+                      ? uiT("messages.createYourPaperclipAccount_9a84bdf60e")
+                      : uiT("messages.yourAccountIsReady_08185f115f")}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="border border-zinc-800 p-3">
-                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">Organization</div>
+                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{uiT("common.organization")}</div>
                 <div className="mt-1 text-sm text-zinc-100">{companyDisplayName}</div>
               </div>
               <div className="border border-zinc-800 p-3">
-                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">Invited by</div>
-                <div className="mt-1 text-sm text-zinc-100">{invitedByUserName ?? "Paperclip board"}</div>
+                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{uiT("messages.invitedBy_c7a6f15607")}</div>
+                <div className="mt-1 text-sm text-zinc-100">{invitedByUserName ?? uiT("messages.paperclipBoard_b3b4656b56")}</div>
               </div>
               <div className="border border-zinc-800 p-3">
-                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">Requested access</div>
+                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{uiT("messages.requestedAccess_8230347520")}</div>
                 <div className="mt-1 text-sm text-zinc-100">
-                  {showsAgentForm ? "Agent join request" : requestedHumanRole ?? "Organization access"}
+                  {showsAgentForm ? uiT("messages.agentJoinRequest_b6d6c8b81e") : requestedHumanRole ?? uiT("messages.organizationAccess_0c44df0fc5")}
                 </div>
               </div>
               <div className="border border-zinc-800 p-3">
-                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">Invite expires</div>
+                <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{uiT("messages.inviteExpires_2a91147eb9")}</div>
                 <div className="mt-1 text-sm text-zinc-100">{formatDate(invite.expiresAt)}</div>
               </div>
             </div>
 
             {inviteMessage ? (
               <div className="border border-amber-500/40 bg-amber-500/10 p-4">
-                <div className="text-xs uppercase tracking-(--tracking-caps) text-amber-200/80">Message from inviter</div>
+                <div className="text-xs uppercase tracking-(--tracking-caps) text-amber-200/80">{uiT("messages.messageFromInviter_7a1ef6877a")}</div>
                 <p className="mt-2 text-sm leading-6 text-amber-50">{inviteMessage}</p>
               </div>
             ) : null}
 
             {sessionQuery.data ? (
-              <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">
-                Signed in as <span className="font-medium">{sessionLabel}</span>.
+              <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">{uiT("messages.signedInAs_abc50e334b")}{" "}<span className="font-medium">{sessionLabel}</span>.
               </div>
             ) : null}
           </section>
@@ -628,13 +622,12 @@ export function InviteLandingPage() {
             {showsAgentForm ? (
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-lg font-semibold">Submit agent details</h2>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    This invite will create an approval request for a new agent in {companyDisplayName}.
+                  <h2 className="text-lg font-semibold">{uiT("messages.submitAgentDetails_aeeee10bc6")}</h2>
+                  <p className="mt-1 text-sm text-zinc-400">{uiT("messages.thisInviteWillCreate_72da1b1fe3")}{" "}{companyDisplayName}.
                   </p>
                 </div>
                 <label className="block text-sm">
-                  <span className="mb-1 block text-zinc-400">Agent name</span>
+                  <span className="mb-1 block text-zinc-400">{uiT("common.agentName")}</span>
                   <input
                     className={fieldClassName}
                     value={agentName}
@@ -642,7 +635,7 @@ export function InviteLandingPage() {
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1 block text-zinc-400">Adapter type</span>
+                  <span className="mb-1 block text-zinc-400">{uiT("common.adapterType")}</span>
                   <select
                     className={fieldClassName}
                     value={selectedAdapterType ?? ""}
@@ -652,13 +645,13 @@ export function InviteLandingPage() {
                     {!selectedAdapterType && <option value="" disabled>No available adapter</option>}
                     {availableJoinAdapterOptions.map((type) => (
                       <option key={type} value={type} disabled={!ENABLED_INVITE_ADAPTERS.has(type)}>
-                        {getAdapterLabel(type)}{!ENABLED_INVITE_ADAPTERS.has(type) ? " (Coming soon)" : ""}
+                        {getAdapterLabel(type)}{!ENABLED_INVITE_ADAPTERS.has(type) ? (" " + uiT("messages.comingSoon_738378cbbb")) : ""}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1 block text-zinc-400">Capabilities</span>
+                  <span className="mb-1 block text-zinc-400">{uiT("common.capabilities")}</span>
                   <textarea
                     className={fieldClassName}
                     rows={4}
@@ -672,19 +665,19 @@ export function InviteLandingPage() {
                   disabled={acceptMutation.isPending || agentName.trim().length === 0 || !selectedAdapterType}
                   onClick={() => acceptMutation.mutate()}
                 >
-                  {acceptMutation.isPending ? "Working..." : joinButtonLabel}
+                  {acceptMutation.isPending ? uiT("messages.working_b93900bded") : joinButtonLabel}
                 </Button>
               </div>
             ) : requiresHumanAccount ? (
               <div className="space-y-5">
                 <div>
                   <h2 className="text-lg font-semibold">
-                    {authMode === "sign_up" ? "Create your account" : "Sign in to continue"}
+                    {authMode === "sign_up" ? uiT("messages.createYourAccount_9e709348f5") : uiT("messages.signInToContinue_607a80121c")}
                   </h2>
                   <p className="mt-1 text-sm text-zinc-400">
                     {authMode === "sign_up"
-                      ? `Start with a Paperclip account. After that, you'll come right back here to accept the invite for ${companyDisplayName}.`
-                      : "Use the Paperclip account that already matches this invite. If you do not have one yet, switch back to create account."}
+                      ? uiT("messages.startWithAPaperclip_4d953bdd54", { value0: companyDisplayName })
+                      : uiT("messages.useThePaperclipAccount_9e2910576d")}
                   </p>
                 </div>
 
@@ -700,9 +693,7 @@ export function InviteLandingPage() {
                       setAuthFeedback(null);
                       setAuthMode("sign_up");
                     }}
-                  >
-                    Create account
-                  </button>
+                  >{uiT("messages.createAccount_798ca2ce18")}</button>
                   <button
                     type="button"
                     className={`${modeButtonBaseClassName} ${
@@ -714,9 +705,7 @@ export function InviteLandingPage() {
                       setAuthFeedback(null);
                       setAuthMode("sign_in");
                     }}
-                  >
-                    I already have an account
-                  </button>
+                  >{uiT("messages.iAlreadyHaveAn_869751325d")}</button>
                 </div>
 
                 <form
@@ -736,7 +725,7 @@ export function InviteLandingPage() {
                 >
                   {authMode === "sign_up" ? (
                     <label className="block text-sm" htmlFor="invite-name">
-                      <span className="mb-1 block text-zinc-400">Name</span>
+                      <span className="mb-1 block text-zinc-400">{uiT("common.name")}</span>
                       <input
                         id="invite-name"
                         name="name"
@@ -756,7 +745,7 @@ export function InviteLandingPage() {
                     </label>
                   ) : null}
                   <label className="block text-sm" htmlFor="invite-email">
-                    <span className="mb-1 block text-zinc-400">Email</span>
+                    <span className="mb-1 block text-zinc-400">{uiT("common.email")}</span>
                     <input
                       id="invite-email"
                       name="email"
@@ -776,7 +765,7 @@ export function InviteLandingPage() {
                     />
                   </label>
                   <label className="block text-sm" htmlFor="invite-password">
-                    <span className="mb-1 block text-zinc-400">Password</span>
+                    <span className="mb-1 block text-zinc-400">{uiT("common.password")}</span>
                     <input
                       id="invite-password"
                       name="password"
@@ -812,17 +801,17 @@ export function InviteLandingPage() {
                     aria-disabled={!authCanSubmit || authMutation.isPending}
                   >
                     {authMutation.isPending
-                      ? "Working..."
+                      ? uiT("messages.working_b93900bded")
                       : authMode === "sign_in"
-                        ? "Sign in and continue"
-                        : "Create account and continue"}
+                        ? uiT("messages.signInAndContinue_a3f73fb56f")
+                        : uiT("messages.createAccountAndContinue_b0864af3c2")}
                   </Button>
                 </form>
 
                 <p className="text-xs leading-5 text-zinc-500">
                   {authMode === "sign_up"
-                    ? "Already signed up before? Use the existing-account option instead so the invite lands on the right Paperclip user."
-                    : "No account yet? Switch back to create account so you can accept the invite with a new login."}
+                    ? uiT("messages.alreadySignedUpBefore_7dca18c04a")
+                    : uiT("messages.noAccountYetSwitch_de9f79965c")}
                 </p>
               </div>
             ) : (
@@ -830,27 +819,25 @@ export function InviteLandingPage() {
                 <div>
                   <h2 className="text-lg font-semibold">
                     {isCurrentMember
-                      ? "Already in this organization"
+                      ? uiT("messages.alreadyInThisOrganization_686ae20cd7")
                       : shouldAutoAcceptHumanInvite
-                      ? "Completing organization access"
+                      ? uiT("messages.completingOrganizationAccess_7b13260b24")
                       : invite.inviteType === "bootstrap_ceo"
-                        ? "Accept bootstrap invite"
-                        : "Accept organization invite"}
+                        ? uiT("messages.acceptBootstrapInvite_fc68c8fe84")
+                        : uiT("messages.acceptOrganizationInvite_6bc7134219")}
                   </h2>
                   <p className="mt-1 text-sm text-zinc-400">
                     {shouldAutoAcceptHumanInvite
-                      ? `Granting your access to ${companyDisplayName}.`
+                      ? uiT("messages.grantingYourAccessTo_26374c4eac", { value0: companyDisplayName })
                       : isCurrentMember
-                      ? `This account already belongs to ${companyDisplayName}.`
-                      : `This will ${
-                          invite.inviteType === "bootstrap_ceo" ? "finish setting up Paperclip" : `grant or complete your access to ${companyDisplayName}`
-                        }.`}
+                      ? uiT("messages.thisAccountAlreadyBelongs_7dcde1a3c0", { value0: companyDisplayName })
+                      : uiT("messages.thisWill_fda227e8d7", { value0: invite.inviteType === "bootstrap_ceo" ? "finish setting up Workturn" : `grant or complete your access to ${companyDisplayName}` })}
                   </p>
                 </div>
                 {error ? <p className="text-xs text-red-400">{error}</p> : null}
                 {shouldAutoAcceptHumanInvite ? (
                   <div className="text-sm text-zinc-400">
-                    {acceptMutation.isPending ? "Submitting request..." : "Finishing sign-in..."}
+                    {acceptMutation.isPending ? uiT("messages.submittingRequest_20eef59e4d") : uiT("messages.finishingSignIn_16c16b0dd1")}
                   </div>
                 ) : (
                   <Button
@@ -866,7 +853,7 @@ export function InviteLandingPage() {
                       acceptMutation.mutate();
                     }}
                   >
-                    {acceptMutation.isPending ? "Working..." : joinButtonLabel}
+                    {acceptMutation.isPending ? uiT("messages.working_b93900bded") : joinButtonLabel}
                   </Button>
                 )}
               </div>

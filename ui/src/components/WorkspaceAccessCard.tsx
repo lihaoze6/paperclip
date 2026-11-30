@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { ExternalLink, Loader2, Play, ScrollText, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,6 +66,7 @@ export function WorkspaceAccessCard({
   onViewLogs: () => void;
   errorMessage?: string | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   const Icon = ACTION_ICONS[access.action.kind];
   const isWaiting = access.action.kind === "wait";
   const handlers: Record<WorkspaceAccessState["action"]["kind"], () => void> = {
@@ -112,17 +115,13 @@ export function WorkspaceAccessCard({
             ) : (
               <Icon className={cn("mr-2 h-4 w-4", isWaiting && "animate-spin")} />
             )}
-            {access.action.label}
+            {localizedLabel(access.action)}
           </Button>
           {access.state === "ready" && !access.handoffAvailable ? (
-            <span className="text-xs text-muted-foreground">
-              Signs in with the snapshot-local credentials captured when this clone was made.
-            </span>
+            <span className="text-xs text-muted-foreground">{uiT("messages.signsInWithThe_96e10c55a7")}</span>
           ) : null}
           {access.state === "ready" && access.handoffAvailable ? (
-            <span className="text-xs text-muted-foreground">
-              Uses a single-use login handoff — no password needed.
-            </span>
+            <span className="text-xs text-muted-foreground">{uiT("messages.usesASingleUse_8df066a182")}</span>
           ) : null}
         </div>
         {errorMessage ? (
@@ -143,7 +142,7 @@ export function WorkspaceAccessCard({
               onClick={handlers[access.secondaryNotice.action.kind]}
             >
               <SecondaryNoticeIcon className="mr-2 h-4 w-4" />
-              {access.secondaryNotice.action.label}
+              {localizedLabel(access.secondaryNotice.action)}
             </Button>
           </div>
         ) : null}

@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -71,13 +73,14 @@ function GitHubHelp({
   label: string;
   children: React.ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`About ${label}`}
+          aria-label={uiT("messages.about_789c133e67", { value0: label })}
           className="inline-flex shrink-0 items-center text-muted-foreground hover:text-foreground"
           onClick={() => setOpen(true)}
         >
@@ -178,6 +181,7 @@ function GitHubPassingScore({
   onChange: (value: GitHubReviewPolicy["ratingThreshold"]) => void;
   onValidityChange?: (valid: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const id = useId();
   const [localText, setLocalText] = useState(String(value ?? 5));
   const text = controlledText ?? localText;
@@ -188,7 +192,7 @@ function GitHubPassingScore({
   useEffect(() => { onValidityChange?.(valid); }, [valid, onValidityChange]);
   return (
     <div className="space-y-3 py-3">
-      <Label htmlFor={id}>Passing score</Label>
+      <Label htmlFor={id}>{uiT("messages.passingScore_6c4400d76f")}</Label>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <Input id={id} type="number" min={1} max={5} step={1} required
@@ -201,25 +205,22 @@ function GitHubPassingScore({
               if (next.trim() && Number.isInteger(score) && score >= 1 && score <= 5)
                 onChange(score as 1 | 2 | 3 | 4 | 5);
             }} />
-          <span className="text-sm text-muted-foreground">out of 5</span>
+          <span className="text-sm text-muted-foreground">{uiT("messages.outOf_8b923af58c")}</span>
         </div>
         <Label className="flex items-center gap-2 text-sm font-normal">
-          <Checkbox aria-label="Report only" checked={value === null}
-            onCheckedChange={(checked) => { setText("5"); onChange(checked === true ? null : 5); }} />
-          Report only
-        </Label>
+          <Checkbox aria-label={uiT("messages.reportOnly_5d49741265")} checked={value === null}
+            onCheckedChange={(checked) => { setText("5"); onChange(checked === true ? null : 5); }} />{uiT("messages.reportOnly_5d49741265")}</Label>
       </div>
-      {!valid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">Enter a whole number from 1 to 5.</p>}
+      {!valid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{uiT("messages.enterAWholeNumber_dc643e3947")}</p>}
       <p id={`${id}-help`} className="text-xs text-muted-foreground">
         {value === null
-          ? "Publishes a neutral check without a score requirement. GitHub can accept neutral checks for merging."
-          : "Paperclip passes the check when a complete review of the latest commit meets this score. Lower scores fail. This does not approve the PR."}
+          ? uiT("messages.publishesANeutralCheck_4fe5945fea")
+          : uiT("messages.paperclipPassesTheCheck_48d10057eb")}
       </p>
-      <p className="text-xs text-muted-foreground">
-        To block merging, require the <strong>Paperclip Review</strong> check from this App in your GitHub branch rules.{" "}
+      <p className="text-xs text-muted-foreground">{uiT("messages.toBlockMergingRequire_c4d246719a")}{" "}<strong>{uiT("messages.paperclipReview_7ab1d8245e")}</strong>{" "}{uiT("messages.checkFromThisApp_85978575fd")}{" "}
         <a className="underline hover:text-foreground"
           href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"
-          target="_blank" rel="noreferrer">Configure on GitHub</a>
+          target="_blank" rel="noreferrer">{uiT("messages.configureOnGithub_106d344277")}</a>
       </p>
     </div>
   );
@@ -244,6 +245,7 @@ export function GitHubPolicyEditor({
   onChange: (policy: GitHubReviewPolicy) => void;
   onValidityChange?: (valid: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const id = useId();
   const automaticMode = useRef<"linked_authors" | "allowed_authors">(
     "linked_authors",
@@ -288,26 +290,19 @@ export function GitHubPolicyEditor({
         <h2
           id={`${id}-github-instructions-heading`}
           className="text-base font-semibold"
-        >
-          Instructions
-        </h2>
+        >{uiT("common.instructions")}</h2>
         <MarkdownEditor
           readOnly={readOnly}
           ariaLabel="Agent instructions"
           contentClassName="min-h-32"
           value={policy.instructions}
-          placeholder="What should this agent do on GitHub?"
+          placeholder={uiT("messages.whatShouldThisAgent_37c931cc25")}
           onChange={(value) => set("instructions", value)}
         />
-        <p className="text-xs text-muted-foreground">
-          Included in every GitHub task. Type / to select a skill for the agent
-          to use.
-        </p>
-        <GitHubSettingsDisclosure title="Event-specific instructions">
+        <p className="text-xs text-muted-foreground">{uiT("messages.includedInEveryGithub_5fd094270b")}</p>
+        <GitHubSettingsDisclosure title={uiT("messages.eventSpecificInstructions_ee76afb2ab")}>
           <div className="grid gap-3 pt-3">
-            <Label htmlFor={`${id}-github-prompt-event`} className="sr-only">
-              Event
-            </Label>
+            <Label htmlFor={`${id}-github-prompt-event`} className="sr-only">{uiT("common.event")}</Label>
             <select
               id={`${id}-github-prompt-event`}
               className={githubSelectClass}
@@ -319,7 +314,7 @@ export function GitHubPolicyEditor({
                   {eventLabels[event]}
                 </option>
               ))}
-              <option value="issue_opened">New issue</option>
+              <option value="issue_opened">{uiT("common.newIssue")}</option>
             </select>
             <MarkdownEditor
               key={prompt}
@@ -340,9 +335,7 @@ export function GitHubPolicyEditor({
                     })
               }
             />
-            <p className="text-xs text-muted-foreground">
-              Added to the main instructions for this event. Type / to select a skill for the agent to use.
-            </p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.addedToTheMain_df8dbb51d6")}</p>
           </div>
         </GitHubSettingsDisclosure>
       </section>
@@ -353,26 +346,21 @@ export function GitHubPolicyEditor({
         <h2
           id={`${id}-github-triggers-heading`}
           className="text-base font-semibold"
-        >
-          When to run
-        </h2>
+        >{uiT("messages.whenToRun_650e508b0e")}</h2>
         <div className="flex items-start gap-3 py-2">
           <AtSign className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">When mentioned</p>
-            <p className="text-xs text-muted-foreground">
-              Authorized people can always @mention this bot.{" "}
+            <p className="text-sm font-medium">{uiT("messages.whenMentioned_f232a39041")}</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.authorizedPeopleCanAlways_adb590bc89")}{" "}
               {accessHref && (
-                <Link className="underline underline-offset-4" to={accessHref}>
-                  Manage people in Access
-                </Link>
+                <Link className="underline underline-offset-4" to={accessHref}>{uiT("messages.managePeopleInAccess_92a6fb4eb6")}</Link>
               )}
             </p>
           </div>
         </div>
         <GitHubToggle
-          label="Run automatically"
-          description="Start work without a mention when an allowed person creates an issue or updates a pull request."
+          label={uiT("messages.runAutomatically_55fb9fc1e0")}
+          description={uiT("messages.startWorkWithoutA_6da3bc2190")}
           checked={policy.invocation !== "mentions_only"}
           onChange={(enabled) =>
             set("invocation", enabled ? (rememberedAutomaticMode ?? automaticMode.current) : "mentions_only")
@@ -382,7 +370,7 @@ export function GitHubPolicyEditor({
           <div className="space-y-4">
             <div
               className="grid gap-x-6 gap-y-3 sm:grid-cols-2"
-              aria-label="Automatic events"
+              aria-label={uiT("messages.automaticEvents_cc4906d677")}
             >
               {GITHUB_REVIEW_EVENTS.slice(0, 4).map((event) => (
                 <Label
@@ -409,28 +397,24 @@ export function GitHubPolicyEditor({
                   onCheckedChange={(enabled) =>
                     set("issueOpened", enabled === true)
                   }
-                />
-                New issues
-              </Label>
+                />{uiT("messages.newIssues_a6a0e0210e")}</Label>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Runs for authorized authors in Access. Use the author filters below to limit whose issues and PRs start work.
-            </p>
-            <GitHubSettingsDisclosure title="Automatic review filters">
+            <p className="text-xs text-muted-foreground">{uiT("messages.runsForAuthorizedAuthors_9255094069")}</p>
+            <GitHubSettingsDisclosure title={uiT("messages.automaticReviewFilters_28f6dd61ef")}>
               <div>
                 <GitHubToggle
-                  label="Include draft PRs"
+                  label={uiT("messages.includeDraftPrs_433fa0da3b")}
                   checked={policy.reviewDrafts}
                   onChange={(value) => set("reviewDrafts", value)}
                 />
                 <GitHubToggle
-                  label="Include bot authors"
-                  description="The account also needs a sponsor and external-contributor automatic runs enabled in Access."
+                  label={uiT("messages.includeBotAuthors_1d32654778")}
+                  description={uiT("messages.theAccountAlsoNeeds_488929b690")}
                   checked={policy.reviewBotAuthors}
                   onChange={(value) => set("reviewBotAuthors", value)}
                 />
               </div>
-              <GitHubSettingsDisclosure title="Authors">
+              <GitHubSettingsDisclosure title={uiT("messages.authors_2c00c9aaa7")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "includeAuthors",
@@ -444,7 +428,7 @@ export function GitHubPolicyEditor({
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Branches">
+              <GitHubSettingsDisclosure title={uiT("messages.branches_2eee037c67")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "targetBranches",
@@ -458,7 +442,7 @@ export function GitHubPolicyEditor({
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Labels">
+              <GitHubSettingsDisclosure title={uiT("common.labels")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "requiredLabels",
@@ -472,10 +456,7 @@ export function GitHubPolicyEditor({
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <p className="text-xs text-muted-foreground">
-                Reviews requested by @mention bypass these scheduling filters.
-                Repository access and ignored files still apply.
-              </p>
+              <p className="text-xs text-muted-foreground">{uiT("messages.reviewsRequestedByMention_bae1a32f91")}</p>
             </GitHubSettingsDisclosure>
           </div>
         )}
@@ -487,17 +468,15 @@ export function GitHubPolicyEditor({
         <h2
           id={`${id}-github-results-heading`}
           className="text-base font-semibold"
-        >
-          Review results
-        </h2>
+        >{uiT("messages.reviewResults_0bf454f673")}</h2>
         <div className="grid gap-x-8 sm:grid-cols-2">
           <GitHubToggle
-            label="Post a review summary"
+            label={uiT("messages.postAReviewSummary_e98a8d2d91")}
             checked={policy.publishSummary}
             onChange={(value) => set("publishSummary", value)}
           />
           <GitHubToggle
-            label="Post inline findings"
+            label={uiT("messages.postInlineFindings_b279f1dd70")}
             checked={policy.publishInline}
             onChange={(value) => set("publishInline", value)}
           />
@@ -506,19 +485,17 @@ export function GitHubPolicyEditor({
           onChange={(value) => set("ratingThreshold", value)} onValidityChange={onValidityChange} />
       </section>
       <div className="divide-y divide-border">
-        <GitHubSettingsDisclosure title="Ignored files">
+        <GitHubSettingsDisclosure title={uiT("messages.ignoredFiles_0384b20e69")}>
           {filterField(
             "ignoredPaths",
             "File patterns",
             "Excluded from all reviews, including @mentions. One pattern per line; supports * and **.",
           )}
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Inline comment options">
+        <GitHubSettingsDisclosure title={uiT("messages.inlineCommentOptions_1caeb608e6")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={`${id}-github-categories`}>
-                Finding categories
-              </Label>
+              <Label htmlFor={`${id}-github-categories`}>{uiT("messages.findingCategories_6f31e9d6dc")}</Label>
               <GitHubListInput
                 id={`${id}-github-categories`}
                 values={policy.findingCategories}
@@ -527,9 +504,7 @@ export function GitHubPolicyEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${id}-github-severity`}>
-                Minimum inline severity
-              </Label>
+              <Label htmlFor={`${id}-github-severity`}>{uiT("messages.minimumInlineSeverity_3680d1e251")}</Label>
               <select
                 id={`${id}-github-severity`}
                 className={githubSelectClass}
@@ -542,30 +517,25 @@ export function GitHubPolicyEditor({
                   )
                 }
               >
-                <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="error">Error</option>
+                <option value="info">{uiT("messages.info_170322a32f")}</option>
+                <option value="warning">{uiT("messages.warning_e981ddae45")}</option>
+                <option value="error">{uiT("common.error")}</option>
               </select>
-              <p className="text-xs text-muted-foreground">
-                Hidden findings still count in the assessment.
-              </p>
+              <p className="text-xs text-muted-foreground">{uiT("messages.hiddenFindingsStillCount_9ae76c58a3")}</p>
             </div>
           </div>
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Approvals and change requests">
-          <p className="text-xs text-muted-foreground">
-            Optional formal decisions on GitHub. Scores, comments, and checks
-            still work when these are off.
-          </p>
+        <GitHubSettingsDisclosure title={uiT("messages.approvalsAndChangeRequests_c107ba95a7")}>
+          <p className="text-xs text-muted-foreground">{uiT("messages.optionalFormalDecisionsOn_9b065b7fd7")}</p>
           <div>
             <GitHubToggle
-              label="Allow approvals"
+              label={uiT("messages.allowApprovals_95e18ee985")}
               help="Lets the agent submit an Approve review on GitHub after a complete assessment. The agent must explicitly choose it; a 5/5 score or passing check does not approve the PR. Off still allows scores, comments, and checks."
               checked={policy.allowApprove}
               onChange={(value) => set("allowApprove", value)}
             />
             <GitHubToggle
-              label="Allow request changes"
+              label={uiT("messages.allowRequestChanges_dd7b049b64")}
               help="Lets the agent submit a Request changes review on GitHub after a complete assessment. This is a formal review decision and may prevent merging under your repository rules. Off still allows findings, comments, and a failing check."
               checked={policy.allowRequestChanges}
               onChange={(value) => set("allowRequestChanges", value)}
@@ -588,6 +558,7 @@ export function GitHubAccessEditor({
   configuration: GitHubChatConfiguration;
   onChange: (configuration: GitHubChatConfiguration) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const company = useOptionalCompany()?.companies.find((item) => item.id === companyId);
   const accountLink = useRef<HTMLAnchorElement>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -615,7 +586,7 @@ export function GitHubAccessEditor({
     githubUserId: string;
     login: string;
   } | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError, renderErrorText] = useLocalizedTextState<string>("");
   const [lookupError, setLookupError] = useState("");
   const [busy, setBusy] = useState(false);
   const activeMembers = (members.data?.members ?? []).filter(
@@ -712,32 +683,30 @@ export function GitHubAccessEditor({
               <p className={cn("break-words text-sm font-medium", ANALYTICS_MASK_CLASS)}>@{person.login}</p>
               <p className="text-xs text-muted-foreground">
                 {person.kind === "guest"
-                  ? `Sponsored by ${memberName(person.sponsorUserId)}`
-                  : (identity?.paperclipUserLabel ?? "Company member")}
+                  ? uiT("messages.sponsoredBy_416a5a8df6", { value0: memberName(person.sponsorUserId) })
+                  : (identity?.paperclipUserLabel ?? uiT("messages.companyMember_a0b293c368"))}
               </p>
               {!linked && (
-                <p className="mt-1 text-xs text-destructive">
-                  GitHub account needs linking.
-                </p>
+                <p className="mt-1 text-xs text-destructive">{uiT("messages.githubAccountNeedsLinking_441afdc610")}</p>
               )}
             </div>
             <div className="flex items-center gap-5">
               <div className="flex flex-col items-center gap-2">
-                <span className="text-xs text-muted-foreground">Mentions</span>
+                <span className="text-xs text-muted-foreground">{uiT("messages.mentions_6f32e692ed")}</span>
                 {person.kind === "guest" ||
                 configuration.memberAccess === "all_linked" ? (
                   <span
                     className="flex h-5 items-center gap-1 text-xs"
-                    aria-label={`Mentions ${linked ? "allowed" : "unavailable"} for @${person.login}`}
+                    aria-label={uiT("messages.mentionsFor_54f1e8bf8d", { value0: linked ? "allowed" : "unavailable", value1: person.login })}
                   >
                     {linked && (
                       <Check className="size-3.5 text-muted-foreground" />
                     )}
-                    {linked ? "Allowed" : "Unlinked"}
+                    {linked ? uiT("common.allowed") : uiT("messages.unlinked_1e690b5815")}
                   </span>
                 ) : (
                   <ToggleSwitch
-                    aria-label={`Allow mentions from @${person.login}`}
+                    aria-label={uiT("messages.allowMentionsFrom_6ab5a1e609", { value0: person.login })}
                     checked={mentions}
                     disabled={!linked}
                     onCheckedChange={(enabled) =>
@@ -751,24 +720,20 @@ export function GitHubAccessEditor({
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Manage @${person.login}`}
+                    aria-label={uiT("messages.manage_449fcf981a", { value0: person.login })}
                   >
                     <MoreHorizontal className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
                   {removable && (
-                    <DropdownMenuItem onClick={() => removePerson(person)}>
-                      Remove access
-                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => removePerson(person)}>{uiT("messages.removeAccess_bb349bfe67")}</DropdownMenuItem>
                   )}
                   {identity && (
                     <DropdownMenuItem
                       disabled={busy}
                       onClick={() => void unlink(identity.principalId)}
-                    >
-                      Unlink GitHub account
-                    </DropdownMenuItem>
+                    >{uiT("messages.unlinkGithubAccount_2e1ae0ba6a")}</DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>}
@@ -779,17 +744,14 @@ export function GitHubAccessEditor({
     </div>
   );
   return (
-    <section className="space-y-6" aria-label="People">
+    <section className="space-y-6" aria-label={uiT("common.people")}>
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">People</h2>
-        <p className="text-sm text-muted-foreground">
-          Choose who can mention this bot and whose activity can start work
-          automatically.
-        </p>
+        <h2 className="text-base font-semibold">{uiT("common.people")}</h2>
+        <p className="text-sm text-muted-foreground">{uiT("messages.chooseWhoCanMention_42e101c808")}</p>
       </div>
-      <section className="space-y-2" aria-label="Company members">
+      <section className="space-y-2" aria-label={uiT("messages.companyMembers_6306133689")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Company members</h3>
+          <h3 className="text-sm font-semibold">{uiT("messages.companyMembers_6306133689")}</h3>
           <Button
             variant="outline"
             size="sm"
@@ -799,16 +761,14 @@ export function GitHubAccessEditor({
               setError("");
             }}
           >
-            <Plus className="size-4" />
-            Link a member
-          </Button>
+            <Plus className="size-4" />{uiT("messages.linkAMember_b5c8d1ba27")}</Button>
         </div>
         <GitHubToggle
-          label="Allow mentions from all linked members"
+          label={uiT("messages.allowMentionsFromAll_d89b20ef9f")}
           description={
             configuration.memberAccess === "all_linked"
-              ? `Includes members from ${company?.name ?? "this company"} who link their GitHub account later.`
-              : "Only members you enable below can mention this bot."
+              ? uiT("messages.includesMembersFromWho_7dadeb8856", { value0: company?.name ?? "this company" })
+              : uiT("messages.onlyMembersYouEnable_606a191d97")
           }
           checked={configuration.memberAccess === "all_linked"}
           onChange={(enabled) =>
@@ -820,47 +780,35 @@ export function GitHubAccessEditor({
         />
         {peopleRows(memberRows)}
         {(links.isPending || linksView.kind === "reconnecting") && (
-          <p role="status" className="py-4 text-sm text-muted-foreground">
-            Loading linked accounts…
-          </p>
+          <p role="status" className="py-4 text-sm text-muted-foreground">{uiT("messages.loadingLinkedAccounts_8515741104")}</p>
         )}
         {linksLoaded && memberRows.length === 0 && (
-          <p className="py-4 text-sm text-muted-foreground">
-            No members linked yet. Link an account to get started.
-          </p>
+          <p className="py-4 text-sm text-muted-foreground">{uiT("messages.noMembersLinkedYet_27d26710b6")}</p>
         )}
         <p className="text-xs text-muted-foreground">
           {automatic ? (
-            <>
-              Automatic runs use the events and author filters in{" "}
+            <>{uiT("messages.automaticRunsUseThe_8926559616")}{" "}
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
-              >
-                Settings
-              </Link>
+              >{uiT("common.settings")}</Link>
               .
             </>
           ) : (
-            <>
-              Automatic runs are off in{" "}
+            <>{uiT("messages.automaticRunsAreOff_9106d54ba3")}{" "}
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
-              >
-                Settings
-              </Link>
-              . Authorized @mentions still work.
-            </>
+              >{uiT("common.settings")}</Link>{uiT("messages.authorizedMentionsStillWork_2ad622becc")}</>
           )}
         </p>
       </section>
       <section
         className="space-y-2 border-t border-border pt-6"
-        aria-label="External contributors"
+        aria-label={uiT("messages.externalContributors_7697aa2d78")}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">External contributors</h3>
+          <h3 className="text-sm font-semibold">{uiT("messages.externalContributors_7697aa2d78")}</h3>
           <Button
             variant="outline"
             size="sm"
@@ -870,23 +818,17 @@ export function GitHubAccessEditor({
               setLookupError("");
             }}
           >
-            <Plus className="size-4" />
-            Add external contributor
-          </Button>
+            <Plus className="size-4" />{uiT("messages.addExternalContributor_8556747ae8")}</Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Allow specific GitHub users with a member as their sponsor. They
-          receive restricted access, without company membership or the sponsor’s
-          personal credentials.
-        </p>
+        <p className="text-xs text-muted-foreground">{uiT("messages.allowSpecificGithubUsers_296b5f570e")}</p>
         {peopleRows(guests)}
         {guests.length > 0 && (
           <GitHubToggle
-            label="Allow automatic runs for external contributors"
+            label={uiT("messages.allowAutomaticRunsFor_9c5e69057f")}
             description={
               automatic
-                ? "Authorized contributors can trigger the events and author filters configured in Settings."
-                : "Turn on automatic runs in Settings first. Mentions remain available."
+                ? uiT("messages.authorizedContributorsCanTrigger_241b1517e2")
+                : uiT("messages.turnOnAutomaticRuns_b3e4102d74")
             }
             checked={guestsAutomatic}
             disabled={!automatic}
@@ -902,11 +844,10 @@ export function GitHubAccessEditor({
           />
         )}
       </section>
-      <GitHubSettingsDisclosure title="Automatic task responsibility">
+      <GitHubSettingsDisclosure title={uiT("messages.automaticTaskResponsibility_619eafb74b")}>
         <div className="space-y-2">
           {activeMembers.length === 1 && responsible ? (
-            <p className="text-sm">
-              Responsible member: {memberName(configuration.responsibleUserId)}
+            <p className="text-sm">{uiT("messages.responsibleMember_b3000f1a82")}{" "}{memberName(configuration.responsibleUserId)}
             </p>
           ) : (
             <>
@@ -937,7 +878,7 @@ export function GitHubAccessEditor({
       </GitHubSettingsDisclosure>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {renderErrorText(error)}
         </p>
       )}
       {(membersView.kind === "error" || linksView.kind === "error" || boardAccessView.kind === "error") && (
@@ -962,56 +903,52 @@ export function GitHubAccessEditor({
           <DialogHeader>
             <DialogTitle>
               {dialog === "member"
-                ? "Link a company member"
-                : "Add external contributor"}
+                ? uiT("messages.linkACompanyMember_07f42f56d6")
+                : uiT("messages.addExternalContributor_8556747ae8")}
             </DialogTitle>
             <DialogDescription>
               {dialog === "member"
-                ? "Each member confirms their own GitHub identity. Share this link with an existing company member, or link your own account."
-                : "Allow a GitHub user to mention this bot. A company member must sponsor their restricted access."}
+                ? uiT("messages.eachMemberConfirmsTheir_76883bae75")
+                : uiT("messages.allowAGithubUser_cea354e22d")}
             </DialogDescription>
           </DialogHeader>
           {dialog === "member" ? (
             <>
               <Button
                 variant="outline"
-                aria-label="Copy account linking URL"
+                aria-label={uiT("messages.copyAccountLinkingUrl_948db1faaf")}
                 onClick={() => {
                   if (accountLink.current)
                     void copyTextToClipboard(accountLink.current.href).then(
                       () => setLinkCopied(true),
                       () =>
-                        setError(
-                          "Could not copy the link. Open account linking and copy the address.",
-                        ),
+                        setError.fromSource({ value: "Could not copy the link. Open account linking and copy the address.", key: "messages.couldNotCopyThe_e3f2cbe852" }),
                     );
                 }}
               >
                 <Copy className="size-4" />
-                {linkCopied ? "Copied" : "Copy invitation link"}
+                {linkCopied ? uiT("common.copied") : uiT("messages.copyInvitationLink_641dce44f6")}
               </Button>
               <Link
                 ref={accountLink}
                 to={`/apps/chat/connect?provider=github&resume=${endpointId}&stage=identity`}
                 className="text-sm underline underline-offset-4"
-              >
-                Link your account
-              </Link>
+              >{uiT("messages.linkYourAccount_645783e4b8")}</Link>
               {error && (
                 <p role="alert" className="text-sm text-destructive">
-                  {error}
+                  {renderErrorText(error)}
                 </p>
               )}
             </>
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="github-guest-login">GitHub username</Label>
+                <Label htmlFor="github-guest-login">{uiT("messages.githubUsername_64477e38cf")}</Label>
                 <div className="flex gap-2">
                   <Input
                     id="github-guest-login"
                     value={login}
-                    placeholder="octocat"
+                    placeholder={uiT("messages.octocat_a6658157f0")}
                     disabled={busy}
                     onChange={(e) => {
                       setLogin(e.target.value);
@@ -1039,7 +976,7 @@ export function GitHubAccessEditor({
                       }
                     }}
                   >
-                    {busy ? "Looking up…" : "Look up"}
+                    {busy ? uiT("messages.lookingUp_a84f1079ee") : uiT("messages.lookUp_504101bcda")}
                   </Button>
                 </div>
               </div>
@@ -1062,8 +999,8 @@ export function GitHubAccessEditor({
                   linkedAccounts.some(
                     (link) => link.githubUserId === candidate.githubUserId,
                   )
-                    ? `@${candidate.login} is already listed in People.`
-                    : `Found @${candidate.login}. They will be able to mention the bot after you save.`}
+                    ? uiT("messages.isAlreadyListedIn_a165eb41e1", { value0: candidate.login })
+                    : uiT("messages.foundTheyWillBe_c4d66da83a", { value0: candidate.login })}
                 </p>
               )}
               {lookupError && (
@@ -1072,9 +1009,7 @@ export function GitHubAccessEditor({
                 </p>
               )}
               <DialogFooter className="flex-row justify-between sm:justify-between">
-                <Button variant="ghost" onClick={() => setDialog(null)}>
-                  Cancel
-                </Button>
+                <Button variant="ghost" onClick={() => setDialog(null)}>{uiT("common.cancel")}</Button>
                 <Button
                   disabled={
                     !candidate ||
@@ -1101,9 +1036,7 @@ export function GitHubAccessEditor({
                       setLogin("");
                     }
                   }}
-                >
-                  Add contributor
-                </Button>
+                >{uiT("messages.addContributor_59d72a2a2a")}</Button>
               </DialogFooter>
             </>
           )}

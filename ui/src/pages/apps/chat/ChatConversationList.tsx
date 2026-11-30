@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { MessageSquare } from "lucide-react";
 import type { ChatConversation, ChatProvider } from "@/api/chatEndpoints";
 import { EmptyState } from "@/components/EmptyState";
@@ -36,23 +37,24 @@ export function ChatConversationList({
   rows: ChatConversation[];
   provider: ChatProvider;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (!rows.length)
     return (
       <EmptyState
         icon={MessageSquare}
-        message="No conversations yet"
+        message={uiT("messages.noConversationsYet_0d60084f05")}
         description={
           provider === "speko"
-            ? "Open an assigned task and choose Talk to agent."
+            ? uiT("messages.openAnAssignedTask_ebcdc4b016")
             : provider === "agentmail"
-            ? "Send an email to this agent’s address to start one."
-            : "Mention the agent in an enabled destination to start one."
+            ? uiT("messages.sendAnEmailTo_11765ce520")
+            : uiT("messages.mentionTheAgentIn_54fb005632")
         }
       />
     );
   return (
     <ul
-      aria-label="Conversations"
+      aria-label={uiT("messages.conversations_1d432f5869")}
       className="divide-y divide-border border-y border-border"
     >
       {rows.map((row) => (
@@ -75,11 +77,11 @@ export function ChatConversationList({
                   className="break-words font-medium hover:underline"
                   to={`/issues/${row.issueId}`}
                 >
-                  {row.issueTitle ?? row.issueIdentifier ?? "Paperclip task"}
+                  {row.issueTitle ?? row.issueIdentifier ?? uiT("messages.paperclipTask_ff44b378e1")}
                 </Link>
               ) : (
                 <span className="font-medium">
-                  {row.issueTitle ?? "Waiting for task"}
+                  {row.issueTitle ?? uiT("messages.waitingForTask_2d3edb9384")}
                 </span>
               )}
             </div>
@@ -101,7 +103,7 @@ export function ChatConversationList({
                   {formatDateTime(row.updatedAt)}
                 </time>
               )}
-              {row.state === "completed" && <span>Completed</span>}
+              {row.state === "completed" && <span>{uiT("common.completed")}</span>}
             </div>
           </div>
           {row.state !== "active" && row.state !== "completed" && (

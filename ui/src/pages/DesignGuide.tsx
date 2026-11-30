@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { SpekoPhoneLineForm } from "@/components/voice/SpekoPhoneLine";
 import { SpekoIncomingCallCard } from "@/components/voice/SpekoIncomingCalls";
 import { SpekoCallHistoryView, SpekoCallActivityItem, SpekoUnapprovedCallActivityItem } from "@/components/voice/SpekoCallHistory";
@@ -440,6 +441,7 @@ function Swatch({ name, cssVar }: { name: string; cssVar: string }) {
 /* ------------------------------------------------------------------ */
 
 function TaskExecutionControlsExample() {
+  const { t: uiT } = useUiTranslation();
   const [running, setRunning] = useState(true);
   const [dialogMode, setDialogMode] = useState<"resume" | "cancel" | "restore" | null>(null);
   const [wake, setWake] = useState(true);
@@ -449,7 +451,7 @@ function TaskExecutionControlsExample() {
         onPause={() => setRunning(false)} onResume={() => setDialogMode("resume")}
         onCancel={() => setDialogMode("cancel")} onRestore={() => setDialogMode("restore")} />
     </div>
-    <p className="text-sm text-muted-foreground">{running ? "Running: type to switch Stop to Send." : "Paused: resume from the menu."}</p>
+    <p className="text-sm text-muted-foreground">{running ? uiT("messages.runningTypeToSwitch_bd880c322c") : uiT("messages.pausedResumeFromThe_43c034ff37")}</p>
     <TaskChatProjectCreatedCard item={{ id: "design-project", kind: "project_created", projectId: "example-project", name: "Onboarding improvements", description: "Help new teams reach their first useful result.", timestamp: "2026-09-11T00:00:00Z", repositories: [{ id: "1", name: "paperclipai/paperclip", url: "https://github.com/paperclipai/paperclip" }] }} />
     {!running ? <TaskChatMarker item={{ id: "design-cancelled", kind: "marker", variant: "interrupted", tone: "neutral", label: "Run cancelled", detail: "The run was cancelled before returning an answer.", collapsible: true }} /> : null}
     <TaskChatComposer pause={!running ? { scope: "subtree", onResume: () => setDialogMode("resume") } : null} onAdd={async () => {}} workMode="standard" stopScope="subtree" onStop={running ? async () => setRunning(false) : undefined} />
@@ -461,6 +463,7 @@ function TaskExecutionControlsExample() {
 }
 
 function TaskPendingInputExample() {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(true);
   const [pending, setPending] = useState(true);
   return <div className="max-w-xl">
@@ -472,10 +475,10 @@ function TaskPendingInputExample() {
         label: "Question",
         pendingCount: 1,
         content: <div className="space-y-3 text-sm">
-          <p>Should the agent use the existing draft?</p>
+          <p>{uiT("messages.shouldTheAgentUse_64d16fe20c")}</p>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => setPending(false)}>Use draft</Button>
-            <Button size="sm" variant="outline" onClick={() => setPending(false)}>Start fresh</Button>
+            <Button size="sm" onClick={() => setPending(false)}>{uiT("messages.useDraft_15e45f1ce7")}</Button>
+            <Button size="sm" variant="outline" onClick={() => setPending(false)}>{uiT("messages.startFresh_652aceea79")}</Button>
           </div>
         </div>,
         onDismiss: () => setOpen(false),
@@ -487,26 +490,29 @@ function TaskPendingInputExample() {
 }
 
 function AgentChatPickerExample() {
+  const { t: uiT } = useUiTranslation();
   const [state, setState] = useState<"closed" | "empty" | "loading" | "error">("closed");
   return <div className="flex flex-wrap gap-2">
-    <Button variant="outline" onClick={() => setState("empty")}>Empty picker</Button>
-    <Button variant="outline" onClick={() => setState("loading")}>Loading picker</Button>
-    <Button variant="outline" onClick={() => setState("error")}>Failed picker</Button>
+    <Button variant="outline" onClick={() => setState("empty")}>{uiT("messages.emptyPicker_ee2e925e71")}</Button>
+    <Button variant="outline" onClick={() => setState("loading")}>{uiT("messages.loadingPicker_e7a00dc85f")}</Button>
+    <Button variant="outline" onClick={() => setState("error")}>{uiT("messages.failedPicker_7c4d2b0779")}</Button>
     <AgentChatPicker agents={[]} open={state !== "closed"} onOpenChange={(open) => { if (!open) setState("closed"); }} onSelect={() => {}}
       loading={state === "loading"} error={state === "error" ? new Error("Unavailable") : null} onRetry={() => setState("empty")} />
   </div>;
 }
 
 function ComposerActionsExample() {
+  const { t: uiT } = useUiTranslation();
   const [mode, setMode] = useState<IssueWorkMode>("standard");
   return <div className="flex max-w-xl items-center gap-2 rounded-xl border border-border bg-card p-3">
     <ComposerAddMenu mode={mode} onModeChange={setMode} onAttachFile={() => {}} onGoal={() => {}} />
     <ComposerModeChip mode={mode} onRemove={() => setMode("standard")} />
-    <span className="ml-auto text-xs text-muted-foreground">Plus menu · removable mode chip</span>
+    <span className="ml-auto text-xs text-muted-foreground">{uiT("messages.plusMenuRemovableMode_8cfb3263ea")}</span>
   </div>;
 }
 
 export function DesignGuide() {
+  const { t: uiT } = useUiTranslation();
   const [agentmailDemoKey, setAgentmailDemoKey] = useState("");
   const [wizardStep, setWizardStep] = useState(0);
   const [status, setStatus] = useState("todo");
@@ -534,21 +540,17 @@ export function DesignGuide() {
     <div className="space-y-10 max-w-4xl">
       {/* Page header */}
       <div>
-        <h2 className="text-xl font-bold">Design Guide</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Every component, style, and pattern used across Paperclip.
-        </p>
+        <h2 className="text-xl font-bold">{uiT("messages.designGuide_fb85946778")}</h2>
+        <p className="text-sm text-muted-foreground mt-1">{uiT("messages.everyComponentStyleAnd_11b92d42c7")}</p>
       </div>
 
       {/* ============================================================ */}
       {/*  COVERAGE                                                     */}
       {/* ============================================================ */}
-      <Section title="Component Coverage">
-        <p className="text-sm text-muted-foreground">
-          This page should be updated when new UI primitives or app-level patterns ship.
-        </p>
+      <Section title={uiT("messages.componentCoverage_0ce7e43e9b")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.thisPageShouldBe_87a2a492ec")}</p>
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="UI primitives">
+          <SubSection title={uiT("messages.uiPrimitives_8d9de12fe1")}>
             <div className="flex flex-wrap gap-2">
               {[
                 "avatar", "badge", "breadcrumb", "button", "card", "checkbox", "collapsible",
@@ -561,7 +563,7 @@ export function DesignGuide() {
               ))}
             </div>
           </SubSection>
-          <SubSection title="App components">
+          <SubSection title={uiT("messages.appComponents_3513abbd3f")}>
             <div className="flex flex-wrap gap-2">
               {[
                 "StatusBadge", "StatusIcon", "PriorityIcon", "EntityRow", "EmptyState", "MetricCard",
@@ -579,7 +581,7 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Announcements">
+      <Section title={uiT("messages.announcements_fe02680f24")}>
         <div className="grid gap-4 md:grid-cols-2">
           <AnnouncementCard announcement={announcementAnimationPreview} imageSrc="/announcement-preview.svg" animationSrc={announcementAnimationPreviewSrc} onDismiss={() => {}} />
           <AnnouncementCard announcement={announcementPreview} imageSrc="/announcement-preview.svg" onDismiss={() => {}} />
@@ -587,40 +589,36 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Task Execution Controls">
+      <Section title={uiT("messages.taskExecutionControls_c914f18daf")}>
         <TaskExecutionControlsExample />
       </Section>
 
-      <Section title="Composer actions">
+      <Section title={uiT("messages.composerActions_308976e546")}>
         <ComposerActionsExample />
       </Section>
 
-      <Section title="Task Collection">
-        <p className="max-w-prose text-sm text-muted-foreground">
-          CollectionToolbar owns shared geometry while each page owns its state and behavior.
-          The canonical task row is opt-in during migration: status leads, unread work uses
-          title emphasis, metadata remains stable, and the task identifier trails.
-        </p>
+      <Section title={uiT("messages.taskCollection_dad6954248")}>
+        <p className="max-w-prose text-sm text-muted-foreground">{uiT("messages.collectiontoolbarOwnsSharedGeometry_0c62113c2c")}</p>
         <CollectionToolbar
-          context={<span className="text-sm font-medium">Recent tasks</span>}
-          search={<Input aria-label="Search task collection example" placeholder="Search tasks..." />}
-          controls={<Button variant="outline" size="sm">Filter</Button>}
-          actions={<Button size="sm">New task</Button>}
-          feedback={<span className="text-xs text-muted-foreground">1 task · Updated newest first</span>}
+          context={<span className="text-sm font-medium">{uiT("common.recentTasks")}</span>}
+          search={<Input aria-label={uiT("messages.searchTaskCollectionExample_386bdeb611")} placeholder={uiT("common.searchTasks")} />}
+          controls={<Button variant="outline" size="sm">{uiT("common.filter")}</Button>}
+          actions={<Button size="sm">{uiT("common.newTask")}</Button>}
+          feedback={<span className="text-xs text-muted-foreground">{uiT("messages.taskUpdatedNewestFirst_2d381e3ed9")}</span>}
         />
         <div className="overflow-hidden rounded-lg border border-border">
           <IssueRow
             issue={DESIGN_GUIDE_TASK}
             presentation="task"
             unreadState="visible"
-            metadata={<span className="text-xs text-muted-foreground">Updated 12m ago</span>}
-            actions={<Button variant="ghost" size="xs">More</Button>}
+            metadata={<span className="text-xs text-muted-foreground">{uiT("messages.updatedMAgo_6991a5b75f")}</span>}
+            actions={<Button variant="ghost" size="xs">{uiT("common.more")}</Button>}
           />
         </div>
       </Section>
 
-      <Section title="Theme Toggle">
-        <SubSection title="Variants">
+      <Section title={uiT("messages.themeToggle_cafbda6ab5")}>
+        <SubSection title={uiT("messages.variants_63d2643b05")}>
           <div className="flex max-w-sm flex-col items-start gap-3">
             <ThemeToggle />
             <ThemeToggle variant="menu-action" />
@@ -632,8 +630,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COLORS                                                       */}
       {/* ============================================================ */}
-      <Section title="Colors">
-        <SubSection title="Core">
+      <Section title={uiT("messages.colors_88c45d9e52")}>
+        <SubSection title={uiT("messages.core_70ea1983c9")}>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <Swatch name="Background" cssVar="--background" />
             <Swatch name="Foreground" cssVar="--foreground" />
@@ -650,14 +648,14 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Sidebar">
+        <SubSection title={uiT("messages.sidebar_f7efa7bc1f")}>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <Swatch name="Sidebar" cssVar="--sidebar" />
             <Swatch name="Sidebar border" cssVar="--sidebar-border" />
           </div>
         </SubSection>
 
-        <SubSection title="Chart">
+        <SubSection title={uiT("messages.chart_3e5b90ae05")}>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <Swatch name="Chart 1" cssVar="--chart-1" />
             <Swatch name="Chart 2" cssVar="--chart-2" />
@@ -671,7 +669,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TYPOGRAPHY                                                   */}
       {/* ============================================================ */}
-      <Section title="Runner activity">
+      <Section title={uiT("messages.runnerActivity_4da41ca2c5")}>
         <TaskChatRunnerActivityGroup item={{ id: "design-runner-activity", kind: "activity_phase", active: true, summary: "", interstitial: { id: "design-runner-commentary", kind: "message", author: "agent", text: "I’ll inspect the activity feed and check the layout.", interstitial: true }, items: [
           { id: "design-runner-read", kind: "tool", name: "read", target: "TaskChatRunnerTurn.tsx", status: "completed", detail: "Found the activity groups." },
           { id: "design-runner-check", kind: "tool", name: "exec_command", target: "pnpm check:token-gates", status: "in_progress" },
@@ -682,34 +680,26 @@ export function DesignGuide() {
         ] }} />
       </Section>
 
-      <Section title="Typography">
+      <Section title={uiT("messages.typography_cab94aba84")}>
         <div className="space-y-3">
-          <h2 className="text-xl font-bold">Page Title — text-xl font-bold</h2>
-          <h2 className="text-lg font-semibold">Section Title — text-lg font-semibold</h2>
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Section Heading — text-sm font-semibold uppercase tracking-wide
-          </h3>
-          <p className="text-sm font-medium">Card Title — text-sm font-medium</p>
-          <p className="text-sm font-semibold">Card Title Alt — text-sm font-semibold</p>
-          <p className="text-sm">Body text — text-sm</p>
-          <p className="text-sm text-muted-foreground">
-            Muted description — text-sm text-muted-foreground
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Tiny label — text-xs text-muted-foreground
-          </p>
-          <p className="text-sm font-mono text-muted-foreground">
-            Mono identifier — text-sm font-mono text-muted-foreground
-          </p>
-          <p className="text-2xl font-bold">Large stat — text-2xl font-bold</p>
-          <p className="font-mono text-xs">Log/code text — font-mono text-xs</p>
+          <h2 className="text-xl font-bold">{uiT("messages.pageTitleTextXl_330ad43ba4")}</h2>
+          <h2 className="text-lg font-semibold">{uiT("messages.sectionTitleTextLg_7ea638dc6f")}</h2>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{uiT("messages.sectionHeadingTextSm_42b0aa5754")}</h3>
+          <p className="text-sm font-medium">{uiT("messages.cardTitleTextSm_3791e01e57")}</p>
+          <p className="text-sm font-semibold">{uiT("messages.cardTitleAltText_893bc7d767")}</p>
+          <p className="text-sm">{uiT("messages.bodyTextTextSm_dd4663cc6f")}</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.mutedDescriptionTextSm_258b5dfff1")}</p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.tinyLabelTextXs_96b05260cf")}</p>
+          <p className="text-sm font-mono text-muted-foreground">{uiT("messages.monoIdentifierTextSm_49119ceec8")}</p>
+          <p className="text-2xl font-bold">{uiT("messages.largeStatTextXl_056eb9dda0")}</p>
+          <p className="font-mono text-xs">{uiT("messages.logCodeTextFont_92c7b7d0ef")}</p>
         </div>
       </Section>
 
       {/* ============================================================ */}
       {/*  SPACING & RADIUS                                             */}
       {/* ============================================================ */}
-      <Section title="Radius">
+      <Section title={uiT("messages.radius_6fe0661c82")}>
         <div className="flex items-end gap-4 flex-wrap">
           {[
             ["sm", "var(--radius-sm)"],
@@ -732,28 +722,28 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  BUTTONS                                                      */}
       {/* ============================================================ */}
-      <Section title="Buttons">
-        <SubSection title="Variants">
+      <Section title={uiT("messages.buttons_d452583a74")}>
+        <SubSection title={uiT("messages.variants_63d2643b05")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="default">Default</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button variant="link">Link</Button>
+            <Button variant="default">{uiT("common.default")}</Button>
+            <Button variant="secondary">{uiT("messages.secondary_62f2ccfffc")}</Button>
+            <Button variant="outline">{uiT("messages.outline_eabbf3abaf")}</Button>
+            <Button variant="ghost">{uiT("messages.ghost_df1bc4984a")}</Button>
+            <Button variant="destructive">{uiT("common.destructive")}</Button>
+            <Button variant="link">{uiT("common.link")}</Button>
           </div>
         </SubSection>
 
-        <SubSection title="Sizes">
+        <SubSection title={uiT("common.sizes")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button size="xs">Extra Small</Button>
-            <Button size="sm">Small</Button>
-            <Button size="default">Default</Button>
-            <Button size="lg">Large</Button>
+            <Button size="xs">{uiT("messages.extraSmall_c7b3e43848")}</Button>
+            <Button size="sm">{uiT("messages.small_5263293fc2")}</Button>
+            <Button size="default">{uiT("common.default")}</Button>
+            <Button size="lg">{uiT("messages.large_ab80540d98")}</Button>
           </div>
         </SubSection>
 
-        <SubSection title="Icon buttons">
+        <SubSection title={uiT("messages.iconButtons_19cccce848")}>
           <div className="flex items-center gap-2 flex-wrap">
             <Button variant="ghost" size="icon-xs"><Search /></Button>
             <Button variant="ghost" size="icon-sm"><Search /></Button>
@@ -762,19 +752,19 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="With icons">
+        <SubSection title={uiT("messages.withIcons_1f71f4bc72")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button><Plus /> New Issue</Button>
-            <Button variant="outline"><Upload /> Upload</Button>
-            <Button variant="destructive"><Trash2 /> Delete</Button>
-            <Button size="sm"><Plus /> Add</Button>
+            <Button><Plus />{" "}{uiT("messages.newIssue_03a81df699")}</Button>
+            <Button variant="outline"><Upload />{" "}{uiT("common.upload")}</Button>
+            <Button variant="destructive"><Trash2 />{" "}{uiT("common.delete")}</Button>
+            <Button size="sm"><Plus />{" "}{uiT("common.add")}</Button>
           </div>
         </SubSection>
 
-        <SubSection title="States">
+        <SubSection title={uiT("messages.states_2f6e9daec8")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button disabled>Disabled</Button>
-            <Button variant="outline" disabled>Disabled Outline</Button>
+            <Button disabled>{uiT("common.disabled")}</Button>
+            <Button variant="outline" disabled>{uiT("messages.disabledOutline_bbf6b43dcd")}</Button>
           </div>
         </SubSection>
       </Section>
@@ -782,14 +772,14 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  BADGES                                                       */}
       {/* ============================================================ */}
-      <Section title="Badges">
-        <SubSection title="Variants">
+      <Section title={uiT("messages.badges_185d8ef0ae")}>
+        <SubSection title={uiT("messages.variants_63d2643b05")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="default">Default</Badge>
-            <Badge variant="secondary">Secondary</Badge>
-            <Badge variant="outline">Outline</Badge>
-            <Badge variant="destructive">Destructive</Badge>
-            <Badge variant="ghost">Ghost</Badge>
+            <Badge variant="default">{uiT("common.default")}</Badge>
+            <Badge variant="secondary">{uiT("messages.secondary_62f2ccfffc")}</Badge>
+            <Badge variant="outline">{uiT("messages.outline_eabbf3abaf")}</Badge>
+            <Badge variant="destructive">{uiT("common.destructive")}</Badge>
+            <Badge variant="ghost">{uiT("messages.ghost_df1bc4984a")}</Badge>
           </div>
         </SubSection>
       </Section>
@@ -797,8 +787,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  STATUS BADGES & ICONS                                        */}
       {/* ============================================================ */}
-      <Section title="Status System">
-        <SubSection title="StatusBadge (all statuses)">
+      <Section title={uiT("messages.statusSystem_4805331bac")}>
+        <SubSection title={uiT("messages.statusbadgeAllStatuses_7640ba1e93")}>
           <div className="flex items-center gap-2 flex-wrap">
             {[
               "active", "running", "paused", "idle", "archived", "planned",
@@ -812,7 +802,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="IssueStatusBadge (brand chip + glyph — PAP-75)">
+        <SubSection title={uiT("messages.issuestatusbadgeBrandChipGlyph_4f561819fd")}>
           <div className="flex items-center gap-2 flex-wrap">
             {["backlog", "todo", "in_progress", "in_review", "done", "blocked", "cancelled"].map(
               (s) => (
@@ -822,15 +812,15 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Monitoring task">
+        <SubSection title={uiT("messages.monitoringTask_d98f9bc90a")}>
           <StatusIcon status="in_progress" displayStatus="monitoring" showLabel />
           <IssueStatusBadge status="in_progress" displayStatus="monitoring" />
         </SubSection>
-        <SubSection title="Idle Slack conversation">
+        <SubSection title={uiT("messages.idleSlackConversation_ed0009c959")}>
           <StatusIcon status="in_review" externalConversationState="waiting" showLabel />
           <IssueStatusBadge status="in_review" externalConversationState="waiting" />
         </SubSection>
-        <SubSection title="StatusIcon (interactive)">
+        <SubSection title={uiT("messages.statusiconInteractive_f24d0f6de5")}>
           <div className="flex items-center gap-3 flex-wrap">
             {["backlog", "todo", "in_progress", "in_review", "done", "cancelled", "blocked"].map(
               (s) => (
@@ -843,13 +833,13 @@ export function DesignGuide() {
           </div>
           <div className="flex items-center gap-2 mt-2">
             <StatusIcon status={status} onChange={setStatus} />
-            <span className="text-sm">Click the icon to change status (current: {status})</span>
+            <span className="text-sm">{uiT("messages.clickTheIconTo_3d9abd80f6")}{" "}{status})</span>
           </div>
         </SubSection>
 
         {/* PAP-411: PriorityIcon showcase gated behind SHOW_TASK_PRIORITY_UI per board decision. */}
         {SHOW_TASK_PRIORITY_UI && (
-        <SubSection title="PriorityIcon (interactive)">
+        <SubSection title={uiT("messages.priorityiconInteractive_7effddf508")}>
           <div className="flex items-center gap-3 flex-wrap">
             {["critical", "high", "medium", "low"].map((p) => (
               <div key={p} className="flex items-center gap-1.5">
@@ -860,12 +850,12 @@ export function DesignGuide() {
           </div>
           <div className="flex items-center gap-2 mt-2">
             <PriorityIcon priority={priority} onChange={setPriority} />
-            <span className="text-sm">Click the icon to change (current: {priority})</span>
+            <span className="text-sm">{uiT("messages.clickTheIconTo_0e723f2d3b")}{" "}{priority})</span>
           </div>
         </SubSection>
         )}
 
-        <SubSection title="Agent status dots">
+        <SubSection title={uiT("messages.agentStatusDots_5c9ee51cc3")}>
           <div className="flex items-center gap-4 flex-wrap">
             {(["running", "active", "paused", "error", "archived"] as const).map((label) => (
               <div key={label} className="flex items-center gap-2">
@@ -878,7 +868,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Run invocation badges">
+        <SubSection title={uiT("messages.runInvocationBadges_2b04ef6c49")}>
           <div className="flex items-center gap-2 flex-wrap">
             {[
               ["timer", "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"],
@@ -893,14 +883,8 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="IssueReferencePill">
-          <p className="text-xs text-muted-foreground">
-            Used wherever a task is referenced — in markdown, the Related Work tab, and activity summaries.
-            Pass <code className="font-mono">status</code> to show the target issue&apos;s state at a glance.
-            Use <code className="font-mono">variant="property"</code> for compact badges with direct navigation.
-            Pass <code className="font-mono">onRemove</code> for a separate blocker removal control with reserved space.
-            Use <code className="font-mono">strikethrough</code> for &quot;removed&quot; contexts.
-          </p>
+        <SubSection title={uiT("messages.issuereferencepill_88d5a36ca5")}>
+          <p className="text-xs text-muted-foreground">{uiT("messages.usedWhereverATask_a894001f91")}{" "}<code className="font-mono">status</code>{" "}{uiT("messages.toShowTheTarget_6ef0b88afb")}{" "}<code className="font-mono">variant="property"</code>{" "}{uiT("messages.forCompactBadgesWith_9831dbd5a8")}{" "}<code className="font-mono">onRemove</code>{" "}{uiT("messages.forASeparateBlocker_2366c373c9")}{" "}<code className="font-mono">strikethrough</code>{" "}{uiT("messages.forRemovedContexts_608ec71e7f")}</p>
           <div className="flex items-center gap-2 flex-wrap">
             <IssueReferencePill issue={{ id: "demo-1", identifier: "PAP-123", title: "Identifier only — no status yet" }} />
             <IssueReferencePill issue={{ id: "demo-2", identifier: "PAP-456", title: "With in_progress status", status: "in_progress" }} />
@@ -911,13 +895,9 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="LockedIssueChip">
-          <p className="text-xs text-muted-foreground">
-            Existence-only reference to a private task shown from a surface the viewer can see
-            (a blocker edge, a mention). Mono id + lock, dashed muted border,{" "}
-            <strong>no title, never a link</strong>. Falls back to &quot;Private&quot; when even the
-            identifier is withheld.
-          </p>
+        <SubSection title={uiT("messages.lockedissuechip_660265fe4d")}>
+          <p className="text-xs text-muted-foreground">{uiT("messages.existenceOnlyReferenceTo_0bdd3b4bbf")}{" "}
+            <strong>{uiT("messages.noTitleNeverA_8eaf63c612")}</strong>{uiT("messages.fallsBackToPrivate_7c0fdb92ff")}</p>
           <div className="flex items-center gap-2 flex-wrap">
             <LockedIssueChip identifier="PAP-1234" />
             <LockedIssueChip identifier={null} />
@@ -928,55 +908,50 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  AGENT CAPSULE                                                */}
       {/* ============================================================ */}
-      <Section title="Agent Capsule">
-        <p className="text-sm text-muted-foreground max-w-prose">
-          The brand &quot;capsule is the agent&quot; motif. A single agent reads as a tall
-          pill that moves through three states as it comes to life. The online fill uses
-          the live brand agent-gradient tokens (<code className="font-mono">--agent-Na</code> →{" "}
-          <code className="font-mono">--agent-Nb</code>); <code className="font-mono">prefers-reduced-motion</code>{" "}
-          skips the liquid rise and pulses and renders the final state.
-        </p>
-        <SubSection title="States">
+      <Section title={uiT("messages.agentCapsule_4588fb04c3")}>
+        <p className="text-sm text-muted-foreground max-w-prose">{uiT("messages.theBrandCapsuleIs_534d63affd")}<code className="font-mono">--agent-Na</code> →{" "}
+          <code className="font-mono">--agent-Nb</code>); <code className="font-mono">prefers-reduced-motion</code>{" "}{uiT("messages.skipsTheLiquidRise_f11dad5c7d")}</p>
+        <SubSection title={uiT("messages.states_2f6e9daec8")}>
           <div className="flex items-end gap-10">
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="slot" />
-              <span className="text-xs text-muted-foreground">slot</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.slot_6558838331")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="configured" />
-              <span className="text-xs text-muted-foreground">configured</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.configured_2015822475")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" gradient={5} />
-              <span className="text-xs text-muted-foreground">online</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.online_f6fc84c9f2")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" gradient={5} glow="blue" />
-              <span className="text-xs text-muted-foreground">online · blue glow</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.onlineBlueGlow_4d1505f281")}</span>
             </div>
           </div>
         </SubSection>
-        <SubSection title="Sizes">
+        <SubSection title={uiT("common.sizes")}>
           <div className="flex items-end gap-8">
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" size="sm" gradient={1} />
-              <span className="text-xs text-muted-foreground">sm</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.sm_5af308bec1")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" size="md" gradient={4} />
-              <span className="text-xs text-muted-foreground">md</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.md_21262a3cb5")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" size="lg" gradient={8} />
-              <span className="text-xs text-muted-foreground">lg</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.lg_0e6ba33f8b")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" size={{ width: 28, height: 96 }} gradient={6} />
-              <span className="text-xs text-muted-foreground">custom px</span>
+              <span className="text-xs text-muted-foreground">{uiT("messages.customPx_a051fd3454")}</span>
             </div>
           </div>
         </SubSection>
-        <SubSection title="Gradients">
+        <SubSection title={uiT("messages.gradients_ab64614fdf")}>
           <div className="flex items-end gap-3 flex-wrap">
             {Array.from({ length: AGENT_GRADIENT_COUNT }, (_, i) => (
               <div key={i} className="flex flex-col items-center gap-1.5">
@@ -991,38 +966,38 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  FORM ELEMENTS                                                */}
       {/* ============================================================ */}
-      <Section title="Form Elements">
+      <Section title={uiT("messages.formElements_87340ea44c")}>
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="Input">
-            <Input placeholder="Default input" />
-            <Input placeholder="Disabled input" disabled className="mt-2" />
+          <SubSection title={uiT("common.input")}>
+            <Input placeholder={uiT("messages.defaultInput_6364c7ae20")} />
+            <Input placeholder={uiT("messages.disabledInput_4ba876c7aa")} disabled className="mt-2" />
           </SubSection>
 
-          <SubSection title="Textarea">
-            <Textarea placeholder="Write something..." />
+          <SubSection title={uiT("messages.textarea_467065a16a")}>
+            <Textarea placeholder={uiT("messages.writeSomething_ff2fd355e9")} />
           </SubSection>
 
-          <SubSection title="Checkbox & Label">
+          <SubSection title={uiT("messages.checkboxLabel_cdc3eb5922")}>
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Checkbox id="check1" defaultChecked />
-                <Label htmlFor="check1">Checked item</Label>
+                <Label htmlFor="check1">{uiT("messages.checkedItem_81085a7f90")}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox id="check2" />
-                <Label htmlFor="check2">Unchecked item</Label>
+                <Label htmlFor="check2">{uiT("messages.uncheckedItem_0b21710e71")}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox id="check3" disabled />
-                <Label htmlFor="check3">Disabled item</Label>
+                <Label htmlFor="check3">{uiT("messages.disabledItem_40b3f9be22")}</Label>
               </div>
             </div>
           </SubSection>
 
-          <SubSection title="Inline Editor">
+          <SubSection title={uiT("messages.inlineEditor_3485cc646e")}>
             <div className="space-y-4">
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Title (single-line)</p>
+                <p className="text-xs text-muted-foreground mb-1">{uiT("messages.titleSingleLine_03d397b729")}</p>
                 <InlineEditor
                   value={inlineTitle}
                   onSave={setInlineTitle}
@@ -1031,7 +1006,7 @@ export function DesignGuide() {
                 />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Body text (single-line)</p>
+                <p className="text-xs text-muted-foreground mb-1">{uiT("messages.bodyTextSingleLine_fc872109e5")}</p>
                 <InlineEditor
                   value={inlineText}
                   onSave={setInlineText}
@@ -1040,13 +1015,13 @@ export function DesignGuide() {
                 />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Description (multiline, auto-sizing)</p>
+                <p className="text-xs text-muted-foreground mb-1">{uiT("messages.descriptionMultilineAutoSizing_5926a0e426")}</p>
                 <InlineEditor
                   value={inlineDesc}
                   onSave={setInlineDesc}
                   as="p"
                   className="text-sm text-muted-foreground"
-                  placeholder="Add a description..."
+                  placeholder={uiT("common.addADescription")}
                   multiline
                 />
               </div>
@@ -1058,34 +1033,34 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SELECT                                                       */}
       {/* ============================================================ */}
-      <Section title="Select">
-        <p className="mb-4 text-sm text-muted-foreground">Native single-value dropdowns share an inset, theme-aware caret and reserve room for it in the base stylesheet. Multiple-selection lists and controls with a custom icon keep their own appearance.</p>
+      <Section title={uiT("common.select")}>
+        <p className="mb-4 text-sm text-muted-foreground">{uiT("messages.nativeSingleValueDropdowns_4db3d63d84")}</p>
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="Default size">
+          <SubSection title={uiT("messages.defaultSize_5cbce0f880")}>
             <Select value={selectValue} onValueChange={setSelectValue}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select status" />
+                <SelectValue placeholder={uiT("messages.selectStatus_f4d3c2a2e2")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="backlog">Backlog</SelectItem>
-                <SelectItem value="todo">Todo</SelectItem>
-                <SelectItem value="in_progress">In Progress</SelectItem>
-                <SelectItem value="in_review">In Review</SelectItem>
-                <SelectItem value="done">Done</SelectItem>
+                <SelectItem value="backlog">{uiT("common.backlog")}</SelectItem>
+                <SelectItem value="todo">{uiT("common.todo")}</SelectItem>
+                <SelectItem value="in_progress">{uiT("common.inProgress_b4cc4b")}</SelectItem>
+                <SelectItem value="in_review">{uiT("messages.inReview_2677214a92")}</SelectItem>
+                <SelectItem value="done">{uiT("common.done")}</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">Current value: {selectValue}</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.currentValue_00fca59bf9")}{" "}{selectValue}</p>
           </SubSection>
-          <SubSection title="Small trigger">
+          <SubSection title={uiT("messages.smallTrigger_bf7c66283d")}>
             <Select defaultValue="high">
               <SelectTrigger size="sm" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="critical">Critical</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="critical">{uiT("messages.critical_427dd2969b")}</SelectItem>
+                <SelectItem value="high">{uiT("common.high")}</SelectItem>
+                <SelectItem value="medium">{uiT("common.medium")}</SelectItem>
+                <SelectItem value="low">{uiT("common.low")}</SelectItem>
               </SelectContent>
             </Select>
           </SubSection>
@@ -1095,35 +1070,25 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  DROPDOWN MENU                                                */}
       {/* ============================================================ */}
-      <Section title="Dropdown Menu">
+      <Section title={uiT("messages.dropdownMenu_d5c53c6369")}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              Quick Actions
-              <ChevronDown className="h-4 w-4" />
+            <Button variant="outline" size="sm">{uiT("messages.quickActions_2cc2b6f7f2")}<ChevronDown className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             <DropdownMenuItem>
-              <Check className="h-4 w-4" />
-              Mark as done
-              <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+              <Check className="h-4 w-4" />{uiT("messages.markAsDone_62aa4b87cc")}<DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <BookOpen className="h-4 w-4" />
-              Open docs
-            </DropdownMenuItem>
+              <BookOpen className="h-4 w-4" />{uiT("messages.openDocs_76deaf7d26")}</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem
               checked={menuChecked}
               onCheckedChange={(value) => setMenuChecked(value === true)}
-            >
-              Watch issue
-            </DropdownMenuCheckboxItem>
+            >{uiT("messages.watchIssue_3e773f12bb")}</DropdownMenuCheckboxItem>
             <DropdownMenuItem variant="destructive">
-              <Trash2 className="h-4 w-4" />
-              Delete issue
-            </DropdownMenuItem>
+              <Trash2 className="h-4 w-4" />{uiT("messages.deleteIssue_085be85d20")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </Section>
@@ -1131,17 +1096,15 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  POPOVER                                                      */}
       {/* ============================================================ */}
-      <Section title="Popover">
+      <Section title={uiT("messages.popover_064f6ac1a7")}>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm">Open Popover</Button>
+            <Button variant="outline" size="sm">{uiT("messages.openPopover_6d22c4c60d")}</Button>
           </PopoverTrigger>
           <PopoverContent className="space-y-2">
-            <p className="text-sm font-medium">Agent heartbeat</p>
-            <p className="text-xs text-muted-foreground">
-              Last run succeeded 24s ago. Next timer run in 9m.
-            </p>
-            <Button size="xs">Wake now</Button>
+            <p className="text-sm font-medium">{uiT("messages.agentHeartbeat_ed550be0a3")}</p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.lastRunSucceededS_d3a181a128")}</p>
+            <Button size="xs">{uiT("messages.wakeNow_b14d667b45")}</Button>
           </PopoverContent>
         </Popover>
       </Section>
@@ -1149,17 +1112,16 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COLLAPSIBLE                                                  */}
       {/* ============================================================ */}
-      <Section title="Collapsible">
+      <Section title={uiT("messages.collapsible_d4a5d5f8fd")}>
         <Collapsible open={collapsibleOpen} onOpenChange={setCollapsibleOpen} className="space-y-2">
           <CollapsibleTrigger asChild>
             <Button variant="outline" size="sm">
-              {collapsibleOpen ? "Hide" : "Show"} advanced filters
-            </Button>
+              {collapsibleOpen ? uiT("common.hide") : uiT("common.show")}{" "}{uiT("messages.advancedFilters_ed8c87fed0")}</Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="rounded-md border border-border p-3">
             <div className="space-y-2">
-              <Label htmlFor="owner-filter">Owner</Label>
-              <Input id="owner-filter" placeholder="Filter by agent name" />
+              <Label htmlFor="owner-filter">{uiT("common.owner")}</Label>
+              <Input id="owner-filter" placeholder={uiT("messages.filterByAgentName_0f60d859d6")} />
             </div>
           </CollapsibleContent>
         </Collapsible>
@@ -1168,29 +1130,29 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SHEET                                                        */}
       {/* ============================================================ */}
-      <Section title="Sheet">
+      <Section title={uiT("messages.sheet_54bf0ebbfb")}>
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" size="sm">Open Side Panel</Button>
+            <Button variant="outline" size="sm">{uiT("messages.openSidePanel_6451992b20")}</Button>
           </SheetTrigger>
           <SheetContent side="right">
             <SheetHeader>
-              <SheetTitle>Issue Properties</SheetTitle>
-              <SheetDescription>Edit metadata without leaving the current page.</SheetDescription>
+              <SheetTitle>{uiT("messages.issueProperties_851c108249")}</SheetTitle>
+              <SheetDescription>{uiT("messages.editMetadataWithoutLeaving_16dc84b366")}</SheetDescription>
             </SheetHeader>
             <div className="space-y-4 px-4">
               <div className="space-y-1">
-                <Label htmlFor="sheet-title">Title</Label>
+                <Label htmlFor="sheet-title">{uiT("common.title")}</Label>
                 <Input id="sheet-title" defaultValue="Improve onboarding docs" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="sheet-description">Description</Label>
+                <Label htmlFor="sheet-description">{uiT("common.description")}</Label>
                 <Textarea id="sheet-description" defaultValue="Capture setup pitfalls and screenshots." />
               </div>
             </div>
             <SheetFooter>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="outline">{uiT("common.cancel")}</Button>
+              <Button>{uiT("common.save")}</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -1199,13 +1161,11 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SCROLL AREA                                                  */}
       {/* ============================================================ */}
-      <Section title="Scroll Area">
+      <Section title={uiT("messages.scrollArea_9b26d240ab")}>
         <ScrollArea className="h-36 rounded-md border border-border">
           <div className="space-y-2 p-3">
             {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="rounded-md border border-border p-2 text-sm">
-                Heartbeat run #{i + 1}: completed successfully
-              </div>
+              <div key={i} className="rounded-md border border-border p-2 text-sm">{uiT("messages.heartbeatRun_3cce52638f")}{i + 1}{uiT("messages.completedSuccessfully_40f23c1516")}</div>
             ))}
           </div>
         </ScrollArea>
@@ -1214,32 +1174,24 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COMMAND                                                      */}
       {/* ============================================================ */}
-      <Section title="Command (CMDK)">
+      <Section title={uiT("messages.commandCmdk_b42efd2f38")}>
         <div className="rounded-md border border-border">
           <Command>
-            <CommandInput placeholder="Type a command or search..." />
+            <CommandInput placeholder={uiT("messages.typeACommandOr_14d048ecc3")} />
             <CommandList>
-              <CommandEmpty>No results found.</CommandEmpty>
+              <CommandEmpty>{uiT("common.noResultsFound")}</CommandEmpty>
               <CommandGroup heading="Pages">
                 <CommandItem>
-                  <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
-                </CommandItem>
+                  <LayoutDashboard className="h-4 w-4" />{uiT("common.dashboard")}</CommandItem>
                 <CommandItem>
-                  <CircleDot className="h-4 w-4" />
-                  Issues
-                </CommandItem>
+                  <CircleDot className="h-4 w-4" />{uiT("common.issues")}</CommandItem>
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Actions">
                 <CommandItem>
-                  <CommandIcon className="h-4 w-4" />
-                  Open command palette
-                </CommandItem>
+                  <CommandIcon className="h-4 w-4" />{uiT("messages.openCommandPalette_c022b19a38")}</CommandItem>
                 <CommandItem>
-                  <Plus className="h-4 w-4" />
-                  Create new issue
-                </CommandItem>
+                  <Plus className="h-4 w-4" />{uiT("messages.createNewIssue_f27a451c16")}</CommandItem>
               </CommandGroup>
             </CommandList>
           </Command>
@@ -1249,19 +1201,19 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  BREADCRUMB                                                   */}
       {/* ============================================================ */}
-      <Section title="Breadcrumb">
+      <Section title={uiT("common.breadcrumb")}>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Projects</BreadcrumbLink>
+              <BreadcrumbLink href="#">{uiT("common.projects")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Paperclip App</BreadcrumbLink>
+              <BreadcrumbLink href="#">{uiT("messages.paperclipApp_a2afee2c12")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>Issue List</BreadcrumbPage>
+              <BreadcrumbPage>{uiT("messages.issueList_b8a227c7fc")}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -1270,8 +1222,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  CARDS                                                        */}
       {/* ============================================================ */}
-      <Section title="Cards">
-        <SubSection title="Dashboard agent runs">
+      <Section title={uiT("messages.cards_a52fcbbc33")}>
+        <SubSection title={uiT("messages.dashboardAgentRuns_0aaef70331")}>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {["running", "queued", "succeeded", "failed", "timed_out", "cancelled", "interrupted"].map((status) => (
               <AgentRunCard
@@ -1282,34 +1234,34 @@ export function DesignGuide() {
                   status, adapterType: "codex_local", invocationSource: "on_demand", triggerDetail: "manual",
                   startedAt: null, finishedAt: null, createdAt: "2026-09-11T12:00:00Z", issueId: "design-guide-task",
                 }}
-                issue={{ identifier: "PAP-559", title: "Recreate this wireframe on pages Paperclip", status: status === "succeeded" ? "done" : "in_progress" }}
+                issue={{ identifier: "PAP-559", title: "Recreate this wireframe on pages Workturn", status: status === "succeeded" ? "done" : "in_progress" }}
               />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">The dashboard and Live runs page use the same compact cards. In-progress task icons animate across the app, including between runs, to represent task workflow status. Live indicators report active execution. Open a run to view its status and transcript.</p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.theDashboardAndLive_27b8dd399b")}</p>
         </SubSection>
-        <SubSection title="Standard Card">
+        <SubSection title={uiT("messages.standardCard_e00864532b")}>
           <Card>
             <CardHeader>
-              <CardTitle>Card Title</CardTitle>
-              <CardDescription>Card description with supporting text.</CardDescription>
+              <CardTitle>{uiT("messages.cardTitle_1441a2959a")}</CardTitle>
+              <CardDescription>{uiT("messages.cardDescriptionWithSupporting_d94e320eee")}</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm">Card content goes here. This is the main body area.</p>
+              <p className="text-sm">{uiT("messages.cardContentGoesHere_86e31a710d")}</p>
             </CardContent>
             <CardFooter className="gap-2">
-              <Button size="sm">Action</Button>
-              <Button variant="outline" size="sm">Cancel</Button>
+              <Button size="sm">{uiT("common.action")}</Button>
+              <Button variant="outline" size="sm">{uiT("common.cancel")}</Button>
             </CardFooter>
           </Card>
         </SubSection>
 
-        <SubSection title="Metric Cards">
+        <SubSection title={uiT("messages.metricCards_b0916fef0d")}>
           <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <MetricCard icon={Bot} value={12} label="Active Agents" description="+3 this week" />
-            <MetricCard icon={CircleDot} value={48} label="Open Issues" />
-            <MetricCard icon={DollarSign} value="$1,234" label="Monthly Cost" description="Under budget" />
-            <MetricCard icon={Zap} value="99.9%" label="Uptime" />
+            <MetricCard icon={Bot} value={12} label={uiT("messages.activeAgents_86622a8746")} description={uiT("messages.thisWeek_6f7320b6f6")} />
+            <MetricCard icon={CircleDot} value={48} label={uiT("messages.openIssues_4e2912a774")} />
+            <MetricCard icon={DollarSign} value="$1,234" label={uiT("messages.monthlyCost_7294a203a4")} description={uiT("messages.underBudget_fffd741228")} />
+            <MetricCard icon={Zap} value="99.9%" label={uiT("messages.uptime_d63ab47114")} />
           </div>
         </SubSection>
       </Section>
@@ -1317,45 +1269,45 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TABS                                                         */}
       {/* ============================================================ */}
-      <Section title="Tabs">
-        <SubSection title="Default (pill) variant">
+      <Section title={uiT("messages.tabs_8e5ea50989")}>
+        <SubSection title={uiT("messages.defaultPillVariant_ec1cb396b0")}>
           <Tabs defaultValue="overview">
             <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="runs">Runs</TabsTrigger>
-              <TabsTrigger value="config">Config</TabsTrigger>
-              <TabsTrigger value="costs">Costs</TabsTrigger>
+              <TabsTrigger value="overview">{uiT("common.overview")}</TabsTrigger>
+              <TabsTrigger value="runs">{uiT("common.runs")}</TabsTrigger>
+              <TabsTrigger value="config">{uiT("common.config")}</TabsTrigger>
+              <TabsTrigger value="costs">{uiT("common.costs")}</TabsTrigger>
             </TabsList>
             <TabsContent value="overview">
-              <p className="text-sm text-muted-foreground py-4">Overview tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.overviewTabContent_b2cef64116")}</p>
             </TabsContent>
             <TabsContent value="runs">
-              <p className="text-sm text-muted-foreground py-4">Runs tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.runsTabContent_6ca368f49f")}</p>
             </TabsContent>
             <TabsContent value="config">
-              <p className="text-sm text-muted-foreground py-4">Config tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.configTabContent_64f6f1ee3e")}</p>
             </TabsContent>
             <TabsContent value="costs">
-              <p className="text-sm text-muted-foreground py-4">Costs tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.costsTabContent_f1e79d4d0d")}</p>
             </TabsContent>
           </Tabs>
         </SubSection>
 
-        <SubSection title="Line variant">
+        <SubSection title={uiT("messages.lineVariant_aa51396438")}>
           <Tabs defaultValue="summary">
             <TabsList variant="line">
-              <TabsTrigger value="summary">Summary</TabsTrigger>
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="comments">Comments</TabsTrigger>
+              <TabsTrigger value="summary">{uiT("common.summary")}</TabsTrigger>
+              <TabsTrigger value="details">{uiT("common.details")}</TabsTrigger>
+              <TabsTrigger value="comments">{uiT("common.comments")}</TabsTrigger>
             </TabsList>
             <TabsContent value="summary">
-              <p className="text-sm text-muted-foreground py-4">Summary content with underline tabs.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.summaryContentWithUnderline_ba0d2125e4")}</p>
             </TabsContent>
             <TabsContent value="details">
-              <p className="text-sm text-muted-foreground py-4">Details content.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.detailsContent_255afa723e")}</p>
             </TabsContent>
             <TabsContent value="comments">
-              <p className="text-sm text-muted-foreground py-4">Comments content.</p>
+              <p className="text-sm text-muted-foreground py-4">{uiT("messages.commentsContent_e0def86bb6")}</p>
             </TabsContent>
           </Tabs>
         </SubSection>
@@ -1364,7 +1316,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  ENTITY ROWS                                                  */}
       {/* ============================================================ */}
-      <Section title="Entity Rows">
+      <Section title={uiT("messages.entityRows_6d199ef514")}>
         <div className="border border-border rounded-md">
           <EntityRow
             leading={
@@ -1375,7 +1327,7 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-001"
-            title="Implement authentication flow"
+            title={uiT("messages.implementAuthenticationFlow_8b4c3fedf9")}
             subtitle="Responsible: Agent Alpha"
             trailing={<IssueStatusBadge status="in_progress" />}
             onClick={() => {}}
@@ -1388,7 +1340,7 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-002"
-            title="Set up CI/CD pipeline"
+            title={uiT("messages.setUpCiCd_bbae449675")}
             subtitle="Completed 2 days ago"
             trailing={<IssueStatusBadge status="done" />}
             onClick={() => {}}
@@ -1401,7 +1353,7 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-003"
-            title="Write API documentation"
+            title={uiT("messages.writeApiDocumentation_7ffde9f012")}
             trailing={<IssueStatusBadge status="todo" />}
             onClick={() => {}}
           />
@@ -1413,16 +1365,16 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-004"
-            title="Deploy to production"
+            title={uiT("messages.deployToProduction_edc8c3dc0e")}
             subtitle="Blocked by PAP-001"
             trailing={<IssueStatusBadge status="blocked" />}
             selected
           />
         </div>
-        <SubSection title="Membership action">
+        <SubSection title={uiT("messages.membershipAction_3ac5eb84ef")}>
           <div className="border border-border rounded-md">
             <EntityRow
-              title="Joined resource"
+              title={uiT("messages.joinedResource_33c4f605af")}
               subtitle="Hover or focus the row to reveal the reserved action slot."
               className="group"
               trailing={
@@ -1435,7 +1387,7 @@ export function DesignGuide() {
               }
             />
             <EntityRow
-              title="Left resource"
+              title={uiT("messages.leftResource_cdd43bd9e0")}
               subtitle="Persistent action with dimmed row content."
               className="group text-foreground/55"
               trailing={
@@ -1448,7 +1400,7 @@ export function DesignGuide() {
               }
             />
             <EntityRow
-              title="Leaving resource"
+              title={uiT("messages.leavingResource_64205cc843")}
               subtitle="Disabled while the optimistic mutation is pending."
               className="group text-foreground/55"
               trailing={
@@ -1463,7 +1415,7 @@ export function DesignGuide() {
               }
             />
             <EntityRow
-              title="Joining resource"
+              title={uiT("messages.joiningResource_6dcaccef0d")}
               subtitle="The target state is visible immediately while the server confirms."
               className="group"
               trailing={
@@ -1484,7 +1436,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  FILTER BAR                                                   */}
       {/* ============================================================ */}
-      <Section title="Filter Bar">
+      <Section title={uiT("messages.filterBar_75d3ce3739")}>
         <FilterBar
           filters={filters}
           onRemove={(key) => setFilters((f) => f.filter((x) => x.key !== key))}
@@ -1503,25 +1455,23 @@ export function DesignGuide() {
                   : []),
               ])
             }
-          >
-            Reset filters
-          </Button>
+          >{uiT("common.resetFilters")}</Button>
         )}
       </Section>
 
       {/* ============================================================ */}
       {/*  AVATARS                                                      */}
       {/* ============================================================ */}
-      <Section title="Avatars">
-        <SubSection title="Sizes">
+      <Section title={uiT("messages.avatars_fedfdc14d4")}>
+        <SubSection title={uiT("common.sizes")}>
           <div className="flex items-center gap-3">
-            <Avatar size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>
-            <Avatar><AvatarFallback>DF</AvatarFallback></Avatar>
-            <Avatar size="lg"><AvatarFallback>LG</AvatarFallback></Avatar>
+            <Avatar size="sm"><AvatarFallback>{uiT("messages.sm_6ff9250a73")}</AvatarFallback></Avatar>
+            <Avatar><AvatarFallback>{uiT("messages.df_4a3161bbf0")}</AvatarFallback></Avatar>
+            <Avatar size="lg"><AvatarFallback>{uiT("messages.lg_b870b78097")}</AvatarFallback></Avatar>
           </div>
         </SubSection>
 
-        <SubSection title="Group">
+        <SubSection title={uiT("common.group")}>
           <AvatarGroup>
             <Avatar><AvatarFallback>A1</AvatarFallback></Avatar>
             <Avatar><AvatarFallback>A2</AvatarFallback></Avatar>
@@ -1531,8 +1481,8 @@ export function DesignGuide() {
         </SubSection>
       </Section>
 
-      <Section title="App logos">
-        <SubSection title="Official marks and runtime fallback">
+      <Section title={uiT("messages.appLogos_b9810433a0")}>
+        <SubSection title={uiT("messages.officialMarksAndRuntime_ebbfad89e3")}>
           <div className="flex items-center gap-3">
             <AppLogo
               name="Notion"
@@ -1549,17 +1499,17 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  IDENTITY                                                     */}
       {/* ============================================================ */}
-      <Section title="Agent personas">
-        <SubSection title="Stable palette identities">
+      <Section title={uiT("messages.agentPersonas_0f26abe613")}>
+        <SubSection title={uiT("messages.stablePaletteIdentities_973eab1bea")}>
           <div className="flex flex-wrap gap-3">{AGENT_PALETTE_IDS.map(palette => <AgentAvatar key={palette} appearance={appearanceForPalette(palette)} size={48} label={palette} />)}</div>
         </SubSection>
-        <SubSection title="Onboarding and live character">
-          <p className="text-sm text-muted-foreground">Place one live character beside the agent name. Onboarding uses a larger padded frame. Onboarding and agent headers follow the pointer across the page; other placements track within their region. Full-page examples are in Storybook under Agents / Personas / Full pages.</p>
+        <SubSection title={uiT("messages.onboardingAndLiveCharacter_af25f8ad22")}>
+          <p className="text-sm text-muted-foreground">{uiT("messages.placeOneLiveCharacter_43bf80fcab")}</p>
           <div className="flex gap-4"><AgentCharacter muted state="sleepy" motion="still" size={128} /><AgentCharacter size={128} /></div>
         </SubSection>
       </Section>
-      <Section title="Human identity">
-        <SubSection title="Sizes">
+      <Section title={uiT("messages.humanIdentity_c421cb464d")}>
+        <SubSection title={uiT("common.sizes")}>
           <div className="flex items-center gap-6">
             <Identity name="Alex Morgan" size="sm" />
             <Identity name="Alex Morgan" />
@@ -1567,7 +1517,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Initials derivation">
+        <SubSection title={uiT("messages.initialsDerivation_9cec7db78e")}>
           <div className="flex flex-col gap-2">
             <Identity name="Casey Jordan" size="sm" />
             <Identity name="Alpha" size="sm" />
@@ -1575,7 +1525,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Custom initials">
+        <SubSection title={uiT("messages.customInitials_dba050820f")}>
           <Identity name="Backend Service" initials="BS" size="sm" />
         </SubSection>
       </Section>
@@ -1583,19 +1533,19 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TOOLTIPS                                                     */}
       {/* ============================================================ */}
-      <Section title="Tooltips">
+      <Section title={uiT("messages.tooltips_1cfb0bd9a2")}>
         <div className="flex items-center gap-4">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="sm">Hover me</Button>
+              <Button variant="outline" size="sm">{uiT("messages.hoverMe_1d8fb154c6")}</Button>
             </TooltipTrigger>
-            <TooltipContent>This is a tooltip</TooltipContent>
+            <TooltipContent>{uiT("messages.thisIsATooltip_cf6a28c0c4")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon-sm"><Settings /></Button>
             </TooltipTrigger>
-            <TooltipContent>Settings</TooltipContent>
+            <TooltipContent>{uiT("common.settings")}</TooltipContent>
           </Tooltip>
         </div>
       </Section>
@@ -1603,31 +1553,29 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  DIALOG                                                       */}
       {/* ============================================================ */}
-      <Section title="Dialog">
+      <Section title={uiT("messages.dialog_69b51517d0")}>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Open Dialog</Button>
+            <Button variant="outline">{uiT("messages.openDialog_7482430eea")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Dialog Title</DialogTitle>
-              <DialogDescription>
-                This is a sample dialog showing the standard layout with header, content, and footer.
-              </DialogDescription>
+              <DialogTitle>{uiT("messages.dialogTitle_f40917a700")}</DialogTitle>
+              <DialogDescription>{uiT("messages.thisIsASample_146d0c0db9")}</DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Name</Label>
-                <Input placeholder="Enter a name" className="mt-1.5" />
+                <Label>{uiT("common.name")}</Label>
+                <Input placeholder={uiT("messages.enterAName_c13b0e0858")} className="mt-1.5" />
               </div>
               <div>
-                <Label>Description</Label>
-                <Textarea placeholder="Describe..." className="mt-1.5" />
+                <Label>{uiT("common.description")}</Label>
+                <Textarea placeholder={uiT("messages.describe_682fdb6b17")} className="mt-1.5" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="outline">{uiT("common.cancel")}</Button>
+              <Button>{uiT("common.save")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1636,12 +1584,12 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  EMPTY STATE                                                  */}
       {/* ============================================================ */}
-      <Section title="Empty State">
+      <Section title={uiT("messages.emptyState_1a9692274d")}>
         <div className="border border-border rounded-md">
           <EmptyState
             icon={Inbox}
-            message="No items to show. Create your first one to get started."
-            action="Create Item"
+            message={uiT("messages.noItemsToShow_93e06ed50f")}
+            action={uiT("messages.createItem_79d3f1d08f")}
             onAction={() => {}}
           />
         </div>
@@ -1650,7 +1598,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  PROGRESS BARS                                                */}
       {/* ============================================================ */}
-      <Section title="Progress Bars (Budget)">
+      <Section title={uiT("messages.progressBarsBudget_2faeb28ccc")}>
         <div className="space-y-3">
           {[
             { label: "Under budget (40%)", pct: 40, color: "bg-green-400" },
@@ -1676,21 +1624,21 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  LOG VIEWER                                                   */}
       {/* ============================================================ */}
-      <Section title="Log Viewer">
+      <Section title={uiT("messages.logViewer_b26528cf21")}>
         <div className="bg-neutral-950 rounded-lg p-3 font-mono text-xs max-h-80 overflow-y-auto">
-          <div className="text-foreground">[12:00:01] INFO  Agent started successfully</div>
-          <div className="text-foreground">[12:00:02] INFO  Processing task PAP-001</div>
-          <div className="text-yellow-400">[12:00:05] WARN  Rate limit approaching (80%)</div>
-          <div className="text-foreground">[12:00:08] INFO  Task PAP-001 completed</div>
-          <div className="text-red-400">[12:00:12] ERROR Connection timeout to upstream service</div>
-          <div className="text-blue-300">[12:00:12] SYS   Retrying connection in 5s...</div>
-          <div className="text-foreground">[12:00:17] INFO  Reconnected successfully</div>
+          <div className="text-foreground">{uiT("messages.infoAgentStartedSuccessfully_3b0f8d84eb")}</div>
+          <div className="text-foreground">{uiT("messages.infoProcessingTaskPap_cfbefff283")}</div>
+          <div className="text-yellow-400">{uiT("messages.warnRateLimitApproaching_9d4a7c6e8e")}</div>
+          <div className="text-foreground">{uiT("messages.infoTaskPapCompleted_f403504d79")}</div>
+          <div className="text-red-400">{uiT("messages.errorConnectionTimeoutTo_65dcd74cdd")}</div>
+          <div className="text-blue-300">{uiT("messages.sysRetryingConnectionIn_8244aca8e4")}</div>
+          <div className="text-foreground">{uiT("messages.infoReconnectedSuccessfully_ed2eba0bcc")}</div>
           <div className="flex items-center gap-1.5">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-blue-400 animate-pulse" />
               <span className="inline-flex h-full w-full rounded-full bg-blue-500" />
             </span>
-            <span className="text-blue-600 dark:text-blue-400">Live</span>
+            <span className="text-blue-600 dark:text-blue-400">{uiT("common.live")}</span>
           </div>
         </div>
       </Section>
@@ -1698,29 +1646,29 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  PROPERTY ROW PATTERN                                         */}
       {/* ============================================================ */}
-      <Section title="Property Row Pattern">
+      <Section title={uiT("messages.propertyRowPattern_f7883e78ba")}>
         <div className="border border-border rounded-md p-4 space-y-1 max-w-sm">
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Status</span>
+            <span className="text-xs text-muted-foreground">{uiT("common.status")}</span>
             <StatusBadge status="active" />
           </div>
           {/* PAP-411: priority metadata row hidden behind SHOW_TASK_PRIORITY_UI. */}
           {SHOW_TASK_PRIORITY_UI && (
             <div className="flex items-center justify-between py-1.5">
-              <span className="text-xs text-muted-foreground">Priority</span>
+              <span className="text-xs text-muted-foreground">{uiT("common.priority")}</span>
               <PriorityIcon priority="high" />
             </div>
           )}
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Responsible</span>
+            <span className="text-xs text-muted-foreground">{uiT("common.responsible")}</span>
             <div className="flex items-center gap-1.5">
               <Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>
-              <span className="text-xs">Agent Alpha</span>
+              <span className="text-xs">{uiT("messages.agentAlpha_d47b013c22")}</span>
             </div>
           </div>
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Created</span>
-            <span className="text-xs">Jan 15, 2025</span>
+            <span className="text-xs text-muted-foreground">{uiT("common.created")}</span>
+            <span className="text-xs">{uiT("messages.jan_618176e8e3")}</span>
           </div>
         </div>
       </Section>
@@ -1728,21 +1676,21 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  NAVIGATION PATTERNS                                          */}
       {/* ============================================================ */}
-      <Section title="Navigation Patterns">
-        <SubSection title="Independent MCP connections">
-          <p className="text-sm text-muted-foreground">Zapier, Arcade, Composio and Executor each own a connection. Their controlled setup views share Access → Connect. Tool discovery completes setup. Saved connections reuse the standard Permissions action list and per-action Test dialog. Storybook’s Apps / Connections groups use in-memory provider fixtures.</p>
+      <Section title={uiT("messages.navigationPatterns_423846c4e3")}>
+        <SubSection title={uiT("messages.independentMcpConnections_21832da26e")}>
+          <p className="text-sm text-muted-foreground">{uiT("messages.zapierArcadeComposioAnd_85739bb6bd")}</p>
           <RemoteMcpDesignExample />
         </SubSection>
-        <SubSection title="Setup wizard">
-          <p className="text-sm text-muted-foreground">Shared by connection setup and trigger previews. Setup navigation takes over the section sidebar; each step owns a single footer.</p>
+        <SubSection title={uiT("messages.setupWizard_dfcce1df76")}>
+          <p className="text-sm text-muted-foreground">{uiT("messages.sharedByConnectionSetup_5dd973e161")}</p>
           <div className="max-w-sm space-y-6">
             <SetupWizardNavigation inline labels={["Choose trigger", "Configure", "Review"]} step={wizardStep} availableStep={2} onSelect={setWizardStep} />
-            <SetupWizardFooter onSaveExit={() => setWizardStep(0)}><Button onClick={() => setWizardStep((wizardStep + 1) % 3)}>Continue</Button></SetupWizardFooter>
+            <SetupWizardFooter onSaveExit={() => setWizardStep(0)}><Button onClick={() => setWizardStep((wizardStep + 1) % 3)}>{uiT("common.continue")}</Button></SetupWizardFooter>
           </div>
         </SubSection>
-        <SubSection title="Agent chat picker">
+        <SubSection title={uiT("messages.agentChatPicker_25f7f29058")}>
           <AgentChatPickerExample />
-          <SubSection title="Agent conversation sidebar">
+          <SubSection title={uiT("messages.agentConversationSidebar_5ffbcd6491")}>
             <div className="flex flex-wrap gap-4">
               <div className="h-96 w-60"><AgentConversationSidebar agents={[]} onSelect={() => {}} onBrowse={() => {}} /></div>
               <div className="h-96 w-60"><AgentConversationSidebar agents={[]} loading /></div>
@@ -1750,45 +1698,29 @@ export function DesignGuide() {
             </div>
           </SubSection>
         </SubSection>
-        <SubSection title="Sidebar nav items">
-          <p className="text-sm text-muted-foreground">
-            Layout accepts sidebarSections to compose additional SidebarSection groups inside the shared sidebar.
-            Use SidebarNavItem for each row, with sibling action buttons for starring or menus.
-            The Chats section shows starred agents, the earliest-created agent when unstarred, then four recent agents without duplicates. Compose and star controls share a vertical column. Compose appears on hover or keyboard focus and remains visible on touch; starred icons remain visible. The picker searches all company agents by name or role without a subtitle, count, continuation labels, or footer. Task breadcrumbs support leading identity and trailing actions beside the label, including single-item task headers; see the Agent chat Storybook.
-          </p>
+        <SubSection title={uiT("messages.sidebarNavItems_51d712dbf5")}>
+          <p className="text-sm text-muted-foreground">{uiT("messages.layoutAcceptsSidebarsectionsTo_8a74107ff8")}</p>
           <Card className="block w-60 p-3 space-y-0.5">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium bg-accent text-accent-foreground">
-              <LayoutDashboard className="h-4 w-4" />
-              Dashboard
-            </div>
+              <LayoutDashboard className="h-4 w-4" />{uiT("common.dashboard")}</div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
-              <CircleDot className="h-4 w-4" />
-              Issues
-              <Badge variant="ghost" className="ml-auto bg-primary text-primary-foreground px-1.5">
+              <CircleDot className="h-4 w-4" />{uiT("common.issues")}<Badge variant="ghost" className="ml-auto bg-primary text-primary-foreground px-1.5">
                 12
               </Badge>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
-              <Bot className="h-4 w-4" />
-              Agents
-            </div>
+              <Bot className="h-4 w-4" />{uiT("common.agents")}</div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
-              <Hexagon className="h-4 w-4" />
-              Projects
-            </div>
+              <Hexagon className="h-4 w-4" />{uiT("common.projects")}</div>
           </Card>
         </SubSection>
 
-        <SubSection title="View toggle">
+        <SubSection title={uiT("messages.viewToggle_3f2f0df8a6")}>
           <div className="flex items-center border border-border rounded-md w-fit">
             <button className="px-3 py-1.5 text-xs font-medium bg-accent text-foreground rounded-l-md">
-              <ListTodo className="h-3.5 w-3.5 inline mr-1" />
-              List
-            </button>
+              <ListTodo className="h-3.5 w-3.5 inline mr-1" />{uiT("common.list")}</button>
             <button className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent/50 rounded-r-md">
-              <Target className="h-3.5 w-3.5 inline mr-1" />
-              Org
-            </button>
+              <Target className="h-3.5 w-3.5 inline mr-1" />{uiT("messages.org_b1ee7e9705")}</button>
           </div>
         </SubSection>
       </Section>
@@ -1796,11 +1728,11 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  GROUPED LIST (Issues pattern)                                */}
       {/* ============================================================ */}
-      <Section title="Grouped List (Issues pattern)">
+      <Section title={uiT("messages.groupedListIssuesPattern_b43e0a874c")}>
         <div>
           <div className="flex items-center gap-2 px-4 py-2 bg-muted/50 rounded-t-md">
             <StatusIcon status="in_progress" />
-            <span className="text-sm font-medium">In Progress</span>
+            <span className="text-sm font-medium">{uiT("common.inProgress_b4cc4b")}</span>
             <span className="text-xs text-muted-foreground ml-1">2</span>
           </div>
           <div className="border border-border rounded-b-md">
@@ -1808,13 +1740,13 @@ export function DesignGuide() {
             <EntityRow
               leading={SHOW_TASK_PRIORITY_UI ? <PriorityIcon priority="high" /> : undefined}
               identifier="PAP-101"
-              title="Build agent heartbeat system"
+              title={uiT("messages.buildAgentHeartbeatSystem_d355e8ac90")}
               onClick={() => {}}
             />
             <EntityRow
               leading={SHOW_TASK_PRIORITY_UI ? <PriorityIcon priority="medium" /> : undefined}
               identifier="PAP-102"
-              title="Add cost tracking dashboard"
+              title={uiT("messages.addCostTrackingDashboard_abd57cbb8d")}
               onClick={() => {}}
             />
           </div>
@@ -1824,28 +1756,28 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COMMENT THREAD PATTERN                                       */}
       {/* ============================================================ */}
-      <Section title="Comment Thread Pattern">
+      <Section title={uiT("messages.commentThreadPattern_9e84ba5b99")}>
         <div className="space-y-3 max-w-2xl">
-          <h3 className="text-sm font-semibold">Comments (2)</h3>
+          <h3 className="text-sm font-semibold">{uiT("messages.comments_88e500512f")}</h3>
           <div className="space-y-3">
             <div className="rounded-md border border-border p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Agent</span>
-                <span className="text-xs text-muted-foreground">Jan 15, 2025</span>
+                <span className="text-xs font-medium text-muted-foreground">{uiT("common.agent")}</span>
+                <span className="text-xs text-muted-foreground">{uiT("messages.jan_618176e8e3")}</span>
               </div>
-              <p className="text-sm">Started working on the authentication module. Will need API keys configured.</p>
+              <p className="text-sm">{uiT("messages.startedWorkingOnThe_6a5b34f345")}</p>
             </div>
             <div className="rounded-md border border-border p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Human</span>
-                <span className="text-xs text-muted-foreground">Jan 16, 2025</span>
+                <span className="text-xs font-medium text-muted-foreground">{uiT("common.human")}</span>
+                <span className="text-xs text-muted-foreground">{uiT("messages.jan_68db3dbe2b")}</span>
               </div>
-              <p className="text-sm">API keys have been added to the vault. Please proceed.</p>
+              <p className="text-sm">{uiT("messages.apiKeysHaveBeen_ad6210e97b")}</p>
             </div>
           </div>
           <div className="space-y-2">
-            <Textarea placeholder="Leave a comment..." rows={3} />
-            <Button size="sm">Comment</Button>
+            <Textarea placeholder={uiT("messages.leaveAComment_4dff58ab68")} rows={3} />
+            <Button size="sm">{uiT("common.comment")}</Button>
           </div>
         </div>
       </Section>
@@ -1853,29 +1785,29 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COST TABLE PATTERN                                           */}
       {/* ============================================================ */}
-      <Section title="Cost Table Pattern">
+      <Section title={uiT("messages.costTablePattern_48212c4311")}>
         <div className="border border-border rounded-lg overflow-hidden">
           <table className="w-full text-xs">
             <thead className="border-b border-border bg-accent/20">
               <tr>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Model</th>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Tokens</th>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Cost</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{uiT("common.model")}</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{uiT("common.tokens")}</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{uiT("common.cost")}</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-border">
-                <td className="px-3 py-2">claude-sonnet-4-20250514</td>
+                <td className="px-3 py-2">{uiT("messages.claudeSonnet_8cb50e5cf1")}</td>
                 <td className="px-3 py-2 font-mono">1.2M</td>
                 <td className="px-3 py-2 font-mono">$18.00</td>
               </tr>
               <tr className="border-b border-border">
-                <td className="px-3 py-2">claude-haiku-4-20250506</td>
+                <td className="px-3 py-2">{uiT("messages.claudeHaiku_e7f937c50f")}</td>
                 <td className="px-3 py-2 font-mono">500k</td>
                 <td className="px-3 py-2 font-mono">$1.25</td>
               </tr>
               <tr>
-                <td className="px-3 py-2 font-medium">Total</td>
+                <td className="px-3 py-2 font-medium">{uiT("common.total")}</td>
                 <td className="px-3 py-2 font-mono">1.7M</td>
                 <td className="px-3 py-2 font-mono font-medium">$19.25</td>
               </tr>
@@ -1887,8 +1819,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SKELETONS                                                    */}
       {/* ============================================================ */}
-      <Section title="Skeletons">
-        <SubSection title="Individual">
+      <Section title={uiT("messages.skeletons_f6fb698c60")}>
+        <SubSection title={uiT("messages.individual_010dd7b94f")}>
           <div className="space-y-2">
             <Skeleton className="h-4 w-48" />
             <Skeleton className="h-8 w-full max-w-sm" />
@@ -1896,18 +1828,18 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Page Skeleton (list)">
+        <SubSection title={uiT("messages.pageSkeletonList_39ecd32d55")}>
           <div className="border border-border rounded-md p-4">
             <PageSkeleton variant="list" />
           </div>
         </SubSection>
 
-        <SubSection title="Page Skeleton (detail)">
+        <SubSection title={uiT("messages.pageSkeletonDetail_0a8ae9fd12")}>
           <div className="border border-border rounded-md p-4">
             <PageSkeleton variant="detail" />
           </div>
         </SubSection>
-        <SubSection title="Task conversation loading">
+        <SubSection title={uiT("messages.taskConversationLoading_94ab815308")}>
           <div className="grid gap-6 md:grid-cols-2">
             <div className="relative h-96 overflow-hidden rounded-md border border-border">
               <TaskChatLoadingShell mobile={false} streamlined coordinator={false} />
@@ -1922,14 +1854,14 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SEPARATOR                                                    */}
       {/* ============================================================ */}
-      <Section title="Separator">
+      <Section title={uiT("messages.separator_be237eda7f")}>
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">Horizontal</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.horizontal_0abba441f1")}</p>
           <Separator />
           <div className="flex items-center gap-4 h-8">
-            <span className="text-sm">Left</span>
+            <span className="text-sm">{uiT("messages.left_58eb9032e3")}</span>
             <Separator orientation="vertical" />
-            <span className="text-sm">Right</span>
+            <span className="text-sm">{uiT("messages.right_883361d5d6")}</span>
           </div>
         </div>
       </Section>
@@ -1939,69 +1871,54 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TEAM CATALOG                                                 */}
       {/* ============================================================ */}
-      <Section title="Team Catalog">
-        <p className="text-sm text-muted-foreground">
-          Components from the Team Catalog browse/install surface (<code className="font-mono text-xs">/teams-catalog</code>).
-          Fixtures are shared with the Storybook stories.
-        </p>
+      <Section title={uiT("messages.teamCatalog_d2fa1c21f5")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.componentsFromTheTeam_52a75d1043")}<code className="font-mono text-xs">/teams-catalog</code>{uiT("messages.fixturesAreSharedWith_6f383b3e7a")}</p>
 
-        <SubSection title="TeamRow (browse list)">
+        <SubSection title={uiT("messages.teamrowBrowseList_ae39d7cf2e")}>
           <div className="w-(--sz-28rem) rounded-md border border-border">
-            <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Bundled · 1
-            </div>
+            <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.bundled_f2ee24d4b8")}</div>
             <TeamRow team={sampleTeam} selected onSelect={() => {}} />
-            <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Optional · 2
-            </div>
+            <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.optional_934c00b04e")}</div>
             <TeamRow team={optionalTeam} selected={false} onSelect={() => {}} />
-            <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Installed · 2
-            </div>
+            <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{uiT("messages.installed_a893f42295")}</div>
             <TeamRow team={sampleTeam} selected={false} onSelect={() => {}} installed={outOfDateInstalledState} />
             <TeamRow team={warnTeam} selected={false} onSelect={() => {}} installed={currentInstalledState} />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Installed teams collapse under <code className="font-mono">INSTALLED · N</code>; an out-of-date
-            install (server <code className="font-mono">originHash</code> ≠ catalog <code className="font-mono">contentHash</code>)
-            shows the amber <code className="font-mono">↑</code> badge (PAP-10256).
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.installedTeamsCollapseUnder_3b6c7e1029")}{" "}<code className="font-mono">INSTALLED · N</code>{uiT("messages.anOutOfDate_478a3388b0")}{" "}<code className="font-mono">originHash</code>{" "}{uiT("messages.catalog_c88ce2498a")}{" "}<code className="font-mono">contentHash</code>{uiT("messages.showsTheAmber_12619349f9")}{" "}<code className="font-mono">↑</code>{" "}{uiT("messages.badgePap_f211f5840a")}</p>
         </SubSection>
 
-        <SubSection title="TeamCard (onboarding grid)">
-          <p className="text-xs text-muted-foreground">
-            Square tile for the onboarding &ldquo;Pick a starter team&rdquo; grid. Selected tile gets{" "}
-            <code className="font-mono">ring-2 ring-ring</code>. Drives the{" "}
-            <code className="font-mono">useInstallTeamCatalogEntry</code> simplified flow.
-          </p>
+        <SubSection title={uiT("messages.teamcardOnboardingGrid_74466b3f53")}>
+          <p className="text-xs text-muted-foreground">{uiT("messages.squareTileForThe_764802d694")}{" "}
+            <code className="font-mono">ring-2 ring-ring</code>{uiT("messages.drivesThe_9441a41f21")}{" "}
+            <code className="font-mono">useInstallTeamCatalogEntry</code>{" "}{uiT("messages.simplifiedFlow_5d1f6cdec6")}</p>
           <TeamCardShowcase />
         </SubSection>
 
-        <SubSection title="TeamHierarchyPreview">
+        <SubSection title={uiT("messages.teamhierarchypreview_49f0bc9751")}>
           <div className="max-w-md">
             <TeamHierarchyPreview team={sampleTeam} />
           </div>
         </SubSection>
 
-        <SubSection title="RequiredSkillsList">
+        <SubSection title={uiT("messages.requiredskillslist_eebc853548")}>
           <div className="max-w-xl">
             <RequiredSkillsList skills={sampleTeam.requiredSkills} />
           </div>
         </SubSection>
 
-        <SubSection title="EnvInputsList">
+        <SubSection title={uiT("messages.envinputslist_e0e1d2ba12")}>
           <div className="max-w-xl">
             <EnvInputsList inputs={sampleTeam.envInputs} />
           </div>
         </SubSection>
 
-        <SubSection title="ExternalSourcesList">
+        <SubSection title={uiT("messages.externalsourceslist_f3b51cdfc2")}>
           <div className="max-w-xl">
             <ExternalSourcesList sources={sampleTeam.sourceRefs} />
           </div>
         </SubSection>
 
-        <SubSection title="Source policy step (StepSourcePolicy)">
+        <SubSection title={uiT("messages.sourcePolicyStepStepsourcepolicy_3c591dbb92")}>
           <div className="max-w-xl rounded-md border border-border p-4">
             <StepSourcePolicy
               team={warnTeam}
@@ -2017,7 +1934,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Skill plan step (StepSkillPlan)">
+        <SubSection title={uiT("messages.skillPlanStepStepskillplan_29edcbc5c3")}>
           <div className="max-w-xl rounded-md border border-border p-4">
             <StepSkillPlan team={sampleTeam} preparations={sampleSkillPreparations} />
           </div>
@@ -2025,7 +1942,7 @@ export function DesignGuide() {
       </Section>
 
       {/* ============================================================ */}
-      <Section title="Common Icons (Lucide)">
+      <Section title={uiT("messages.commonIconsLucide_fcdd09a500")}>
         <div className="grid grid-cols-4 md:grid-cols-6 gap-4">
           {[
             ["Inbox", Inbox],
@@ -2060,7 +1977,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  KEYBOARD SHORTCUTS                                           */}
       {/* ============================================================ */}
-      <Section title="Keyboard Shortcuts">
+      <Section title={uiT("messages.keyboardShortcuts_59cdaa26dd")}>
         <div className="border border-border rounded-md divide-y divide-border text-sm">
           {[
             ["Cmd+K / Ctrl+K", "Open Command Palette"],
@@ -2080,63 +1997,54 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Issue Output Surface">
-        <SubSection title="Multiple outputs (primary video + 'Also produced')">
+      <Section title={uiT("messages.issueOutputSurface_3ae7b4b1d3")}>
+        <SubSection title={uiT("messages.multipleOutputsPrimaryVideo_0cf1290bdf")}>
           <IssueOutputSection workProducts={DESIGN_GUIDE_OUTPUTS} />
         </SubSection>
-        <SubSection title="Degraded output (invalid / failed attachment metadata)">
+        <SubSection title={uiT("messages.degradedOutputInvalidFailed_21e5399254")}>
           <IssueOutputSection workProducts={DESIGN_GUIDE_DEGRADED_OUTPUTS} />
         </SubSection>
-        <SubSection title="Empty state">
-          <p className="text-xs text-muted-foreground">
-            When an issue has produced no artifact work products, the Output section renders nothing
-            at all (no placeholder card).
-          </p>
+        <SubSection title={uiT("messages.emptyState_b725568f17")}>
+          <p className="text-xs text-muted-foreground">{uiT("messages.whenAnIssueHas_384376dced")}</p>
         </SubSection>
       </Section>
 
       {/* ============================================================ */}
       {/*  TOOLS & ACCESS (PAP-10389)                                   */}
       {/* ============================================================ */}
-      <Section title="Tools & Access">
-        <SubSection title="EnforcementBanner — default / denied-detected">
+      <Section title={uiT("messages.toolsAccess_168341ff22")}>
+        <SubSection title={uiT("messages.enforcementbannerDefaultDeniedDetected_4957fe676d")}>
           <div className="space-y-3">
             <EnforcementBanner companyId="" forceVariant="default" recentDenialCount={0} />
             <EnforcementBanner companyId="" forceVariant="denied-detected" recentDenialCount={3} />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Persistent at the top of the Tools &amp; Access surface. Tints to <code>denied-detected</code> when
-            governed tool calls were denied or failed in the last hour. Observability only — enforcement lives
-            in the tool gateway.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.persistentAtTheTop_2fc7ba3045")}{" "}<code>denied-detected</code>{" "}{uiT("messages.whenGovernedToolCalls_a3295a61d9")}</p>
         </SubSection>
 
-        <SubSection title="EnforcementBanner — presentational tones (info / warning / error)">
+        <SubSection title={uiT("messages.enforcementbannerPresentationalTonesInfo_ecfa53bbd5")}>
           <div className="space-y-3">
             <EnforcementBanner
               tone="info"
-              title="Effective access — server resolved."
+              title={uiT("messages.effectiveAccessServerResolved_62affc02b3")}
               body="This is exactly what the tool gateway will accept. Profile and policy edits reflect within ~5s; the prompt cannot expand it."
             />
             <EnforcementBanner
               tone="warning"
-              title="Local stdio is local code execution, not a security sandbox."
+              title={uiT("messages.localStdioIsLocal_ec72dcff65")}
               body="A local-stdio slot runs with the orchestrator's privileges. Only bind trusted commands; quarantine anything you would not run yourself."
             />
             <EnforcementBanner
               tone="error"
-              title="Runtime failed closed."
+              title={uiT("messages.runtimeFailedClosed_182c306e62")}
               body="The supervisor is restarting (attempt 2/3). The gateway returns runtime-error and the agent does not see partial output."
             />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Static governance copy with a tone. Used for the PAP-10400 trust-tier banner on Runtime and the
-            effective-access banner on Agent → Tools. Pass <code>title</code>/<code>body</code> and an optional{" "}
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.staticGovernanceCopyWith_d373da6ee9")}{" "}<code>title</code>/<code>body</code>{" "}{uiT("messages.andAnOptional_2cb9f9d5ef")}{" "}
             <code>icon</code>.
           </p>
         </SubSection>
 
-        <SubSection title="Action approval card — pending / stale (surfaces 11/12)">
+        <SubSection title={uiT("messages.actionApprovalCardPending_f3f8dba90e")}>
           <div className="grid gap-4 lg:grid-cols-2">
             <ActionCard
               toolName="slack.post_message"
@@ -2173,15 +2081,11 @@ export function DesignGuide() {
               expiresInLabel="expires in 18h 02m"
             />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Signed payload sha256 + expiry surface on every variant (PAP-10400). The{" "}
-            <code>stale</code> variant tints the border amber, banners the catalog-hash mismatch, strikes through
-            the previous hash next to the current one, and renders <code>Approve</code> disabled until the request
-            is re-issued.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.signedPayloadShaExpiry_61178a8269")}{" "}
+            <code>stale</code>{" "}{uiT("messages.variantTintsTheBorder_7be742c843")}{" "}<code>Approve</code>{" "}{uiT("messages.disabledUntilTheRequest_e7b48ce9ef")}</p>
         </SubSection>
 
-        <SubSection title="Action approval card — mobile (390×844, surface 99)">
+        <SubSection title={uiT("messages.actionApprovalCardMobile_22124d879b")}>
           <div className="w-(--sz-390px) max-w-full rounded-xl border border-border bg-background p-3">
             <ActionCardMobile
               toolName="slack.post_message"
@@ -2200,13 +2104,10 @@ export function DesignGuide() {
               expiresInLabel="expires in 23h 51m"
             />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Identical content; the three buttons stack full-width in the order Approve / Deny / Edit &amp; re-sign,
-            and the bindings table uses a 70px label column.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.identicalContentTheThree_da7d03d050")}</p>
         </SubSection>
 
-        <SubSection title="BindingsTable (reused in the audit row drilldown)">
+        <SubSection title={uiT("messages.bindingstableReusedInThe_412f4ae6c2")}>
           <BindingsTable
             rows={[
               { label: "Application", value: "Slack · manifest v2.4.1" },
@@ -2215,13 +2116,10 @@ export function DesignGuide() {
               { label: "Payload", value: "sha256:2c26b46b…66e7ae", mono: true },
             ]}
           />
-          <p className="mt-2 text-xs text-muted-foreground">
-            Two-column key/value block with mono values. Lives inside <code>ActionCard</code> and is reused
-            standalone in the audit row drilldown.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.twoColumnKeyValue_9ec5116731")}{" "}<code>ActionCard</code>{" "}{uiT("messages.andIsReusedStandalone_e36d397917")}</p>
         </SubSection>
 
-        <SubSection title="Tool-access status keys (StatusBadge)">
+        <SubSection title={uiT("messages.toolAccessStatusKeys_6c64d2c42b")}>
           <div className="flex flex-wrap items-center gap-2">
             {[
               "allowed", "denied", "block", "require-approval", "redacted", "rate-limit",
@@ -2230,54 +2128,47 @@ export function DesignGuide() {
               <StatusBadge key={s} status={s} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Policy decisions, connection/runtime health, and catalog quarantine all route through the canonical{" "}
-            <code>StatusBadge</code> keys defined in <code>lib/status-colors</code>.
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.policyDecisionsConnectionRuntime_85d9e724d8")}{" "}
+            <code>StatusBadge</code>{" "}{uiT("messages.keysDefinedIn_e8c920628b")}{" "}<code>lib/status-colors</code>.
           </p>
         </SubSection>
 
-        <SubSection title="EmptyState (canonical, with description + action)">
+        <SubSection title={uiT("messages.emptystateCanonicalWithDescription_b3132a7efc")}>
           <EmptyState
             icon={Inbox}
-            message="No connections yet"
-            description="Add a connection to an application to configure credentials and discover its tools."
-            action="New connection"
+            message={uiT("messages.noConnectionsYet_8697571e96")}
+            description={uiT("messages.addAConnectionTo_99930f064a")}
+            action={uiT("messages.newConnection_729bceeec8")}
             onAction={() => {}}
           />
         </SubSection>
       </Section>
 
-      <Section title="GitHub skill sources">
-        <p className="text-sm text-muted-foreground">The shared FileTree explorer layout puts disclosure controls beside selection, with compact folder chains, equal-height rows, inline skill descriptions, and trailing status badges. Folders select descendant packages; package checkboxes select only that package, independently of nested skills. Included files use aligned rows without individual checkboxes (`getCheckboxState` returns null); package rows use `renderNodeExtra` for file counts and inspection. Use arrow keys to navigate and Space to select.</p>
+      <Section title={uiT("messages.githubSkillSources_9be59f8271")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.theSharedFiletreeExplorer_99e8076f78")}</p>
         <SkillSourceTreeShowcase />
         <SkillBinaryFile file={{ skillId: "example", path: "assets/example.bin", kind: "asset", content: "AAECAw==", encoding: "base64", language: null, markdown: false, editable: false }} />
       </Section>
 
-      <Section title="Source Repositories">
-        <SubSection title="Empty and disconnected">
+      <Section title={uiT("messages.sourceRepositories_e0eeae29ab")}>
+        <SubSection title={uiT("messages.emptyAndDisconnected_bbc2c7c558")}>
           <RepositoryEditor selected={[]} onChange={() => {}} state="disconnected" onConnect={() => {}} onRetry={() => {}} />
         </SubSection>
-        <SubSection title="Selected and searchable">
+        <SubSection title={uiT("messages.selectedAndSearchable_8cc1dc4e70")}>
           <RepositoryEditor selected={[{ id: "1", fullName: "paperclipai/paperclip", url: "https://github.com/paperclipai/paperclip", connections: ["Your GitHub"] }]}
             available={[{ id: "2", fullName: "paperclipai/docs", url: "https://github.com/paperclipai/docs", connections: ["Company GitHub"] }]}
             onChange={() => {}} onConnect={() => {}} onRetry={() => {}} />
         </SubSection>
-        <p className="text-sm text-muted-foreground">Loading, errors, empty search, mobile, and short viewports are covered in the Project repos Storybook stories.</p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.loadingErrorsEmptySearch_32c000752b")}</p>
       </Section>
 
-      <Section title="Environment Variables Editor">
-        <p className="text-sm text-muted-foreground">
-          Reusable env-var editor (agents, projects, environments, routines). One shared grid, an
-          in-field Text/Secret source switch, a fuzzy secret picker with a pinned “Create secret”
-          item, automatic sensitive-value detection, and inline secret-health warnings. See the
-          Storybook <span className="font-mono">Product/Environment Variables Editor</span> stories
-          for all 10 states.
-        </p>
+      <Section title={uiT("messages.environmentVariablesEditor_069e0a9758")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.reusableEnvVarEditor_dd3b335b13")}{" "}<span className="font-mono">{uiT("messages.productEnvironmentVariablesEditor_732eaa27f3")}</span>{" "}{uiT("messages.storiesForAllStates_927481cf05")}</p>
         <EnvironmentVariablesEditorShowcase />
       </Section>
 
-      <Section title="Tasks created from a task">
-        <SubSection title="Subtasks and created work are independent">
+      <Section title={uiT("messages.tasksCreatedFromA_74fdf58160")}>
+        <SubSection title={uiT("messages.subtasksAndCreatedWork_7ba2ef0819")}>
           <div className="max-w-xl">
             <TaskDetailTasksPanel
               subtasks={[DESIGN_GUIDE_TASK]}
@@ -2289,51 +2180,41 @@ export function DesignGuide() {
             />
           </div>
         </SubSection>
-        <SubSection title="Empty, loading and failed">
+        <SubSection title={uiT("messages.emptyLoadingAndFailed_a89ee7969a")}>
           <TaskDetailTasksPanel subtasks={[]} createdTasks={[]} projects={[]} />
           <TaskDetailTasksPanel subtasks={[]} createdTasks={[]} projects={[]} isLoading />
           <TaskDetailTasksPanel subtasks={[]} createdTasks={[]} projects={[]} hasError onRetry={() => {}} />
         </SubSection>
       </Section>
 
-      <Section title="Disposition recovery notice">
-        <SubSection title="Needs attention, with inspectable details">
+      <Section title={uiT("messages.dispositionRecoveryNotice_f5531c48a8")}>
+        <SubSection title={uiT("messages.needsAttentionWithInspectable_52fc3c071e")}>
           <DispositionRecoveryNotice snapshot={{ kind: "disposition_repair_escalated", actionId: "design-recovery", attemptCount: 2, maxAttempts: 2, reason: "unchanged_source_state_exhausted", assigneeAgentId: null }} defaultExpanded />
         </SubSection>
-        <p className="text-sm text-muted-foreground">Storybook’s Recovery notice stories show the actionable, pending, acknowledged, unavailable, failed, and mobile states using this production component.</p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.storybookSRecoveryNotice_858d3253af")}</p>
       </Section>
 
-      <Section title="Pending task input above composer">
-        <p className="mb-3 text-sm text-muted-foreground">A decision card sits above the ordinary message composer. Dismiss the card to keep a reopen control, or resolve it to clear the pending state.</p>
+      <Section title={uiT("messages.pendingTaskInputAbove_3872a125fb")}>
+        <p className="mb-3 text-sm text-muted-foreground">{uiT("messages.aDecisionCardSits_9603817371")}</p>
         <TaskPendingInputExample />
       </Section>
 
-      <Section title="Execution recovery">
-        <p className="text-sm text-muted-foreground">
-          Recovery runs in the background. Task lists keep their ordinary status without
-          execution badges. Active transcript headers keep saying Working during automatic
-          recovery. Recovery decisions and attempts belong in the run log;
-          there is no execution status card or reconciliation form.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          When retained-file recovery needs another authorized request, the source task and
-          run inspector offer Recover saved files. This queues the existing file-preservation
-          worker. Work remains held until the server verifies the saved files; a queued
-          acknowledgement does not mean that recovery finished.
-        </p>
+      <Section title={uiT("messages.executionRecovery_ce899bed45")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.recoveryRunsInThe_64269568ef")}</p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.whenRetainedFileRecovery_261f881a29")}</p>
       </Section>
 
-      <Section title="Cloud sign-in unavailable">
+      <Section title={uiT("messages.cloudSignInUnavailable_2253af974b")}>
         <CloudSignIn cloud={{ managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: null, stackSlug: null }} returnTo="/" />
       </Section>
 
-      <Section title="Saved provider API keys">
+      <Section title={uiT("messages.savedProviderApiKeys_90ca15689b")}>
         <SavedProviderKeySelect options={[{ id: "example", label: "Claude API key (Your key)", binding: { type: "user_secret_ref", key: "ANTHROPIC_API_KEY", version: "latest" } }]} value="example" onChange={() => {}} loading={false} error={false} />
         <SavedProviderKeySelect options={[]} value="" onChange={() => {}} loading error={false} />
         <SavedProviderKeySelect options={[]} value="" onChange={() => {}} loading={false} error />
       </Section>
 
-      <Section title="Voice conversations">
+      <Section title={uiT("messages.voiceConversations_614dba61e2")}>
         <div className="flex flex-col gap-6">
           <VoiceControls state="working" agentName="Company Phone Agent" onStart={() => {}} onMute={() => {}} onEnd={() => {}} onResumeAudio={() => {}} />
           <VoiceControls state="failed" agentName="Company Phone Agent" error="Microphone access was denied. Allow access in your browser, then try again." onStart={() => {}} onMute={() => {}} onEnd={() => {}} onResumeAudio={() => {}} />
@@ -2344,7 +2225,7 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Speko provider setup">
+      <Section title={uiT("messages.spekoProviderSetup_dd4d60fb8d")}>
         <SpekoPhoneCallbackForm onSave={() => {}} />
         <SpekoCallHistoryView onRetry={() => {}} />
         <div className="divide-y divide-border border-y border-border">
@@ -2356,8 +2237,8 @@ export function DesignGuide() {
         <SpekoProviderSetup agentName="Company Phone Agent" callbackUrl="https://paperclip.example/api/voice-webhooks/example/tools" credentials={{}} onChange={() => {}} onConnect={() => {}} />
       </Section>
 
-      <Section title="External agent invitation">
-        <p className="text-sm text-muted-foreground">Match the harness picker with provider cards. Connection checks reflect confirmed server evidence. AnimatedDialogContent resizes to its content using motion tokens and respects reduced motion.</p>
+      <Section title={uiT("messages.externalAgentInvitation_9ad1ae39e3")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.matchTheHarnessPicker_59afb1f1dc")}</p>
         <ExternalAgentPresetPicker onSelect={() => {}} />
         <DotConnectionChecks state={{ phase: "testing" }} />
         <ExternalAgentPresetPicker museEnabled onSelect={() => {}} />
@@ -2365,28 +2246,20 @@ export function DesignGuide() {
         <MuseConnectionChecks state={{ paired: true, receiverDetected: true, backgroundReplyVerified: true, ready: false, problem: "agent_unavailable" }} />
         <MuseConnectionChecks state={{ paired: true, receiverDetected: true, backgroundReplyVerified: true, ready: true }} />
         <MuseConnectionDetails connection={{ enabled: false, publicOrigin: null, agentStatus: "idle", agentLifecycleState: "ready", canConfigureConnection: true, binding: null, usage: null, cost: null }} onTest={() => {}} onRepair={() => {}} onPause={() => {}} onDisconnect={() => {}} onRefresh={() => {}} onAttest={() => {}} />
-        <Dialog><DialogTrigger asChild><Button variant="outline">Preview invitation modal</Button></DialogTrigger>
-          <AnimatedDialogContent><div className="space-y-4 p-6"><DialogTitle>Invite an external agent</DialogTitle><DialogDescription>Choose an agent you already use.</DialogDescription><ExternalAgentPresetPicker onSelect={() => {}} /></div></AnimatedDialogContent>
+        <Dialog><DialogTrigger asChild><Button variant="outline">{uiT("messages.previewInvitationModal_10a0738b16")}</Button></DialogTrigger>
+          <AnimatedDialogContent><div className="space-y-4 p-6"><DialogTitle>{uiT("messages.inviteAnExternalAgent_0c21d4548b")}</DialogTitle><DialogDescription>{uiT("messages.chooseAnAgentYou_84f73a6ff8")}</DialogDescription><ExternalAgentPresetPicker onSelect={() => {}} /></div></AnimatedDialogContent>
         </Dialog>
       </Section>
 
-      <Section title="Browser setup prompt">
-        <p className="text-sm text-muted-foreground">Use AgentSetupPrompt for prompts handed to an external agent: connections, webhook setup, onboarding, and task handoffs. One click copies the complete prompt, opens its preview, and confirms success inline; clipboard failures offer selectable text.</p>
+      <Section title={uiT("messages.browserSetupPrompt_c5b0da71a0")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.useAgentsetuppromptForPrompts_f0b47f7599")}</p>
         <SetupPrompt prompt="Design guide example. This is a preview, not a real provider setup request." />
-        <p className="text-sm text-muted-foreground">For a named recipient, pass the optional agent name and logo. The same copy feedback, preview, and manual clipboard recovery apply.</p>
-        <SetupPrompt prompt="Design guide example for Dot. No live pairing code." label="Copy setup prompt" title="Connect your Dot" agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }} />
+        <p className="text-sm text-muted-foreground">{uiT("messages.forANamedRecipient_507c1c9ca5")}</p>
+        <SetupPrompt prompt="Design guide example for Dot. No live pairing code." label={uiT("common.copySetupPrompt")} title={uiT("messages.connectYourDot_767ddfb33a")} agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }} />
       </Section>
 
-      <Section title="Connection Intent">
-        <p className="text-sm text-muted-foreground">
-          The task card is the dialog host for the shared connection setup flow. Provider forms,
-          validation, OAuth, access selection, and completion come from the same feature module as
-          the full-page Apps setup; this card owns only audience, dialog, and task refresh behavior.
-          Pending connections stay in the timeline beside a usable composer. The independently
-          addressable Connections/In-task connections stories cover access, OAuth recovery, narrow
-          layouts, completion, and historical outcomes. AgentMail uses an inline API-key field
-          with fixed access defaults; its field and direct key-page link are shared with Apps setup.
-        </p>
+      <Section title={uiT("messages.connectionIntent_7a2a4540aa")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.theTaskCardIs_54ec49737a")}</p>
         <div className="grid gap-4 xl:grid-cols-3">
           <IssueThreadInteractionCard
             interaction={pendingConnectionIntentInteraction}
@@ -2403,39 +2276,28 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="AgentMail API key">
-        <p className="text-sm text-muted-foreground">AgentMail setup has two steps: pick an agent, then pick an email address. Ask for the API key alongside the agent only when needed. Keep address errors beside the field and additional settings under Advanced options.</p>
-        <p className="text-sm text-muted-foreground">Preview only. This field does not save or submit a credential.</p>
+      <Section title={uiT("messages.agentmailApiKey_87b0e5101f")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.agentmailSetupHasTwo_385e9cc25b")}</p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.previewOnlyThisField_33fa45f59f")}</p>
         <div className="max-w-md">
           <AgentMailApiKeyField value={agentmailDemoKey} onChange={setAgentmailDemoKey} />
         </div>
       </Section>
 
-      <Section title="Resizable Panels">
-        <p className="text-sm text-muted-foreground">
-          Design-system wrapper over <span className="font-mono">react-resizable-panels</span>{" "}
-          (Skill Studio D2). Drag a handle to resize; panels accept percentage or pixel
-          (<span className="font-mono">minSize="240px"</span>) constraints and the middle panel is
-          collapsible. Use anywhere a split view is needed.
-        </p>
+      <Section title={uiT("messages.resizablePanels_4f98ed3771")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.designSystemWrapperOver_5ed9fd825e")}{" "}<span className="font-mono">{uiT("messages.reactResizablePanels_317449096a")}</span>{" "}{uiT("messages.skillStudioDDrag_ee21b74ee9")}<span className="font-mono">{uiT("messages.minsizePx_0210b75ecf")}</span>{uiT("messages.constraintsAndTheMiddle_d13d6b6413")}</p>
         <div className="h-48 max-w-2xl overflow-hidden rounded-md border border-border">
           <ResizablePanelGroup>
             <ResizablePanel id="a" minSize="120px" className="bg-muted/30">
-              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                Panel A
-              </div>
+              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">{uiT("messages.panelA_e1010dcdb8")}</div>
             </ResizablePanel>
             <ResizableHandle />
             <ResizablePanel id="b" minSize="120px" collapsible collapsedSize="40px" className="bg-muted/10">
-              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                Panel B (collapsible)
-              </div>
+              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">{uiT("messages.panelBCollapsible_9e3c09a563")}</div>
             </ResizablePanel>
             <ResizableHandle />
             <ResizablePanel id="c" minSize="120px" className="bg-muted/30">
-              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                Panel C
-              </div>
+              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">{uiT("messages.panelC_8a631860e6")}</div>
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
@@ -2444,78 +2306,66 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  INLINE BANNER + BUILT-IN AGENTS                              */}
       {/* ============================================================ */}
-      <Section title="Webhook URL warnings">
+      <Section title={uiT("messages.webhookUrlWarnings_dd8bebbbdd")}>
         <div className="space-y-3">
           {["http://localhost:3100", "https://paperclip.internal", "https://paperclip.example-tailnet.ts.net", "http://paperclip.example.com", "not-a-url"].map((url) => <WebhookUrlWarning key={url} url={url} />)}
         </div>
       </Section>
 
-      <Section title="Inline Banner">
-        <p className="text-sm text-muted-foreground">
-          Token-backed full-width notice (<span className="font-mono">brandBanner</span> tones). Use{" "}
-          <span className="font-mono">info</span> for provenance/context and{" "}
-          <span className="font-mono">warning</span> for paused/attention. Supports an optional bold
-          title and a trailing actions slot. Replaces hand-rolled{" "}
-          <span className="font-mono">bg-yellow-*</span>/<span className="font-mono">bg-blue-*</span>{" "}
-          banners.
-        </p>
+      <Section title={uiT("messages.inlineBanner_15aba1d3e0")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.tokenBackedFullWidth_d293a201ad")}<span className="font-mono">{uiT("messages.brandbanner_0f38377798")}</span>{" "}{uiT("messages.tonesUse_eb738c4649")}{" "}
+          <span className="font-mono">{uiT("messages.info_06271baf49")}</span>{" "}{uiT("messages.forProvenanceContextAnd_04246ff9a2")}{" "}
+          <span className="font-mono">{uiT("messages.warning_4bd9354bb6")}</span>{" "}{uiT("messages.forPausedAttentionSupports_08c70433be")}{" "}
+          <span className="font-mono">{uiT("messages.bgYellow_40ebfdc4fd")}</span>/<span className="font-mono">{uiT("messages.bgBlue_ccd9ef468c")}</span>{" "}{uiT("messages.banners_20f31d31bf")}</p>
         <div className="space-y-3">
           <InlineBanner
             tone="info"
-            title="Built-in agent"
-            actions={<Button variant="outline" size="sm">Reset to defaults</Button>}
-          >
-            Ships with Paperclip and powers <strong>Briefs</strong>. It can be paused but not deleted.
-          </InlineBanner>
+            title={uiT("messages.builtInAgent_4bdd2857aa")}
+            actions={<Button variant="outline" size="sm">{uiT("messages.resetToDefaults_e240e635ff")}</Button>}
+          >{uiT("messages.shipsWithPaperclipAnd_f7a276fa78")}{" "}<strong>{uiT("messages.briefs_997b201dac")}</strong>{uiT("messages.itCanBePaused_07b1fed81c")}</InlineBanner>
           <InlineBanner
             tone="warning"
-            title="Briefs is paused."
+            title={uiT("messages.briefsIsPaused_2cea4b8c3f")}
             actions={
               <>
-                <Button variant="ghost" size="sm">View agent</Button>
-                <Button size="sm">Resume agent</Button>
+                <Button variant="ghost" size="sm">{uiT("common.viewAgent")}</Button>
+                <Button size="sm">{uiT("messages.resumeAgent_0bb60c4501")}</Button>
               </>
             }
-          >
-            Its built-in agent was paused 2 days ago, so new briefs aren't being generated.
-          </InlineBanner>
+          >{uiT("messages.itsBuiltInAgent_1deb8deeb7")}</InlineBanner>
           <InlineBanner
             tone="danger"
-            title="Summary generation failed."
-            actions={<Button size="sm">Retry</Button>}
-          >
-            The linked issue reached a terminal state before a summary was written.
-          </InlineBanner>
-          <InlineBanner tone="info" compact>
-            Compact variant for embedding inside dialogs and modals.
-          </InlineBanner>
+            title={uiT("messages.summaryGenerationFailed_6a0cb00af8")}
+            actions={<Button size="sm">{uiT("common.retry")}</Button>}
+          >{uiT("messages.theLinkedIssueReached_ad3323b16b")}</InlineBanner>
+          <InlineBanner tone="info" compact>{uiT("messages.compactVariantForEmbedding_aa514eb482")}</InlineBanner>
         </div>
       </Section>
 
-      <Section title="Text attachment tabs">
-        <p className="text-sm text-muted-foreground">Uploaded text opens in a named task tab. Markdown offers Rendered and Raw icon controls; every text file has a download action.</p>
+      <Section title={uiT("messages.textAttachmentTabs_6084f11d35")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.uploadedTextOpensIn_12bd8a573d")}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <TextAttachmentPreview title="README.md" text={"# Project notes\n\nReview the **original** file."} markdown downloadUrl="data:text/markdown,%23%20Project%20notes" />
-          <TextAttachmentPreview title="notes.txt" text="Plain text stays literal: <example>" markdown={false} downloadUrl="data:text/plain,Plain%20text" />
+          <TextAttachmentPreview title={uiT("messages.readmeMd_b335630551")} text={"# Project notes\n\nReview the **original** file."} markdown downloadUrl="data:text/markdown,%23%20Project%20notes" />
+          <TextAttachmentPreview title={uiT("messages.notesTxt_e39538e7f2")} text="Plain text stays literal: <example>" markdown={false} downloadUrl="data:text/plain,Plain%20text" />
         </div>
       </Section>
 
-      <Section title="Connection recovery">
-        <SubSection title="Waiting for server">
+      <Section title={uiT("messages.connectionRecovery_0840088e36")}>
+        <SubSection title={uiT("messages.waitingForServer_86d02ea305")}>
           <CloudAccessError temporary retrying={false} onRetry={() => undefined} />
         </SubSection>
-        <SubSection title="Checking connection">
+        <SubSection title={uiT("messages.checkingConnection_537585d95f")}>
           <CloudAccessError temporary retrying onRetry={() => undefined} />
         </SubSection>
-        <SubSection title="Access check failed">
+        <SubSection title={uiT("messages.accessCheckFailed_302bc4e861")}>
           <CloudAccessError temporary={false} retrying={false} onRetry={() => undefined} />
         </SubSection>
       </Section>
 
-      <Section title="Browser session footer">
-        <p className="text-sm text-muted-foreground">Fit to pane follows the visible panel. Fixed viewport presets and session actions live in the footer menu. Costs stay in task reporting. The idle countdown appears only in the final five minutes. Full panel, activity, and settings states are in Storybook under Browser Use.</p>
+      <Section title={uiT("messages.browserSessionFooter_06b1213336")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.fitToPaneFollows_48b5fbf237")}</p>
         {(["running", "idle", "closing-soon", "closed"] as const).map((state) => (
-          <SubSection key={state} title={state === "closing-soon" ? "Closing soon" : state}>
+          <SubSection key={state} title={state === "closing-soon" ? uiT("messages.closingSoon_79d9b7bcd5") : state}>
             <TaskBrowserFooter
               browser={{
                 id: "design-browser", sessionId: "design-session", issueId: "design-task",
@@ -2533,8 +2383,8 @@ export function DesignGuide() {
         ))}
       </Section>
 
-      <Section title="Browser activity in the task feed">
-        <p className="text-sm text-muted-foreground">Each browser appears once at its opening time among the task messages. Its status updates in place; the action opens its side-panel tab.</p>
+      <Section title={uiT("messages.browserActivityInThe_b2b55b0b2d")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.eachBrowserAppearsOnce_e5f9327b25")}</p>
         {(["starting", "running", "idle", "closed", "failed"] as const).map((status) => (
           <SubSection key={status} title={status}>
             <TaskBrowserActivity browser={{
@@ -2546,22 +2396,20 @@ export function DesignGuide() {
         ))}
       </Section>
 
-      <Section title="Media artifacts">
-        <p className="text-sm text-muted-foreground">Images and videos use gallery tiles. The whole tile opens the task gallery; files and links keep compact, fully clickable rows. Task/Artifact Gallery in Storybook covers playable videos, mixed files, narrow panels, and unavailable previews.</p>
+      <Section title={uiT("messages.mediaArtifacts_d7a87fbd17")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.imagesAndVideosUse_22e9e02285")}</p>
         <div className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-          <MediaArtifactCard id="design-image" title="Launch artwork" contentPath="/announcement-preview.svg" contentType="image/svg+xml" originalFilename="launch.svg" detail="Image" />
-          <MediaArtifactCard id="design-video" title="Video preview unavailable" contentPath="" contentType="video/mp4" originalFilename="preview.mp4" detail="Video" />
+          <MediaArtifactCard id="design-image" title={uiT("messages.launchArtwork_c361304ec7")} contentPath="/announcement-preview.svg" contentType="image/svg+xml" originalFilename="launch.svg" detail="Image" />
+          <MediaArtifactCard id="design-video" title={uiT("messages.videoPreviewUnavailable_ba6b8bccdb")} contentPath="" contentType="video/mp4" originalFilename="preview.mp4" detail="Video" />
         </div>
       </Section>
 
-      <Section title="AI Connections">
+      <Section title={uiT("messages.aiConnections_7d8087278d")}>
         <AiConnectionDesignExamples />
       </Section>
 
-      <Section title="Built-in Agent Lifecycle Chips">
-        <p className="text-sm text-muted-foreground">
-          A derived lifecycle chip (amber) for attention states. The lifecycle chip is separate from
-          the agent status vocabulary and only shows for{" "}
+      <Section title={uiT("messages.builtInAgentLifecycle_c6dd7903ab")}>
+        <p className="text-sm text-muted-foreground">{uiT("messages.aDerivedLifecycleChip_d3769aca3f")}{" "}
           <span className="font-mono">needs_setup</span> / <span className="font-mono">pending_approval</span>.
         </p>
         <div className="flex flex-wrap items-center gap-4">
@@ -2570,11 +2418,9 @@ export function DesignGuide() {
           <BuiltInLifecycleChip status="needs_setup" compact />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-mono">&lt;BuiltInAgentGate agentKey&gt;</span> composes{" "}
-          <span className="font-mono">PageSkeleton</span> + <span className="font-mono">EmptyState</span>{" "}
-          + <span className="font-mono">InlineBanner</span> to render the loading / setup /
-          pending-approval / paused / ready states of a feature that depends on a built-in agent.
-        </p>
+          <span className="font-mono">{uiT("messages.builtinagentgateAgentkey_f0c775e69b")}</span>{" "}{uiT("messages.composes_52c3473e4d")}{" "}
+          <span className="font-mono">{uiT("messages.pageskeleton_e86e1cc8dd")}</span> + <span className="font-mono">{uiT("messages.emptystate_a422df8c8b")}</span>{" "}
+          + <span className="font-mono">{uiT("messages.inlinebanner_5825a2ca81")}</span>{" "}{uiT("messages.toRenderTheLoading_0cf5cdf2ec")}</p>
       </Section>
     </div>
   );

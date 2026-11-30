@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import type { BudgetIncident } from "@paperclipai/shared";
 import { AlertOctagon, AlertTriangle, ArrowUpRight, PauseCircle } from "lucide-react";
@@ -36,6 +37,7 @@ export function BudgetIncidentCard({
   onKeepPaused: () => void;
   isMutating?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const isWarning = incident.thresholdType === "soft";
   const [draftAmount, setDraftAmount] = useState(
     centsInputValue(isWarning
@@ -54,7 +56,7 @@ export function BudgetIncidentCard({
               <div className={isWarning
                 ? "text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-amber-700 dark:text-amber-200"
                 : "text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-red-700/90 dark:text-red-200/80"}>
-                {incident.scopeType} {isWarning ? "budget warning" : "hard stop"}
+                {incident.scopeType} {isWarning ? uiT("messages.budgetWarning_508a0c0248") : uiT("messages.hardStop_4bef884e39")}
               </div>
               <Badge variant={incident.status === "resolved" ? "outline" : "secondary"}>
                 {stateLabel}
@@ -63,8 +65,8 @@ export function BudgetIncidentCard({
             <CardTitle className={isWarning ? "mt-1 text-base" : "mt-1 text-base text-red-950 dark:text-red-50"}>{incident.scopeName}</CardTitle>
             <CardDescription className={isWarning ? "mt-1" : "mt-1 text-red-900/75 dark:text-red-100/70"}>
               {incident.thresholdType === "hard" && incident.amountObserved < incident.amountLimit
-                ? `Accounting is incomplete. Known spend is ${formatCents(incident.amountObserved)}; review pending or unpriced usage in the budget policy.`
-                : `Spending reached ${formatCents(incident.amountObserved)} against a limit of ${formatCents(incident.amountLimit)}.`}
+                ? uiT("messages.accountingIsIncompleteKnown_8f0f8f993c", { value0: formatCents(incident.amountObserved) })
+                : uiT("messages.spendingReachedAgainstA_1aa5eab822", { value0: formatCents(incident.amountObserved), value1: formatCents(incident.amountLimit) })}
             </CardDescription>
           </div>
           {isWarning ? (
@@ -82,25 +84,21 @@ export function BudgetIncidentCard({
         {isWarning ? (
           <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-950/90 dark:text-amber-50/90">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              Spending crossed the warning threshold. This warning does not pause work.
-            </div>
+            <div>{uiT("messages.spendingCrossedTheWarning_8aa1d79bf0")}</div>
           </div>
         ) : (
           <div className="flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-950/90 dark:text-red-50/90">
             <PauseCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
               {incident.scopeType === "project"
-                ? "Project execution is paused. New work in this project will not start until you resolve the budget incident."
-                : "This scope is paused. New heartbeats will not start until you resolve the budget incident."}
+                ? uiT("messages.projectExecutionIsPaused_113584630a")
+                : uiT("messages.thisScopeIsPaused_04b4ec4cf3")}
             </div>
           </div>
         )}
 
         <div className="rounded-xl border border-border/60 bg-background/60 p-3">
-          <label className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-            New budget (USD)
-          </label>
+          <label className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">{uiT("messages.newBudgetUsd_99dd3774b5")}</label>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">
             <Input
               value={draftAmount}
@@ -116,19 +114,17 @@ export function BudgetIncidentCard({
               }}
             >
               <ArrowUpRight className="h-4 w-4" />
-              {isMutating ? "Applying..." : isWarning ? "Raise budget" : "Raise budget & resume"}
+              {isMutating ? uiT("messages.applying_dba1ddefd7") : isWarning ? uiT("messages.raiseBudget_f922cae911") : uiT("messages.raiseBudgetResume_ecf70616e4")}
             </Button>
           </div>
           {parsed !== null && parsed <= incident.amountObserved ? (
-            <p className="mt-2 text-xs text-red-700 dark:text-red-200/80">
-              The new budget must exceed current observed spend.
-            </p>
+            <p className="mt-2 text-xs text-red-700 dark:text-red-200/80">{uiT("messages.theNewBudgetMust_a9af346c98")}</p>
           ) : null}
         </div>
 
         <div className="flex justify-end">
           <Button variant="ghost" className="text-muted-foreground" disabled={isMutating} onClick={onKeepPaused}>
-            {isWarning ? "Dismiss warning" : "Keep paused"}
+            {isWarning ? uiT("messages.dismissWarning_9f6e4da35a") : uiT("messages.keepPaused_686b908d56")}
           </Button>
         </div>
       </CardContent>

@@ -1,3 +1,5 @@
+import { localizedLabel, localizedDescription } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ban, Check, FlaskConical, Loader2, RefreshCw, Search, ShieldQuestion } from "lucide-react";
@@ -23,6 +25,8 @@ function NoIcon() {
 }
 import type { AccessDraft, AppDetailSectionProps } from "./types";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 const NOTE = "rounded-2xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground";
 
@@ -125,6 +129,7 @@ function AgentAccessSection({
   disabled: boolean;
   onSave: (next: AccessDraft) => void;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const liveAgents = useMemo(() => agents.filter((agent) => agent.status !== "terminated"), [agents]);
   const canManage = capabilities?.canConfigure ?? false;
   const editableAgentIds = capabilities?.editableAgentIds;
@@ -140,7 +145,7 @@ function AgentAccessSection({
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4">
         <h2 className="text-sm text-muted-foreground">Which agents can use this connection?</h2>
-        {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+        {disabled ? <span className="text-xs text-muted-foreground">{uiT("common.saving_23e392")}</span> : null}
       </div>
 
       {canManage ? (
@@ -182,7 +187,7 @@ function AgentAccessSection({
               triggerLabel={access.agentIds.size === 0
                 ? "Choose agents"
                 : `${access.agentIds.size} ${access.agentIds.size === 1 ? "agent" : "agents"} selected`}
-              emptyMessage="You cannot edit any agents yet."
+              emptyMessage={uiT("messages.youCannotEditAny_1fe1416997")}
               isAgentDisabled={(agent) => requiredAgentIds.has(agent.id)}
               getDescription={(agent) => requiredAgentIds.has(agent.id) ? "Required by this connection's install setting" : agent.title}
               onChange={(agentIds) => onSave({
@@ -243,6 +248,7 @@ export function ActionsSection({
   onReviewQuarantined: (enabledIds: string[]) => void;
   onRefreshActions: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<ActionKindFilter>("all");
   const [showPermissionChangeWarning, setShowPermissionChangeWarning] = useState(false);
@@ -264,7 +270,7 @@ export function ActionsSection({
         <h2 className="text-sm text-muted-foreground">Actions</h2>
         {canConfigure ? (
           <div className="flex items-center gap-2">
-            {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+            {disabled ? <span className="text-xs text-muted-foreground">{uiT("common.saving_23e392")}</span> : null}
             <Button
               variant="ghost"
               size="sm"
@@ -298,16 +304,16 @@ export function ActionsSection({
           <div className="relative min-w-(--sz-12rem) flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Find an action"
-              placeholder="Find an action…"
+              aria-label={uiT("messages.findAnAction_efd3834943")}
+              placeholder={uiT("messages.findAnAction_f0eba3ca1e")}
               className="pl-9"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <FilterChip label={`All ${readOnly.length + canChange.length}`} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
-          <FilterChip label={`Read ${readOnly.length}`} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
-          <FilterChip label={`Write ${canChange.length}`} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
+          <FilterChip label={uiT("messages.all_b2899a619e", { value0: readOnly.length + canChange.length })} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
+          <FilterChip label={uiT("messages.read_c148405e03", { value0: readOnly.length })} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
+          <FilterChip label={uiT("messages.write_74538b4b8a", { value0: canChange.length })} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
         </div>
         <p className="px-4 text-xs text-muted-foreground tabular-nums">{visibleCount} {visibleCount === 1 ? "match" : "matches"}, sorted A–Z</p>
       </div>
@@ -322,7 +328,7 @@ export function ActionsSection({
             key={`read:${needle}:${kindFilter}`}
             kind="read"
             label="Read"
-            title={`Read (${visibleRead.length})`}
+            title={uiT("messages.read_90d30bbb70", { value0: visibleRead.length })}
             actions={visibleRead}
             connectionId={connectionId}
             appName={appName}
@@ -337,7 +343,7 @@ export function ActionsSection({
             key={`write:${needle}:${kindFilter}`}
             kind="write"
             label="Write"
-            title={`Write (${visibleWrite.length})`}
+            title={uiT("messages.write_7a1b8664eb", { value0: visibleWrite.length })}
             actions={visibleWrite}
             connectionId={connectionId}
             appName={appName}
@@ -355,7 +361,7 @@ export function ActionsSection({
   );
 }
 
-function FilterChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function FilterChip({ label, active, onClick }: { label: string; labelKey?: string; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -409,6 +415,7 @@ function ActionGroup({
   canConfigure: boolean;
   onSetPermission: (ids: string[], next: ActionPermission) => void;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const [visibleLimit, setVisibleLimit] = useState(ACTION_PAGE_SIZE);
   const visibleActions = actions.slice(0, visibleLimit);
   const focusedAction = focusId ? actions.find(action => action.id === focusId) : undefined;
@@ -432,9 +439,9 @@ function ActionGroup({
           // connection's writes is one choice rather than one per action;
           // per-row overrides stay underneath.
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="sr-only">{`Set every action in ${title}`}</span>
+            <span className="sr-only">{uiT("messages.setEveryActionIn_3d99ecf8ec", { value0: title })}</span>
             <select
-              aria-label={`Set every action in ${title}`}
+              aria-label={uiT("messages.setEveryActionIn_3d99ecf8ec", { value0: title })}
               value={groupValue}
               disabled={disabled}
               onChange={(event) => {
@@ -445,9 +452,9 @@ function ActionGroup({
               }}
               className="h-8 rounded-lg bg-transparent px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {groupValue === "" ? <option value="">Mixed</option> : null}
+              {groupValue === "" ? <option value="">{uiT("messages.mixed_f340b6d6ed")}</option> : null}
               {PERMISSION_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{`Set all: ${option.label}`}</option>
+                <option key={option.value} value={option.value}>{uiT("messages.setAll_7bbdf91e68", { value0: option.label })}</option>
               ))}
             </select>
           </label>
@@ -481,13 +488,13 @@ function ActionGroup({
 
 const PERMISSION_OPTIONS: Array<{
   value: ActionPermission;
-  label: string;
-  description: string;
+  label: string; labelKey?: string;
+  description: string; descriptionKey?: string;
   icon: typeof Ban;
 }> = [
-  { value: "off", label: "Off", description: "Agents cannot run this action.", icon: Ban },
-  { value: "ask", label: "Ask first", description: "A human must approve each call.", icon: ShieldQuestion },
-  { value: "allowed", label: "Allowed", description: "Runs without approval.", icon: Check },
+  { value: "off", label: "Off", labelKey: "common.off", description: "Agents cannot run this action.", descriptionKey: "messages.optionCopy_91ab626dea", icon: Ban },
+  { value: "ask", label: "Ask first", labelKey: "messages.askFirst_4a9e8cf39a", description: "A human must approve each call.", descriptionKey: "messages.optionCopy_d07c9e4924", icon: ShieldQuestion },
+  { value: "allowed", label: "Allowed", labelKey: "messages.allowed_1bb201d188", description: "Runs without approval.", descriptionKey: "messages.optionCopy_01d38af73b", icon: Check },
 ];
 
 const ActionRow = memo(function ActionRow({
@@ -509,6 +516,7 @@ const ActionRow = memo(function ActionRow({
   canConfigure: boolean;
   onSetPermission: (ids: string[], next: ActionPermission) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [testOpen, setTestOpen] = useState(false);
   const title = actionLabel(action);
@@ -538,7 +546,7 @@ const ActionRow = memo(function ActionRow({
                 glance to spot and one click to move. */}
             <span
               className="rounded-md bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
-              title={`Paperclip classified this action as ${action.riskLevel}`}
+              title={uiT("messages.paperclipClassifiedThisAction_07a4541bcd", { value0: action.riskLevel })}
             >
               {action.riskLevel}
             </span>
@@ -551,7 +559,7 @@ const ActionRow = memo(function ActionRow({
           {canConfigure ? (
               <div
                 role="radiogroup"
-                aria-label={`${title} permission`}
+                aria-label={uiT("messages.permission_b3f3ad496d", { value0: title })}
                 className="inline-flex rounded-lg bg-foreground/5 p-0.5"
               >
               {PERMISSION_OPTIONS.map((option) => {
@@ -578,7 +586,7 @@ const ActionRow = memo(function ActionRow({
                       </button>
                     </TooltipTrigger>
                     <TooltipContent className={ANALYTICS_MASK_CLASS} side="top">
-                      <span className="font-medium">{option.label}</span> — {option.description}
+                      <span className="font-medium">{localizedLabel(option)}</span> — {localizedDescription(option)}
                     </TooltipContent>
                   </Tooltip>
                 );
@@ -586,7 +594,7 @@ const ActionRow = memo(function ActionRow({
               </div>
           ) : (
             <span className="text-sm text-muted-foreground">
-              {PERMISSION_OPTIONS.find((option) => option.value === value)?.label}
+              {localizedLabel(PERMISSION_OPTIONS.find((option) => option.value === value))}
             </span>
           )}
           <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setTestOpen(true)}>

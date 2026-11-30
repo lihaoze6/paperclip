@@ -1,3 +1,4 @@
+import { pluralSuffix } from "@/i18n";
 import type { ExecutionProjection } from "@paperclipai/shared";
 import { Hourglass, Loader2 } from "lucide-react";
 import type { TranscriptEntry } from "../../adapters";
@@ -33,8 +34,8 @@ export function toolCountSummaryFromEntries(entries: readonly TranscriptEntry[])
     else other += 1;
   }
   const parts: string[] = [];
-  if (commands > 0) parts.push(`ran ${commands} command${commands === 1 ? "" : "s"}`);
-  if (other > 0) parts.push(`called ${other} tool${other === 1 ? "" : "s"}`);
+  if (commands > 0) parts.push(`ran ${commands} command${pluralSuffix(commands)}`);
+  if (other > 0) parts.push(`called ${other} tool${pluralSuffix(other)}`);
   return parts.length > 0 ? parts.join(", ") : null;
 }
 

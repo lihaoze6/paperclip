@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ export function CopyField({
   value: string;
   help?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   return (
@@ -27,7 +29,7 @@ export function CopyField({
         <Button
           variant="ghost"
           size="sm"
-          aria-label={`Copy ${label}`}
+          aria-label={uiT("messages.copy_a9a564b7e7", { value0: label })}
           onClick={async () => {
             try {
               await copyTextToClipboard(value);
@@ -43,18 +45,16 @@ export function CopyField({
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-          {copied ? "Copied" : "Copy"}
+          {copied ? uiT("common.copied") : uiT("common.copy")}
         </Button>
       </div>
       {help && <p className="text-xs text-muted-foreground">{help}</p>}
       {error && (
         <div className="space-y-2">
-          <p role="alert" className="text-xs text-destructive">
-            Copy failed. Select and copy the text below.
-          </p>
+          <p role="alert" className="text-xs text-destructive">{uiT("messages.copyFailedSelectAnd_7a8581437b")}</p>
           <textarea
             readOnly
-            aria-label={`${label} text`}
+            aria-label={uiT("messages.text_f7baaf181f", { value0: label })}
             value={value}
             rows={5}
             className="w-full rounded-md border border-input bg-background p-3 font-mono text-xs"
@@ -66,23 +66,21 @@ export function CopyField({
 }
 
 export function AgentInstructions({ value }: { value: string }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <section
-      aria-label="Agent instructions"
+      aria-label={uiT("common.agentInstructions")}
       className="space-y-3 rounded-md bg-muted/40 p-4"
     >
       <div className="space-y-1">
-        <h2 className="text-sm font-medium">Agent instructions</h2>
-        <p className="text-sm text-muted-foreground">
-          Give your agent everything it needs to connect this webhook: the URL,
-          authentication key, and step-by-step instructions.
-        </p>
+        <h2 className="text-sm font-medium">{uiT("common.agentInstructions")}</h2>
+        <p className="text-sm text-muted-foreground">{uiT("messages.giveYourAgentEverything_ea90b46a82")}</p>
       </div>
       <AgentSetupPrompt
         prompt={value}
-        label="Copy for your agent"
-        title="Webhook setup"
-        description="Paste this into your agent to connect this webhook to your routine."
+        label={uiT("messages.copyForYourAgent_64d2d48d46")}
+        title={uiT("messages.webhookSetup_25f5e2b7a3")}
+        description={uiT("messages.pasteThisIntoYour_9c0e1f1b08")}
       />
     </section>
   );

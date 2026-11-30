@@ -1,3 +1,5 @@
+import { localizedLabel, localizedDescription } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useMemo, type CSSProperties } from "react";
 import { Folder, GitBranch, GitBranchPlus, Monitor } from "lucide-react";
 import type { ExecutionWorkspaceSummary } from "@paperclipai/shared";
@@ -7,7 +9,7 @@ import { orderReusableExecutionWorkspaces } from "@/lib/reusable-execution-works
 interface WorktreeOption extends SearchableSelectOption {
   mode: string;
   workspaceId?: string;
-  description: string;
+  description: string; descriptionKey?: string;
 }
 
 interface ComposerWorktreePickerProps {
@@ -25,11 +27,11 @@ interface ComposerWorktreePickerProps {
 }
 
 const MODE_OPTIONS: WorktreeOption[] = [
-  { key: "isolated_workspace", value: "isolated_workspace", mode: "isolated_workspace", label: "New worktree", description: "Start in an isolated checkout." },
-  { key: "shared_workspace", value: "shared_workspace", mode: "shared_workspace", label: "Project workspace", description: "Use the project's shared checkout." },
-  { key: "operator_branch", value: "operator_branch", mode: "operator_branch", label: "New branch", description: "Create a branch in the project workspace." },
-  { key: "agent_default", value: "agent_default", mode: "agent_default", label: "Agent default", description: "Let the agent choose its workspace." },
-  { key: "inherit", value: "inherit", mode: "inherit", label: "Project default", description: "Use the project's worktree settings." },
+  { key: "isolated_workspace", value: "isolated_workspace", mode: "isolated_workspace", label: "New worktree", labelKey: "messages.newWorktree_4f210afedc", description: "Start in an isolated checkout.", descriptionKey: "messages.optionCopy_3bbfcd455b" },
+  { key: "shared_workspace", value: "shared_workspace", mode: "shared_workspace", label: "Project workspace", labelKey: "messages.projectWorkspace_ce016e7f0a", description: "Use the project's shared checkout.", descriptionKey: "messages.optionCopy_87c10cff37" },
+  { key: "operator_branch", value: "operator_branch", mode: "operator_branch", label: "New branch", labelKey: "messages.newBranch_7f445154d6", description: "Create a branch in the project workspace.", descriptionKey: "messages.optionCopy_a18ecefdcc" },
+  { key: "agent_default", value: "agent_default", mode: "agent_default", label: "Agent default", labelKey: "messages.agentDefault_90340504c6", description: "Let the agent choose its workspace.", descriptionKey: "messages.optionCopy_b267013841" },
+  { key: "inherit", value: "inherit", mode: "inherit", label: "Project default", labelKey: "messages.projectDefault_e8cb80e5c5", description: "Use the project's worktree settings.", descriptionKey: "messages.optionCopy_6ae5d813ac" },
 ];
 
 /** Reuses the searchable selector and the existing workspace recency ordering. */
@@ -37,6 +39,7 @@ export function ComposerWorktreePicker({
   mode, workspaceId, workspaces, onChange, loading, error, onRetry,
   disabled, mobile, contentStyle, selectedWorkspaceLabel,
 }: ComposerWorktreePickerProps) {
+  const { t: uiT } = useUiTranslation();
   const groups = useMemo(() => [
     { id: "new", options: [MODE_OPTIONS[0]!] },
     {
@@ -61,11 +64,11 @@ export function ComposerWorktreePicker({
       value={value}
       groups={groups}
       onValueChange={(_, option) => onChange(option.mode, option.workspaceId ?? "")}
-      placeholder="Worktrees"
+      placeholder={uiT("messages.worktrees_aec2f93d67")}
       triggerAriaLabel="Worktrees"
       mobileTitle="Worktrees"
       searchPlaceholder="Search worktrees..."
-      emptyMessage="No matching worktrees."
+      emptyMessage={uiT("messages.noMatchingWorktrees_220f59569a")}
       disabled={disabled}
       modal={mobile}
       contentStyle={contentStyle}
@@ -76,8 +79,8 @@ export function ComposerWorktreePicker({
         <span className="flex min-w-0 items-center gap-1.5">
           <GitBranch className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">
-            <span className="hidden text-muted-foreground sm:inline">Worktrees · </span>
-            {option?.label ?? selectedWorkspaceLabel ?? "Select worktree"}
+            <span className="hidden text-muted-foreground sm:inline">{uiT("messages.worktrees_0b4b48f7b6")}{" "}</span>
+            {option?.label ?? selectedWorkspaceLabel ?? uiT("messages.selectWorktree_0b86e7de2c")}
           </span>
         </span>
       )}
@@ -88,20 +91,18 @@ export function ComposerWorktreePicker({
           <>
             <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate">{option.label}</span>
-              <span className="truncate text-xs text-muted-foreground">{option.description}</span>
+              <span className="truncate">{localizedLabel(option)}</span>
+              <span className="truncate text-xs text-muted-foreground">{localizedDescription(option)}</span>
             </span>
           </>
         );
       }}
       listFooter={loading || error || workspaces.length === 0 ? (
         <div className="border-t border-border px-3 py-2 text-xs text-muted-foreground" role="status">
-          {loading ? "Loading existing worktrees…" : error ? (
-            <span className="flex items-center justify-between gap-2">
-              Couldn't load worktrees.
-              <button type="button" className="rounded px-2 py-1 text-foreground hover:bg-accent" onClick={onRetry}>Retry</button>
+          {loading ? uiT("messages.loadingExistingWorktrees_d52f3d5ac8") : error ? (
+            <span className="flex items-center justify-between gap-2">{uiT("messages.couldnTLoadWorktrees_33ebd59042")}<button type="button" className="rounded px-2 py-1 text-foreground hover:bg-accent" onClick={onRetry}>{uiT("common.retry")}</button>
             </span>
-          ) : "No existing worktrees yet. Choose New worktree to start one."}
+          ) : uiT("messages.noExistingWorktreesYet_3024c664e2")}
         </div>
       ) : undefined}
     />

@@ -35,8 +35,11 @@ import {
   ToggleField,
 } from "../components/agent-config-primitives";
 import { InstanceGeneralSettings } from "./InstanceGeneralSettings";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 export function CompanySettings() {
+  const { t: uiT } = useUiTranslation();
   const {
     companies,
     selectedCompany,
@@ -244,15 +247,13 @@ export function CompanySettings() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Settings" }
+      { label: "Settings", labelKey: "common.settings" }
     ]);
   }, [setBreadcrumbs, selectedCompany?.name]);
 
   if (!selectedCompany) {
     return (
-      <div className="text-sm text-muted-foreground">
-        No organization selected. Select an organization from the switcher above.
-      </div>
+      <div className="text-sm text-muted-foreground">{uiT("messages.noOrganizationSelectedSelect_9133af154f")}</div>
     );
   }
 
@@ -267,16 +268,14 @@ export function CompanySettings() {
     <div className="max-w-6xl space-y-8">
       <div className="flex items-center gap-2">
         <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">General</h1>
+        <h1 className="text-lg font-semibold">{uiT("common.general")}</h1>
       </div>
 
       {/* General */}
       <div className="max-w-2xl space-y-4">
-        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          General
-        </div>
+        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("common.general")}</div>
         <div className="space-y-3">
-          <Field label="Organization name" hint="The display name for your organization.">
+          <Field label={uiT("common.organizationName")} hint="The display name for your organization.">
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
@@ -284,21 +283,18 @@ export function CompanySettings() {
               onChange={(e) => setCompanyName(e.target.value)}
             />
             {isCloudManaged && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Renaming can change this company's task ID prefix. Existing task IDs are
-                renumbered and old task links stop resolving.
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{uiT("messages.renamingCanChangeThis_2766ca5b87")}</p>
             )}
           </Field>
           <Field
-            label="Description"
+            label={uiT("common.description")}
             hint="Optional description shown in the organization profile."
           >
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
               value={description}
-              placeholder="Optional organization description"
+              placeholder={uiT("messages.optionalOrganizationDescription_4322c2356e")}
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
@@ -307,9 +303,7 @@ export function CompanySettings() {
 
       {/* Appearance */}
       <div className="max-w-2xl space-y-4">
-        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Appearance
-        </div>
+        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("common.appearance")}</div>
         <div className="space-y-3">
           <div className="flex flex-wrap items-start gap-4">
             <div className="shrink-0">
@@ -321,7 +315,7 @@ export function CompanySettings() {
             </div>
             <div className="min-w-0 flex-1 space-y-3">
               <Field
-                label="Logo"
+                label={uiT("common.logo")}
                 hint="Upload a PNG, JPEG, WEBP, GIF, or SVG logo image."
               >
                 <div className="space-y-2">
@@ -339,7 +333,7 @@ export function CompanySettings() {
                         onClick={handleClearLogo}
                         disabled={clearLogoMutation.isPending}
                       >
-                        {clearLogoMutation.isPending ? "Removing..." : "Remove logo"}
+                        {clearLogoMutation.isPending ? uiT("messages.removing_60d18e42fd") : uiT("messages.removeLogo_f1c1afa450")}
                       </Button>
                     </div>
                   )}
@@ -354,7 +348,7 @@ export function CompanySettings() {
                     </span>
                   )}
                   {logoUploadMutation.isPending && (
-                    <span className="text-xs text-muted-foreground">Uploading logo...</span>
+                    <span className="text-xs text-muted-foreground">{uiT("messages.uploadingLogo_def73c874d")}</span>
                   )}
                 </div>
               </Field>
@@ -371,10 +365,10 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : "Save changes"}
+            {generalMutation.isPending ? uiT("common.saving") : uiT("common.saveChanges")}
           </Button>
           {generalMutation.isSuccess && (
-            <span className="text-xs text-muted-foreground">Saved</span>
+            <span className="text-xs text-muted-foreground">{uiT("common.saved")}</span>
           )}
           {generalMutation.error && (
             <span className="text-xs text-destructive">
@@ -386,12 +380,10 @@ export function CompanySettings() {
 
       {/* Hiring */}
       <div className="max-w-2xl space-y-4" data-testid="company-settings-team-section">
-        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Hiring
-        </div>
+        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("messages.hiring_4e414af41b")}</div>
         <div>
           <ToggleField
-            label="Require board approval for new hires"
+            label={uiT("messages.requireBoardApprovalFor_411a6ac4e0")}
             hint="New agent hires stay pending until approved by board."
             checked={!!selectedCompany.requireBoardApprovalForNewAgents}
             onChange={(v) => settingsMutation.mutate(v)}
@@ -457,14 +449,9 @@ export function CompanySettings() {
 
       {/* Danger Zone */}
       <div className="space-y-4">
-        <div className="text-xs font-medium text-destructive uppercase tracking-wide">
-          Danger Zone
-        </div>
+        <div className="text-xs font-medium text-destructive uppercase tracking-wide">{uiT("messages.dangerZone_3c1c01b405")}</div>
         <div className="space-y-3 bg-destructive/5 px-4 py-4">
-          <p className="text-sm text-muted-foreground">
-            Archive this organization to hide it from the sidebar. This persists in
-            the database.
-          </p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.archiveThisOrganizationTo_490473488c")}</p>
           <div className="flex items-center gap-2">
             <Button
               size="sm"
@@ -483,10 +470,10 @@ export function CompanySettings() {
               }}
             >
               {archiveMutation.isPending
-                ? "Archiving..."
+                ? uiT("messages.archiving_6f3407113f")
                 : selectedCompany.status === "archived"
-                ? "Already archived"
-                : "Archive organization"}
+                ? uiT("messages.alreadyArchived_ca88c0193c")
+                : uiT("messages.archiveOrganization_00e7fa80dc")}
             </Button>
             {archiveMutation.error && (
               <span className="text-xs text-destructive">

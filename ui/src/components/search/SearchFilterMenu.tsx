@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { type ReactNode, useMemo, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +59,7 @@ function summarizeTrigger(label: string, selected: string[], options: FilterMenu
 }
 
 export function SearchFilterMenu(props: SearchFilterMenuProps) {
+  const { t: uiT } = useUiTranslation();
   const {
     label,
     options,
@@ -102,7 +105,7 @@ export function SearchFilterMenu(props: SearchFilterMenuProps) {
             active && "border-primary/60 text-foreground",
             triggerClassName,
           )}
-          aria-label={`Filter by ${label}`}
+          aria-label={uiT("messages.filterBy_6b9a77a0c1", { value0: label })}
         >
           <span className="truncate">{summarizeTrigger(label, selected, options)}</span>
           {active ? (
@@ -122,9 +125,7 @@ export function SearchFilterMenu(props: SearchFilterMenuProps) {
               type="button"
               className="text-xs text-muted-foreground hover:text-foreground"
               onClick={() => props.onClear()}
-            >
-              Clear
-            </button>
+            >{uiT("common.clear")}</button>
           ) : null}
         </div>
 
@@ -153,7 +154,7 @@ export function SearchFilterMenu(props: SearchFilterMenuProps) {
                     }
                   }}
                 >
-                  {preset.label}
+                  {localizedLabel(preset)}
                 </button>
               );
             })}
@@ -202,7 +203,7 @@ export function SearchFilterMenu(props: SearchFilterMenuProps) {
                       aria-hidden
                     />
                   ) : null}
-                  <span className="min-w-0 flex-1 truncate text-sm">{option.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm">{localizedLabel(option)}</span>
                   {typeof option.count === "number" ? (
                     <span className="ml-1 text-xs tabular-nums text-muted-foreground">{option.count}</span>
                   ) : null}

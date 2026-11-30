@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import { Users } from "lucide-react";
 import type { InteractionAudienceDescription } from "../lib/interaction-audience";
 import { cn } from "../lib/utils";
@@ -25,6 +27,7 @@ export function InteractionAudienceLine({
   variant?: "card" | "compact";
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const compact = variant === "compact";
   return (
     <div
@@ -55,7 +58,7 @@ export function InteractionAudienceLine({
             sentence needs a heading. */}
         {compact ? null : (
           <>
-            <span className="font-medium text-foreground">{audience.label}</span>
+            <span className="font-medium text-foreground">{localizedLabel(audience)}</span>
             {" — "}
           </>
         )}

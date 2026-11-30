@@ -39,6 +39,7 @@ import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { cn } from "@/lib/utils";
 import { healthStatusStyle } from "./ResponsibilityHealthBadge";
 import type { ResponsibilityPageActions } from "./ResponsibilityPageLayout";
+import { t as translate, useTranslation } from "@/i18n";
 
 /** One glyph per status, so status never rests on colour alone. */
 export const HEALTH_ICON: Record<ResponsibilityHealth, LucideIcon> = {
@@ -91,10 +92,10 @@ export function ProposalsNotice({
   if (count <= 0) return null;
   const message =
     subject === "this"
-      ? "This responsibility was proposed for you and is waiting for your review."
+      ? translate("messages.thisResponsibilityWasProposedForYouAndIsWaitingForYourReview_46b8345bf4")
       : count === 1
-        ? "1 proposed responsibility is waiting for your review."
-        : `${count} proposed responsibilities are waiting for your review.`;
+        ? translate("messages.1ProposedResponsibilityIsWaitingForYourReview_0516fcdfab")
+        : translate("messages.countProposedResponsibilitiesAreWaitingForYourReview_69d0bd7b74", { count });
   return (
     <div
       role="status"
@@ -106,7 +107,7 @@ export function ProposalsNotice({
         {message}
       </p>
       <Button size="xs" variant="outline" onClick={onReview}>
-        {subject === "this" || count === 1 ? "Review it" : "Review them"}
+        {subject === "this" || count === 1 ? translate("messages.reviewIt_b51f98f033") : translate("messages.reviewThem_665be83a6a")}
       </Button>
     </div>
   );
@@ -124,6 +125,7 @@ export function ResponsibilityViewHeader({
   /** Notices from the page, below the name. */
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <header className="flex flex-col gap-1">
       {responsibility.area ? (
@@ -134,9 +136,9 @@ export function ResponsibilityViewHeader({
         {actions}
       </div>
       {responsibility.status === "let_go" ? (
-        <p className="text-sm text-muted-foreground">You let go of this.</p>
+        <p className="text-sm text-muted-foreground">{t("messages.youLetGoOfThis_95fd691f99")}</p>
       ) : responsibility.status === "dismissed" ? (
-        <p className="text-sm text-muted-foreground">You dismissed this when it was proposed.</p>
+        <p className="text-sm text-muted-foreground">{t("messages.youDismissedThisWhenItWasProposed_f784c4ce7f")}</p>
       ) : null}
       {children}
     </header>
@@ -155,31 +157,30 @@ export function ResponsibilityHeaderActions({
   status: ResponsibilityDetail["status"];
   actions: Pick<ResponsibilityPageActions, "newTask" | "setStatus" | "requestDelete">;
 }) {
+  const { t } = useTranslation();
   const isActive = status === "active";
   return (
     <div className="flex shrink-0 items-center gap-2" data-responsibility-header-actions="">
       {isActive ? (
         <Button variant="outline" onClick={() => actions.newTask({ defaultTitle: "" })}>
           <SquarePen aria-hidden="true" />
-          New task for an agent
+          {t("messages.newTaskForAnAgent_38f89dff2d")}
         </Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="icon" variant="ghost" aria-label="More actions for this responsibility">
+          <Button size="icon" variant="ghost" aria-label={t("messages.moreActionsForThisResponsibility_cbe1800acc")}>
             <MoreHorizontal aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {isActive ? (
-            <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>Let go</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>{t("messages.letGo_afa4294dc1")}</DropdownMenuItem>
           ) : status === "let_go" || status === "dismissed" ? (
-            <DropdownMenuItem onSelect={() => actions.setStatus("active")}>Take it back on</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => actions.setStatus("active")}>{t("messages.takeItBackOn_79b6b56a65")}</DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>
-            Delete…
-          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>{t("messages.delete_9ce78fe395")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -243,12 +244,14 @@ export function stripSlots(skills: number, artifacts: number, slots = 4): { skil
 
 function moreLine(moreSkills: number, moreArtifacts: number, artifactsCapped: boolean): string | null {
   const parts: string[] = [];
-  if (moreSkills > 0) parts.push(`${moreSkills} more ${moreSkills === 1 ? "skill" : "skills"}`);
+  if (moreSkills > 0) parts.push(translate("messages.countMoreKind_5334d76c89", { count: moreSkills, kind: moreSkills === 1 ? translate("messages.skill_6df1bb18a5") : translate("messages.skills_32c1cf49a2") }));
   if (moreArtifacts > 0) {
-    parts.push(artifactsCapped ? "many more artifacts" : `${moreArtifacts.toLocaleString("en-US")} more ${moreArtifacts === 1 ? "artifact" : "artifacts"}`);
+    parts.push(artifactsCapped
+      ? translate("messages.andManyMoreKind_8bd9fcfae5", { kind: translate("messages.artifacts_0f50505ce2") })
+      : translate("messages.andCountMoreKind_6333f2012b", { count: moreArtifacts, kind: moreArtifacts === 1 ? translate("messages.artifact_e06171a1c4") : translate("messages.artifacts_0f50505ce2") }));
   }
   if (parts.length === 0) return null;
-  return `And ${parts.join(" and ")}.`;
+  return translate("messages.andParts_518a5ce938", { parts: parts.join(translate("messages.and_e3ee915a8e")) });
 }
 
 function StripCard({ to, icon, title, kind }: { to: string; icon: ReactNode; title: string; kind: string }) {
@@ -273,8 +276,8 @@ function StripCard({ to, icon, title, kind }: { to: string; icon: ReactNode; tit
 /** "1 more skill", "61 more artifacts", "many more artifacts". */
 function moreOf(count: number, one: string, many: string, capped = false): string | null {
   if (count <= 0) return null;
-  if (capped) return `and many more ${many}`;
-  return `and ${count.toLocaleString("en-US")} more ${count === 1 ? one : many}`;
+  if (capped) return translate("messages.andManyMoreKind_8bd9fcfae5", { kind: many });
+  return translate("messages.andCountMoreKind_6333f2012b", { count, kind: count === 1 ? one : many });
 }
 
 function CardsSection({
@@ -316,7 +319,7 @@ function skillCards(skills: readonly ResponsibilitySkillSummary[], agentsById: R
         to={skillRoute(skill)}
         icon={<SkillCardIcon card={skill} size={24} />}
         title={skill.name}
-        kind={holder ? `${holder}${skill.agentIds.length > 1 ? ` and ${skill.agentIds.length - 1} more` : ""}` : "Skill"}
+        kind={holder ? translate("messages.skillHolder_8b2fbe6de4", { holder: `${holder}${skill.agentIds.length > 1 ? translate("messages.andCountMore_241f91b3b0", { count: skill.agentIds.length - 1 }) : ""}` }) : translate("messages.skill_6df1bb18a5")}
       />
     );
   });
@@ -330,7 +333,7 @@ function artifactCards(artifacts: readonly CompanyArtifact[]) {
       to={artifact.href}
       icon={<FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
       title={artifact.title}
-      kind={artifact.issue.identifier ? `From ${artifact.issue.identifier}` : "Artifact"}
+      kind={artifact.issue.identifier ? translate("messages.fromId_4844468f9a", { id: artifact.issue.identifier }) : translate("messages.artifact_e06171a1c4")}
     />
   ));
 }
@@ -366,13 +369,14 @@ export function SkillCards({
   agentsById: ReadonlyMap<string, Agent>;
   cap?: number;
 }) {
+  const { t } = useTranslation();
   const shown = skills.slice(0, cap);
   return (
     <CardsSection
       kind="skill"
-      title="Skills"
+      title={t("navigation.skills")}
       count={skills.length}
-      empty="No skills yet. They come from the agents doing the work."
+      empty={t("messages.noSkillsYetTheyComeFromTheAgentsDoingTheWork_95542a9f83")}
       more={moreOf(skills.length - shown.length, "skill", "skills")}
     >
       {skillCards(shown, agentsById)}
@@ -390,13 +394,14 @@ export function ArtifactCards({
   total: number;
   cap?: number;
 }) {
+  const { t } = useTranslation();
   const shown = artifacts.slice(0, cap);
   return (
     <CardsSection
       kind="artifact"
-      title="Artifacts"
+      title={t("navigation.artifacts")}
       count={total}
-      empty="Nothing produced yet."
+      empty={t("messages.nothingProducedYet_adb48681c1")}
       more={moreOf(Math.max(0, total - shown.length), "artifact", "artifacts", total >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT)}
     >
       {artifactCards(shown)}
@@ -422,6 +427,7 @@ export function SkillArtifactStrip({
   agentsById: ReadonlyMap<string, Agent>;
   slots?: number;
 }) {
+  const { t } = useTranslation();
   const counts = stripSlots(skills.length, artifacts.length, slots);
   const shownSkills = skills.slice(0, counts.skills);
   const shownArtifacts = artifacts.slice(0, counts.artifacts);
@@ -432,11 +438,9 @@ export function SkillArtifactStrip({
   );
   return (
     <section aria-labelledby="responsibility-strip-heading" className="flex flex-col gap-2">
-      <h2 id="responsibility-strip-heading" className="text-sm font-semibold text-foreground">
-        Skills and artifacts
-      </h2>
+      <h2 id="responsibility-strip-heading" className="text-sm font-semibold text-foreground">{t("messages.skillsAndArtifacts_662fda01cc")}</h2>
       {shownSkills.length + shownArtifacts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No skills or artifacts yet.</p>
+        <p className="text-sm text-muted-foreground">{t("messages.noSkillsOrArtifactsYet_60edaf83bd")}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="responsibility-strip">
           {shownSkills.map((skill) => {
@@ -447,7 +451,7 @@ export function SkillArtifactStrip({
                 to={skillRoute(skill)}
                 icon={<SkillCardIcon card={skill} size={24} />}
                 title={skill.name}
-                kind={holder ? `Skill · ${holder}${skill.agentIds.length > 1 ? ` and ${skill.agentIds.length - 1} more` : ""}` : "Skill"}
+                kind={holder ? translate("messages.skillHolder_8b2fbe6de4", { holder: `${holder}${skill.agentIds.length > 1 ? translate("messages.andCountMore_241f91b3b0", { count: skill.agentIds.length - 1 }) : ""}` }) : translate("messages.skill_6df1bb18a5")}
               />
             );
           })}
@@ -457,7 +461,7 @@ export function SkillArtifactStrip({
               to={artifact.href}
               icon={<FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
               title={artifact.title}
-              kind={artifact.issue.identifier ? `Artifact · ${artifact.issue.identifier}` : "Artifact"}
+              kind={artifact.issue.identifier ? translate("messages.artifactKind_885e52e8b9", { kind: artifact.issue.identifier }) : translate("messages.artifact_e06171a1c4")}
             />
           ))}
         </ul>

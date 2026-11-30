@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import type { Agent } from "@paperclipai/shared";
@@ -15,6 +16,7 @@ import { settledPreviewReply } from "./settled-preview-reply";
 export function ConversationPlayback({ header, agentName, agent, onShowSavedThread }: {
   header: ReactNode; agentName: string; agent?: Agent; onShowSavedThread?: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -59,11 +61,11 @@ export function ConversationPlayback({ header, agentName, agent, onShowSavedThre
     <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background py-2 text-xs">
       <Button size="sm" variant="outline" disabled={!stepMs} onClick={() => !started || ended ? restart() : setPlaying(value => !value)}>
         {ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}
-        {ended ? "Replay conversation" : playing ? "Pause" : started ? "Resume conversation" : "Play conversation"}
+        {ended ? uiT("messages.replayConversation_7171bfd04e") : playing ? uiT("common.pause") : started ? uiT("messages.resumeConversation_41b2da04b5") : uiT("messages.playConversation_dd32a2d9a4")}
       </Button>
-      {started && !ended ? <Button size="sm" variant="ghost" onClick={restart}><RotateCcw />Replay</Button> : null}
-      {onShowSavedThread ? <Button size="sm" variant="ghost" onClick={onShowSavedThread}>Show saved thread</Button> : null}
-      <span className="text-muted-foreground" role="status">{started ? ended ? "Conversation complete" : `${playing ? "" : "Paused · "}${CONVERSATION_PLAYBACK_STAGES[stage]?.label}` : "Watch a typical conversation · synthetic preview"}</span>
+      {started && !ended ? <Button size="sm" variant="ghost" onClick={restart}><RotateCcw />{uiT("messages.replay_c8dae6371b")}</Button> : null}
+      {onShowSavedThread ? <Button size="sm" variant="ghost" onClick={onShowSavedThread}>{uiT("messages.showSavedThread_077415277b")}</Button> : null}
+      <span className="text-muted-foreground" role="status">{started ? ended ? uiT("messages.conversationComplete_63ba4d18a9") : `${playing ? "" : "Paused · "}${CONVERSATION_PLAYBACK_STAGES[stage]?.label}` : uiT("messages.watchATypicalConversation_48a3f7b8bb")}</span>
     </div>
     <TaskChatThreadView key={generation} header={header} items={started ? [human] : []} contentKey={`${elapsed}:${generation}`} tail={started ? <div className="flex flex-col gap-8">
       <ConversationPlaybackTurn settled={followUp} snapshot={firstSnapshot} items={firstItems} response={firstResponse} settledItems={firstSettled} />

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
 export function AiConnectionLegacyNotice({
@@ -7,20 +8,13 @@ export function AiConnectionLegacyNotice({
   onAdopt: () => void;
   readOnly?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-      <h3 className="text-sm font-semibold">
-        Existing authentication — not managed by Connections
-      </h3>
-      <p className="text-sm text-muted-foreground">
-        This agent keeps its current authentication until you choose and test a
-        managed connection. Confirm the account and who may use it before
-        adopting.
-      </p>
+      <h3 className="text-sm font-semibold">{uiT("messages.existingAuthenticationNotManaged_c836e59bd1")}</h3>
+      <p className="text-sm text-muted-foreground">{uiT("messages.thisAgentKeepsIts_c88eb326a5")}</p>
       {!readOnly && (
-        <Button variant="outline" className="self-start" onClick={onAdopt}>
-          Choose a managed connection
-        </Button>
+        <Button variant="outline" className="self-start" onClick={onAdopt}>{uiT("messages.chooseAManagedConnection_7efd0256f5")}</Button>
       )}
     </div>
   );

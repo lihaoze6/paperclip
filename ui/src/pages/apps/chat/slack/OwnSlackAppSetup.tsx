@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
@@ -24,9 +26,10 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
   onContinue: () => void;
   onSaveExit: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [configurationToken, setConfigurationToken] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
   const [checkedNoApp, setCheckedNoApp] = useState(false);
   const requestId = useRef(crypto.randomUUID());
   const inFlight = useRef(false);
@@ -102,13 +105,13 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
       // Pending/uncertain configuration and existing installations must not start OAuth.
       if (saved.status !== "install" || saved.errorCode) return;
       if (!installWindow || installWindow.closed) {
-        setError("Select Install in Slack to open the installation page.");
+        setError.fromSource({ value: "Select Install in Slack to open the installation page.", key: "messages.selectInstallInSlack_bf4e4f7891" });
         return;
       }
       const result = await chatEndpointsApi.installSlackApp(endpoint.id);
       if (!mounted.current) return;
       if (installWindow.closed) {
-        setError("Select Install in Slack to reopen the installation page.");
+        setError.fromSource({ value: "Select Install in Slack to reopen the installation page.", key: "messages.selectInstallInSlack_9a9f82eb91" });
         return;
       }
       installWindow.location.replace(result.authorizationUrl);
@@ -130,59 +133,53 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
   return <div className="space-y-5">
     {authorization.fallback}
     {error || registration?.errorCode ? <p role="alert" className="text-sm text-destructive">
-      {error ?? slackRegistrationErrorMessage(registration!.errorCode!)}
+      {renderErrorText(error) ?? slackRegistrationErrorMessage(registration!.errorCode!)}
     </p> : null}
     {(stage === "app" && !created && !creating || configurationPending) && <>
       {uncertain && <div className="space-y-3 text-sm">
-        <a href={registration?.managementUrl ?? "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Open Slack app settings <ExternalLink className="inline size-3" /></a>
+        <a href={registration?.managementUrl ?? "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{uiT("messages.openSlackAppSettings_9d209c9d8a")}{" "}<ExternalLink className="inline size-3" /></a>
         <label className="flex items-center gap-2">
-          <Checkbox checked={checkedNoApp} disabled={busy} onCheckedChange={value => setCheckedNoApp(value === true)} />
-          I checked Slack and no app was created. Create a new app.
-        </label>
+          <Checkbox checked={checkedNoApp} disabled={busy} onCheckedChange={value => setCheckedNoApp(value === true)} />{uiT("messages.iCheckedSlackAnd_9e3ee61e35")}</label>
       </div>}
       {(!uncertain || checkedNoApp) && <div className="space-y-2">
         <Button asChild size="lg" className="mb-4 h-auto w-full whitespace-normal py-4">
-          <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">Get your App configuration access token <ExternalLink className="size-4" /></a>
+          <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">{uiT("messages.getYourAppConfiguration_242f663510")}{" "}<ExternalLink className="size-4" /></a>
         </Button>
         <div id="slack-configuration-token-help" className="space-y-3 pb-3 text-sm">
           <ol className="list-decimal space-y-2 pl-5">
-            <li>In Slack app settings, find <strong>Your App Configuration Tokens</strong> and choose <strong>Generate Token</strong>.</li>
-            <li>Select the workspace where you want to install your bot.</li>
-            <li>Copy the <strong>Access Token</strong> and paste it below.</li>
+            <li>{uiT("messages.inSlackAppSettings_92481a492e")}{" "}<strong>{uiT("messages.yourAppConfigurationTokens_c06386252b")}</strong>{" "}{uiT("messages.andChoose_566c1f30e5")}{" "}<strong>{uiT("messages.generateToken_6886f3daef")}</strong>.</li>
+            <li>{uiT("messages.selectTheWorkspaceWhere_1f70c9c6ff")}</li>
+            <li>{uiT("messages.copyThe_c6b485200e")}{" "}<strong>{uiT("messages.accessToken_f9db72ced1")}</strong>{" "}{uiT("messages.andPasteItBelow_f5936d9f5b")}</li>
           </ol>
-          <p className="text-muted-foreground">Paperclip uses this token to create your app</p>
+          <p className="text-muted-foreground">{uiT("messages.paperclipUsesThisToken_dae1bc7b07")}</p>
         </div>
-        <label htmlFor="slack-configuration-token" className="text-sm font-medium">App configuration access token</label>
+        <label htmlFor="slack-configuration-token" className="text-sm font-medium">{uiT("messages.appConfigurationAccessToken_c6fb13a641")}</label>
         <Input id="slack-configuration-token" type="password" autoComplete="off" spellCheck={false}
           value={configurationToken} disabled={busy} onChange={event => setConfigurationToken(event.target.value)}
           aria-describedby="slack-configuration-token-help" />
       </div>}
     </>}
-    {creating && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Creating your Slack app. You can return to this saved setup.</p>}
+    {creating && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{" "}{uiT("messages.creatingYourSlackApp_554e6bf571")}</p>}
     {created && <p className="text-sm">
-      <strong>{endpoint.setup?.slackApp?.appName ?? "Your Slack app"}</strong> is created.
-      {stage === "credentials" && " Approve installation with your Slack account. Paperclip will link it to your signed-in Paperclip account and send you a welcome DM."}
+      <strong>{endpoint.setup?.slackApp?.appName ?? uiT("messages.yourSlackApp_a810c76690")}</strong>{" "}{uiT("messages.isCreated_78fc38983b")}{stage === "credentials" && (" " + uiT("messages.approveInstallationWithYour_dad1e8cccb"))}
     </p>}
     {stage === "credentials" && registration?.status === "credentials_saved" && <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Your installation credentials are saved. Retry connecting to finish setup. If Slack access has changed, authorize the same app again.</p>
-      <Button variant="link" className="h-auto p-0" disabled={busy || disabled} onClick={() => void run(authorize)}>Authorize in Slack again</Button>
+      <p className="text-sm text-muted-foreground">{uiT("messages.yourInstallationCredentialsAre_3a6d0ac0f6")}</p>
+      <Button variant="link" className="h-auto p-0" disabled={busy || disabled} onClick={() => void run(authorize)}>{uiT("messages.authorizeInSlackAgain_20529eb531")}</Button>
     </div>}
     {stage === "app" && <SlackSetupAdvanced><div className="flex flex-wrap gap-4 text-sm">
-      {onManaged && !registration && <Button variant="link" className="h-auto p-0" disabled={busy} onClick={() => void run(onManaged)}>Use managed setup</Button>}
-      <Button variant="link" className="h-auto p-0" disabled={busy || creating} onClick={() => void run(() => onManual(false))}>Create manually</Button>
-      <Button variant="link" className="h-auto p-0" disabled={busy || creating} onClick={() => void run(() => onManual(true))}>Use an existing app</Button>
+      {onManaged && !registration && <Button variant="link" className="h-auto p-0" disabled={busy} onClick={() => void run(onManaged)}>{uiT("messages.useManagedSetup_6650999e6b")}</Button>}
+      <Button variant="link" className="h-auto p-0" disabled={busy || creating} onClick={() => void run(() => onManual(false))}>{uiT("messages.createManually_3ee3bd2b10")}</Button>
+      <Button variant="link" className="h-auto p-0" disabled={busy || creating} onClick={() => void run(() => onManual(true))}>{uiT("messages.useAnExistingApp_bd2fe40d5d")}</Button>
     </div></SlackSetupAdvanced>}
     <SetupWizardFooter onSaveExit={onSaveExit} disabled={busy}>
       {configurationPending ? <Button disabled={busy || disabled || !configurationToken.trim()} onClick={() => void run(create)}>
-        {busy && <Loader2 className="size-4 animate-spin" />}Retry app configuration
-      </Button> : stage === "app" ? <Button disabled={busy || disabled || creating || (!created && (!configurationToken.trim() || uncertain && !checkedNoApp))}
+        {busy && <Loader2 className="size-4 animate-spin" />}{uiT("messages.retryAppConfiguration_07ee511a46")}</Button> : stage === "app" ? <Button disabled={busy || disabled || creating || (!created && (!configurationToken.trim() || uncertain && !checkedNoApp))}
         onClick={() => created ? onContinue() : void run(create)}>
-        {busy && <Loader2 className="size-4 animate-spin" />}{created ? "Continue to installation" : "Create Slack app"}
+        {busy && <Loader2 className="size-4 animate-spin" />}{created ? uiT("messages.continueToInstallation_f57268cc55") : uiT("messages.createSlackApp_7e043d9ff8")}
       </Button> : registration?.status === "credentials_saved" ? <Button disabled={busy} onClick={() => void run(async () => onSaved(await chatEndpointsApi.resumeSlackInstallation(endpoint.id)))}>
-        {busy && <Loader2 className="size-4 animate-spin" />}Retry connecting
-      </Button> : <Button disabled={busy || !created || disabled} onClick={() => void run(authorize)}>
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <ExternalLink className="size-4" />}Install in Slack
-      </Button>}
+        {busy && <Loader2 className="size-4 animate-spin" />}{uiT("messages.retryConnecting_d0a2786ad4")}</Button> : <Button disabled={busy || !created || disabled} onClick={() => void run(authorize)}>
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <ExternalLink className="size-4" />}{uiT("messages.installInSlack_d6f87ef67b")}</Button>}
     </SetupWizardFooter>
   </div>;
 }

@@ -90,8 +90,10 @@ function validateNode(path: string[], candidate: unknown, englishReference: unkn
 
   const englishKeys = Object.keys(englishReference).sort();
   const candidateKeys = Object.keys(candidate).sort();
-  const missingKeys = englishKeys.filter((key) => !candidateKeys.includes(key));
-  const extraKeys = candidateKeys.filter((key) => !englishKeys.includes(key));
+  const englishKeySet = new Set(englishKeys);
+  const candidateKeySet = new Set(candidateKeys);
+  const missingKeys = englishKeys.filter((key) => !candidateKeySet.has(key));
+  const extraKeys = candidateKeys.filter((key) => !englishKeySet.has(key));
 
   for (const key of missingKeys) {
     errors.push(`${formatPath([...path, key])} is missing`);

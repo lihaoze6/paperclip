@@ -9,6 +9,9 @@ describe("PWA install mode", () => {
   it("requests a chromeless window so the in-app browser controls apply", () => {
     const manifest = JSON.parse(readFileSync(resolve(uiRoot, "public/site.webmanifest"), "utf8")) as {
       display?: string;
+      name?: string;
+      short_name?: string;
+      icons?: Array<{ src: string; sizes: string; type: string; purpose?: string }>;
     };
     const html = readFileSync(resolve(uiRoot, "index.html"), "utf8");
 
@@ -18,6 +21,18 @@ describe("PWA install mode", () => {
     // — StandaloneBrowserControls renders Refresh / Share / Open in Browser only
     // when the launch is chromeless, which nothing could trigger before this.
     expect(manifest.display).toBe("standalone");
+    expect(manifest.name).toBe("Workturn");
+    expect(manifest.short_name).toBe("Workturn");
+    expect(manifest.icons).toEqual(expect.arrayContaining([
+      { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
+      { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
+      expect.objectContaining({
+        src: "/android-chrome-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      }),
+    ]));
     // The legacy `mobile-web-app-capable` meta is unnecessary (Chrome reads the
     // manifest) and the Apple metas stay out: iOS is not an install target for
     // this change, because Safari needs those metas rather than the manifest.

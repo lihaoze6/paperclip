@@ -19,27 +19,32 @@ import { useCompany } from "@/context/CompanyContext";
 import { queryKeys } from "@/lib/queryKeys";
 import { useSearchParams } from "@/lib/router";
 import { caseListView, DEFAULT_CASE_COLUMNS } from "@/lib/case-list-view";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const PAGE_SIZE = 50;
 const ALL = "all";
 
-type FilterOption = { value: string; label: string };
+type FilterOption = { value: string; label: string; labelKey?: string };
 
 function CaseFilter({ label, value, options, onChange, disabled }: {
-  label: string;
+  label: string; labelKey?: string;
   value: string;
   options: FilterOption[];
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   return <div className="space-y-1">
     <span className="text-xs text-muted-foreground">{label}</span>
-    <SelectPopover aria-label={`Filter by ${label.toLowerCase()}`} value={value}
+    <SelectPopover aria-label={uiT("messages.filterBy_6b9a77a0c1", { value0: label.toLowerCase() })} value={value}
       options={options} onValueChange={onChange} disabled={disabled} className="text-sm data-[size=default]:h-9" />
   </div>;
 }
 
 export function Cases() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const [params, setParams] = useSearchParams();
@@ -69,7 +74,7 @@ export function Cases() {
     ...(view.groupBy !== "none" ? { groupBy: view.groupBy } : {}),
   };
 
-  useEffect(() => setBreadcrumbs([{ label: "Cases" }]), [setBreadcrumbs]);
+  useEffect(() => setBreadcrumbs([{ label: "Cases", labelKey: "messages.cases_2249bd503e" }]), [setBreadcrumbs]);
 
   const casesQuery = useQuery({
     queryKey: [...queryKeys.cases.list(selectedCompanyId ?? ""), filters],
@@ -94,7 +99,7 @@ export function Cases() {
   const hasNext = (casesQuery.data?.length ?? 0) > PAGE_SIZE;
   const projectNames = new Map((projectsQuery.data ?? []).map(item => [item.id, item.name]));
   const typeOptions = [...new Set([...(typesQuery.data ?? []), ...(type !== ALL ? [type] : [])])].sort();
-  const groups = new Map<string, { label: string; records: typeof records }>();
+  const groups = new Map<string, { label: string; labelKey?: string; records: typeof records }>();
   for (const record of records) {
     const key = view.groupBy === "status" ? record.status : view.groupBy === "type" ? record.caseType
       : view.groupBy === "project" ? record.projectId ?? "none" : ALL;
@@ -136,20 +141,20 @@ export function Cases() {
   };
   const clearFilters = () => setView({ q: "", status: "", type: "", project: "" });
 
-  if (!selectedCompanyId) return <EmptyState icon={FolderOpen} message="Select a company to view cases." />;
+  if (!selectedCompanyId) return <EmptyState icon={FolderOpen} message={uiT("messages.selectACompanyTo_f3ccfd3be3")} />;
 
   return (
     <div className="mx-auto max-w-6xl space-y-4" data-testid="case-pages">
       <CollectionToolbar ariaLabel="Case controls" search={<div className="flex min-w-0 items-center gap-3">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search aria-hidden className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input aria-label="Search cases" placeholder="Search cases…" value={query}
+          <Input aria-label={uiT("messages.searchCases_22c2a40616")} placeholder={uiT("messages.searchCases_6aa82ed7ca")} value={query}
             data-page-search-target="true" onChange={event => setFilter("q", event.target.value)} className="h-8 pl-8" />
         </div>
         <p role="status" className="whitespace-nowrap text-xs text-muted-foreground">
-          {casesWaiting ? "Loading cases…" : casesQuery.isFetching ? "Updating cases…"
+          {casesWaiting ? uiT("messages.loadingCases_ac19ccc4e3") : casesQuery.isFetching ? uiT("messages.updatingCases_1d3d0d7f34")
             : (casesQueryView.kind === "error") ? ""
-              : page > 1 && records.length > 0 ? `${offset + 1}–${offset + records.length} cases`
+              : page > 1 && records.length > 0 ? uiT("messages.cases_bca8a018df", { value0: offset + 1, value1: offset + records.length })
                 : `${records.length}${hasNext ? "+" : ""} ${records.length === 1 && !hasNext ? "case" : "cases"}`}
         </p>
       </div>} controls={<CaseListControls activeFilterCount={activeFilterCount} columns={view.columns}
@@ -158,16 +163,16 @@ export function Cases() {
         onSortChange={(field, dir) => setView({ sort: field === "updated" ? "" : field, dir: dir === "desc" ? "" : dir })}
         groupBy={view.groupBy} onGroupChange={group => setView({ group: group === "none" ? "" : group })}
         filters={<>
-        <CaseFilter label="Status" value={status} onChange={value => setFilter("status", value)} options={[
+        <CaseFilter label={uiT("common.status")} value={status} onChange={value => setFilter("status", value)} options={[
           { value: ALL, label: "All statuses" },
           ...CASE_STATUSES.map(value => ({ value, label: CASE_STATUS_LABELS[value] })),
         ]} />
-        <CaseFilter label="Type" value={type} disabled={typesQuery.isPending || (typesQueryView.kind === "error")}
+        <CaseFilter label={uiT("common.type")} value={type} disabled={typesQuery.isPending || (typesQueryView.kind === "error")}
           onChange={value => setFilter("type", value)} options={[
             { value: ALL, label: "All types" },
             ...typeOptions.map(value => ({ value, label: value })),
           ]} />
-        <CaseFilter label="Project" value={project} disabled={projectsQuery.isPending || (projectsQueryView.kind === "error")}
+        <CaseFilter label={uiT("common.project")} value={project} disabled={projectsQuery.isPending || (projectsQueryView.kind === "error")}
           onChange={value => setFilter("project", value)} options={[
             { value: ALL, label: "All projects" },
             { value: "none", label: "No project" },
@@ -176,38 +181,38 @@ export function Cases() {
               ? [{ value: project, label: "Selected project" }] : []),
           ]} />
         </>} />}
-        feedback={hasFilters ? <Button variant="ghost" size="sm" onClick={clearFilters}>Clear filters</Button> : undefined} />
+        feedback={hasFilters ? <Button variant="ghost" size="sm" onClick={clearFilters}>{uiT("common.clearFilters")}</Button> : undefined} />
 
       {(typesQueryView.kind === "error") || (projectsQueryView.kind === "error") ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
-        <p>Some case filters couldn’t be loaded.</p>
+        <p>{uiT("messages.someCaseFiltersCouldn_6704d545f9")}</p>
         <Button variant="ghost" size="sm" onClick={() => {
           if ((typesQueryView.kind === "error")) void typesQuery.refetch();
           if ((projectsQueryView.kind === "error")) void projectsQuery.refetch();
-        }}>Retry filters</Button>
+        }}>{uiT("messages.retryFilters_b3bfa71ecf")}</Button>
       </div> : null}
 
       {casesWaiting ? <div aria-hidden="true" className="space-y-2">
         {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-16 w-full rounded-none" />)}
       </div> : (casesQueryView.kind === "error") ? <div role="alert" className="flex flex-wrap items-center gap-3 py-6 text-sm">
-        <p>Cases couldn’t be loaded.</p>
-        <Button variant="outline" size="sm" onClick={() => void casesQuery.refetch()}>Try again</Button>
+        <p>{uiT("messages.casesCouldnTBe_e0d0123ff2")}</p>
+        <Button variant="outline" size="sm" onClick={() => void casesQuery.refetch()}>{uiT("common.tryAgain")}</Button>
       </div> : records.length === 0 ? (
         <EmptyState icon={hasFilters ? Search : FolderOpen}
-          message={page > 1 ? "No cases on this page" : hasFilters ? "No cases match these filters" : "No cases yet"}
-          action={page > 1 ? "First page" : hasFilters ? "Clear filters" : undefined} hideActionIcon
+          message={page > 1 ? uiT("messages.noCasesOnThis_688b6e266e") : hasFilters ? uiT("messages.noCasesMatchThese_df2192cbde") : uiT("messages.noCasesYet_709b3afd53")}
+          action={page > 1 ? uiT("common.firstPage") : hasFilters ? uiT("common.clearFilters") : undefined} hideActionIcon
           onAction={() => page > 1 ? setPage(1) : clearFilters()} />
-      ) : <section aria-label="Case list" aria-busy={casesQuery.isFetching} inert={casesQuery.isPlaceholderData} className="border-t border-border">
+      ) : <section aria-label={uiT("messages.caseList_6e5d679485")} aria-busy={casesQuery.isFetching} inert={casesQuery.isPlaceholderData} className="border-t border-border">
         {[...groups].map(([key, group]) => <div key={key}>
-          {view.groupBy !== "none" && <IssueGroupHeader label={group.label} className="border-b border-border px-3 pt-4" />}
+          {view.groupBy !== "none" && <IssueGroupHeader label={localizedLabel(group)} className="border-b border-border px-3 pt-4" />}
           {group.records.map(record => <CaseListRow key={record.id} caseData={record} columns={view.columns}
             projectName={record.projectId ? projectNames.get(record.projectId) : undefined}
             search={params.size ? `?${params}` : ""} />)}
         </div>)}
       </section>}
 
-      {page > 1 || hasNext ? <nav aria-label="Case list pages" className="flex items-center justify-end gap-2">
-        <Button variant="outline" size="sm" disabled={page === 1 || casesQuery.isFetching} onClick={() => setPage(page - 1)}>Previous</Button>
-        <Button variant="outline" size="sm" disabled={!hasNext || casesQuery.isFetching} onClick={() => setPage(page + 1)}>Next</Button>
+      {page > 1 || hasNext ? <nav aria-label={uiT("messages.caseListPages_0067e1d3e3")} className="flex items-center justify-end gap-2">
+        <Button variant="outline" size="sm" disabled={page === 1 || casesQuery.isFetching} onClick={() => setPage(page - 1)}>{uiT("common.previous")}</Button>
+        <Button variant="outline" size="sm" disabled={!hasNext || casesQuery.isFetching} onClick={() => setPage(page + 1)}>{uiT("common.next")}</Button>
       </nav> : null}
     </div>
   );

@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,13 +17,14 @@ interface FilterBarProps {
 }
 
 export function FilterBar({ filters, onRemove, onClear }: FilterBarProps) {
+  const { t: uiT } = useUiTranslation();
   if (filters.length === 0) return null;
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
       {filters.map((f) => (
         <Badge key={f.key} variant="secondary" className="gap-1 pr-1">
-          <span className="text-muted-foreground">{f.label}:</span>
+          <span className="text-muted-foreground">{localizedLabel(f)}:</span>
           <span>{f.value}</span>
           <button
             className="ml-1 rounded-full hover:bg-accent p-0.5"
@@ -31,9 +34,7 @@ export function FilterBar({ filters, onRemove, onClear }: FilterBarProps) {
           </button>
         </Badge>
       ))}
-      <Button variant="ghost" size="sm" className="text-xs h-6" onClick={onClear}>
-        Clear all
-      </Button>
+      <Button variant="ghost" size="sm" className="text-xs h-6" onClick={onClear}>{uiT("common.clearAll")}</Button>
     </div>
   );
 }

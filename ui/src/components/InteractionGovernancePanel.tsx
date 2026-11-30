@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Fragment } from "react";
 import {
   ISSUE_THREAD_INTERACTION_KINDS,
@@ -153,6 +155,7 @@ function GovernanceSelect({
   ariaLabel: string;
   mobileLabel: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const options = governanceOptions(field);
   return (
     <div className="min-w-0">
@@ -208,7 +211,7 @@ function GovernanceSelect({
                * after saving (PAP-17280).
                */}
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span>{option.label}</span>
+                <span>{localizedLabel(option)}</span>
                 <span className="text-(length:--text-micro) text-muted-foreground">
                   {option.effect}
                 </span>
@@ -239,22 +242,16 @@ export function InteractionGovernancePanel({
   isPending?: boolean;
   errorMessage?: string | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-4" data-testid="company-settings-interaction-governance-section">
-      <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        Interaction governance
-      </div>
+      <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("messages.interactionGovernance_55a23137de")}</div>
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Thread interactions are open by default:{" "}
-          <span className="font-medium text-foreground">Anyone</span> in the organization — the
-          board or any agent, including the one that asked — can respond. Narrow a kind
-          only when you need to.{" "}
-          <span className="font-medium text-foreground">Default policy</span> is the
-          audience new cards get when the requester does not ask for one;{" "}
-          <span className="font-medium text-foreground">Cap</span> narrows every request of
-          that kind and can never widen one. Tool-approval confirmations always stay{" "}
-          <span className="font-medium text-foreground">Human only</span>.
+        <p className="text-sm text-muted-foreground">{uiT("messages.threadInteractionsAreOpen_3aa2fcb4f0")}{" "}
+          <span className="font-medium text-foreground">{uiT("messages.anyone_8d486bb2d3")}</span>{" "}{uiT("messages.inTheOrganizationThe_db1cd68bce")}{" "}
+          <span className="font-medium text-foreground">{uiT("messages.defaultPolicy_8cca8b216a")}</span>{" "}{uiT("messages.isTheAudienceNew_045943523e")}{" "}
+          <span className="font-medium text-foreground">{uiT("messages.cap_1257ac0447")}</span>{" "}{uiT("messages.narrowsEveryRequestOf_e2c82b374e")}{" "}
+          <span className="font-medium text-foreground">{uiT("messages.humanOnly_de7c8fff47")}</span>.
         </p>
         {/*
          * Responsive: below `sm` the row collapses to a single column so the

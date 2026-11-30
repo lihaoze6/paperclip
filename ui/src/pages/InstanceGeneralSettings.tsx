@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PatchInstanceGeneralSettings, BackupRetentionPolicy } from "@paperclipai/shared";
@@ -23,6 +25,7 @@ import { useSignOut } from "@/hooks/useSignOut";
 const FEEDBACK_TERMS_URL = import.meta.env.VITE_FEEDBACK_TERMS_URL?.trim() || "https://paperclip.ing/tos";
 
 export function InstanceGeneralSettings({ embedded = false }: { embedded?: boolean }) {
+  const { t: uiT } = useUiTranslation();
   const { setBreadcrumbs } = useBreadcrumbs();
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
@@ -32,8 +35,8 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   useEffect(() => {
     if (embedded) return;
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "General" },
+      { label: "Settings", labelKey: "common.settings", href: "/company/settings" },
+      { label: "General", labelKey: "common.general" },
     ]);
   }, [embedded, setBreadcrumbs]);
 
@@ -64,7 +67,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   });
 
   if (generalQuery.isLoading || generalView.kind === "reconnecting" || healthQuery.isLoading) {
-    return <div className="text-sm text-muted-foreground">Loading general settings...</div>;
+    return <div className="text-sm text-muted-foreground">{uiT("messages.loadingGeneralSettings_aeef193a48")}</div>;
   }
 
   if (generalView.kind === "error") {
@@ -72,7 +75,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <QueryErrorState
         size={embedded ? "panel" : "page"}
         error={generalQuery.error}
-        action="load general settings"
+        action={uiT("messages.loadGeneralSettings_8aef150caa")}
         onRetry={generalView.retry}
         retrying={generalView.isFetching}
       />
@@ -106,11 +109,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">General</h1>
+            <h1 className="text-lg font-semibold">{uiT("common.general")}</h1>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Configure instance-wide preferences
-            {visibleTopics.length > 0 ? <> including {topicSummary}</> : null}.
+          <p className="text-sm text-muted-foreground">{uiT("messages.configureInstanceWidePreferences_38641f6ea7")}{visibleTopics.length > 0 ? <>{" "}{uiT("messages.including_031af55b18")}{" "}{topicSummary}</> : null}.
           </p>
         </div>
       ) : null}
@@ -125,7 +126,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Deployment and auth</h2>
+            <h2 className="text-sm font-semibold">{uiT("messages.deploymentAndAuth_9c658cac5c")}</h2>
             <ModeBadge
               deploymentMode={healthQuery.data?.deploymentMode}
               deploymentExposure={healthQuery.data?.deploymentExposure}
@@ -133,22 +134,22 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
           <div className="text-sm text-muted-foreground">
             {healthQuery.data?.deploymentMode === "local_trusted"
-              ? "Local trusted mode is optimized for a local operator. Browser requests run as local board context and no sign-in is required."
+              ? uiT("messages.localTrustedModeIs_d49be8c985")
               : healthQuery.data?.deploymentExposure === "public"
-                ? "Authenticated public mode requires sign-in for board access and is intended for public URLs."
-                : "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments."}
+                ? uiT("messages.authenticatedPublicModeRequires_7fbabbdad4")
+                : uiT("messages.authenticatedPrivateModeRequires_ae84d6535a")}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <StatusBox
-              label="Auth readiness"
+              label={uiT("messages.authReadiness_44d62a3b12")}
               value={healthQuery.data?.authReady ? "Ready" : "Not ready"}
             />
             <StatusBox
-              label="Bootstrap status"
+              label={uiT("messages.bootstrapStatus_7123a7d29c")}
               value={healthQuery.data?.bootstrapStatus === "bootstrap_pending" ? "Setup required" : "Ready"}
             />
             <StatusBox
-              label="Bootstrap invite"
+              label={uiT("messages.bootstrapInvite_af37c023d1")}
               value={healthQuery.data?.bootstrapInviteActive ? "Active" : "None"}
             />
           </div>
@@ -160,18 +161,14 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Censor username in logs</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Hide the username segment in home-directory paths and similar operator-visible log output. Standalone
-              username mentions outside of paths are not yet masked in the live transcript view. This is off by
-              default.
-            </p>
+            <h2 className="text-sm font-semibold">{uiT("messages.censorUsernameInLogs_3293fc7529")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{uiT("messages.hideTheUsernameSegment_0597db96e8")}</p>
           </div>
           <ToggleSwitch
             checked={censorUsernameInLogs}
             onCheckedChange={() => updateGeneralMutation.mutate({ censorUsernameInLogs: !censorUsernameInLogs })}
             disabled={updateGeneralMutation.isPending || signOutMutation.isPending}
-            aria-label="Toggle username log censoring"
+            aria-label={uiT("messages.toggleUsernameLogCensoring_91a3f218c5")}
           />
         </div>
       </section>
@@ -181,16 +178,12 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-5">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Backup retention</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Configure how long automatic database backups are retained. Backups run roughly
-              every hour and are compressed with gzip. Within the daily window all backups are
-              kept; beyond that, one backup per week and one per month are preserved.
-            </p>
+            <h2 className="text-sm font-semibold">{uiT("messages.backupRetention_2bb27baba5")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{uiT("messages.configureHowLongAutomatic_603c6e272d")}</p>
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Daily</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("common.daily")}</h3>
             <div className="flex flex-wrap gap-2">
               {DAILY_RETENTION_PRESETS.map((days) => {
                 const active = backupRetention.dailyDays === days;
@@ -211,7 +204,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                       })
                     }
                   >
-                    <div className="text-sm font-medium">{days} days</div>
+                    <div className="text-sm font-medium">{days}{" "}{uiT("messages.days_ab51004e9d")}</div>
                   </button>
                 );
               })}
@@ -219,7 +212,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Weekly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("common.weekly")}</h3>
             <div className="flex flex-wrap gap-2">
               {WEEKLY_RETENTION_PRESETS.map((weeks) => {
                 const active = backupRetention.weeklyWeeks === weeks;
@@ -249,7 +242,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monthly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{uiT("common.monthly")}</h3>
             <div className="flex flex-wrap gap-2">
               {MONTHLY_RETENTION_PRESETS.map((months) => {
                 const active = backupRetention.monthlyMonths === months;
@@ -285,27 +278,19 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">AI feedback sharing</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Control whether thumbs up and thumbs down votes can send the voted AI output to
-              Paperclip Labs. Votes are always saved locally.
-            </p>
+            <h2 className="text-sm font-semibold">{uiT("messages.aiFeedbackSharing_6925c1da72")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{uiT("messages.controlWhetherThumbsUp_60f0f7e1ee")}</p>
             {FEEDBACK_TERMS_URL ? (
               <a
                 href={FEEDBACK_TERMS_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-              >
-                Read our terms of service
-              </a>
+              >{uiT("common.readOurTermsOfService")}</a>
             ) : null}
           </div>
           {feedbackDataSharingPreference === "prompt" ? (
-            <div className="rounded-lg bg-accent/20 px-3 py-2 text-sm text-muted-foreground">
-              No default is saved yet. The next thumbs up or thumbs down choice will ask once and
-              then save the answer here.
-            </div>
+            <div className="rounded-lg bg-accent/20 px-3 py-2 text-sm text-muted-foreground">{uiT("messages.noDefaultIsSaved_c5be824192")}</div>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {[
@@ -340,7 +325,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                     })
                   }
                 >
-                  <div className="text-sm font-medium">{option.label}</div>
+                  <div className="text-sm font-medium">{localizedLabel(option)}</div>
                   <div className="text-xs text-muted-foreground">
                     {option.description}
                   </div>
@@ -348,13 +333,10 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
               );
             })}
           </div>
-          <p className="text-xs text-muted-foreground">
-            To retest the first-use prompt in local dev, remove the{" "}
-            <code>feedbackDataSharingPreference</code> key from the{" "}
-            <code>instance_settings.general</code> JSON row for this instance, or set it back to{" "}
-            <code>"prompt"</code>. Unset and <code>"prompt"</code> both mean no default has been
-            chosen yet.
-          </p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.toRetestTheFirst_f06fed6df2")}{" "}
+            <code>feedbackDataSharingPreference</code>{" "}{uiT("messages.keyFromThe_fb6361789e")}{" "}
+            <code>instance_settings.general</code>{" "}{uiT("messages.jsonRowForThis_51f2c1774a")}{" "}
+            <code>"prompt"</code>{uiT("messages.unsetAnd_18ae32c054")}{" "}<code>"prompt"</code>{" "}{uiT("messages.bothMeanNoDefault_ca6ec52b2e")}</p>
         </div>
       </section>
 
@@ -364,10 +346,8 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Sign out</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Sign out of this Paperclip instance. You will be redirected to the login page.
-            </p>
+            <h2 className="text-sm font-semibold">{uiT("common.signOut")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{uiT("messages.signOutOfThis_d4a3ea2e5b")}</p>
           </div>
           <Button
             variant="outline"
@@ -379,7 +359,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
             }}
           >
             <LogOut className="size-4" />
-            {signOutMutation.isPending ? "Signing out..." : "Sign out"}
+            {signOutMutation.isPending ? uiT("messages.signingOut_0436231679") : uiT("common.signOut")}
           </Button>
         </div>
       </section>
@@ -388,7 +368,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   );
 }
 
-function StatusBox({ label, value }: { label: string; value: string }) {
+function StatusBox({ label, value }: { label: string; labelKey?: string; value: string }) {
   return (
     <div className="space-y-1">
       <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>

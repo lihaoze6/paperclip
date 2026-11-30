@@ -48,7 +48,7 @@ async function waitForHealth(instanceId: string, expectedVersion: string | null,
     if (last.ok && (!expectedVersion || last.serverVersion === expectedVersion)) return last;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`Paperclip service did not become healthy${expectedVersion ? ` at version ${expectedVersion}` : ""}: ${last.error ?? `reported ${last.serverVersion ?? "no version"}`}`);
+  throw new Error(`Workturn service did not become healthy${expectedVersion ? ` at version ${expectedVersion}` : ""}: ${last.error ?? `reported ${last.serverVersion ?? "no version"}`}`);
 }
 
 export function resolveRestartExpectedVersion(expectedVersion: string | null | undefined): string | null {
@@ -164,7 +164,7 @@ export async function restartManagedService(input: { instanceId?: string; expect
 }
 
 export function registerServiceCommands(program: Command): void {
-  const service = program.command("service").description("Manage Paperclip as a background service");
+  const service = program.command("service").description("Manage Workturn as a background service");
   const common = (command: Command) => command.option("-i, --instance <id>", "Local instance id (default: default)").option("--json", "Print machine-readable JSON", false);
 
   common(service.command("install").description("Install and register the background service"))
@@ -177,18 +177,18 @@ export function registerServiceCommands(program: Command): void {
       if (!shim.ok) {
         throw new Error(
           `Background service not installed: ${shim.reason ?? "the managed install could not be completed"}. ` +
-            "Run `paperclipai install`, then `paperclipai service install`.",
+            "Run `workturn install`, then `workturn service install`.",
         );
       }
       if (shim.installedNow) {
-        p.log.success("Installed the managed paperclipai payload and command shim for the service.");
+        p.log.success("Installed the managed Workturn payload and command shim for the service.");
       }
       const result = await manager.install({ startNow: opts.startNow, startOnLogin: opts.startOnLogin });
       let lingerEnabled = false;
       if (manager.enableLinger) {
         let consent = opts.enableLinger === true;
         if (!consent && process.stdin.isTTY && process.stdout.isTTY) {
-          consent = await p.confirm({ message: "Allow Paperclip to run without an active login session? This runs 'loginctl enable-linger' for your user and may request system authorization.", initialValue: false }) === true;
+          consent = await p.confirm({ message: "Allow Workturn to run without an active login session? This runs 'loginctl enable-linger' for your user and may request system authorization.", initialValue: false }) === true;
         }
         if (consent) { await manager.enableLinger(); lingerEnabled = true; }
       }

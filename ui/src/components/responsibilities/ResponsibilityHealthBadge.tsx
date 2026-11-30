@@ -3,6 +3,7 @@ import type { ResponsibilityHealth } from "@paperclipai/shared";
 import { Clock } from "lucide-react";
 import { RESPONSIBILITY_HEALTH_LABEL, RESPONSIBILITY_HEALTH_STATUS_VAR } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/i18n";
 
 /** Points the shared `.status-chip` / `.status-fill` recipes at a status hue. */
 export function healthStatusStyle(health: ResponsibilityHealth): CSSProperties {
@@ -27,6 +28,7 @@ export function ResponsibilityHealthBadge({
   label?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <span
       className={cn(
@@ -34,10 +36,10 @@ export function ResponsibilityHealthBadge({
         className,
       )}
       style={healthStatusStyle(health)}
-      title={overridden ? "Set by hand" : undefined}
+      title={overridden ? t("messages.setByHand_3e967b0a89") : undefined}
     >
       {label ?? RESPONSIBILITY_HEALTH_LABEL[health]}
-      {overridden ? <span className="sr-only"> (set by hand)</span> : null}
+      {overridden ? <span className="sr-only"> {t("messages.setByHand_511941aa47")}</span> : null}
     </span>
   );
 }

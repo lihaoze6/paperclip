@@ -39,6 +39,9 @@ import type { Agent, CompactIssue, Issue, IssueSummary } from "@paperclipai/shar
 import { PluginSlotOutlet } from "@/plugins/slots";
 import { SmokeLabDashboardCard } from "../components/SmokeLabDashboardCard";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
+import { pluralSuffix } from "@/i18n";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const DASHBOARD_ACTIVITY_LIMIT = 10;
 const DASHBOARD_RECENT_TASK_LIMIT = 10;
@@ -97,6 +100,7 @@ export function derivePausedAgentBanner(agents: Agent[] | undefined): PausedAgen
 }
 
 export function Dashboard() {
+  const { t: uiT } = useUiTranslation();
   const designSandbox = useDesignSandbox();
   const { selectedCompanyId, companies } = useCompany();
   const { openOnboarding } = useDialogActions();
@@ -145,7 +149,7 @@ export function Dashboard() {
   useAgentlessOnboardingAutoOpen();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Dashboard" }]);
+    setBreadcrumbs([{ label: "Dashboard", labelKey: "common.dashboard" }]);
   }, [setBreadcrumbs]);
 
   const dashboardQueryKey = queryKeys.dashboard(selectedCompanyId!);
@@ -299,14 +303,14 @@ export function Dashboard() {
       return (
         <EmptyState
           icon={LayoutDashboard}
-          message="Welcome to Paperclip. Set up your first organization and agent to get started."
-          action="Get Started"
+          message={uiT("messages.welcomeToPaperclipSet_f0d4dd07ee")}
+          action={uiT("messages.getStarted_983f311018")}
           onAction={openOnboarding}
         />
       );
     }
     return (
-      <EmptyState icon={LayoutDashboard} message="Create or select an organization to view the dashboard." />
+      <EmptyState icon={LayoutDashboard} message={uiT("messages.createOrSelectAn_ae638c1490")} />
     );
   }
 
@@ -320,7 +324,7 @@ export function Dashboard() {
       <QueryErrorState
         size="page"
         error={dashboardView.error}
-        action="load the dashboard"
+        action={uiT("messages.loadTheDashboard_4315ce7189")}
         onRetry={dashboardView.retry}
         retrying={dashboardView.isFetching}
       />
@@ -341,7 +345,7 @@ export function Dashboard() {
         <InlineBanner
           tone="warning"
           icon={PauseCircle}
-          title={`${pausedImportedCount} imported agent${pausedImportedCount === 1 ? " is" : "s are"} paused and will not run.`}
+          title={uiT("messages.importedAgentPausedAnd_3e198c1bd5", { value0: pausedImportedCount, value1: pausedImportedCount === 1 ? " is" : "s are" })}
           actions={
             <Button
               size="sm"
@@ -349,41 +353,33 @@ export function Dashboard() {
               disabled={resumeImportedAgents.isPending}
               data-testid="dashboard-resume-imported-agents"
             >
-              {resumeImportedAgents.isPending ? "Resuming…" : "Resume all"}
+              {resumeImportedAgents.isPending ? uiT("messages.resuming_c494e3ca3e") : uiT("messages.resumeAll_43e673c550")}
             </Button>
           }
-        >
-          Agents from an organization import arrive paused as a safety default. Resume them so assigned tasks can start.
-        </InlineBanner>
+        >{uiT("messages.agentsFromAnOrganization_c23636748a")}</InlineBanner>
       ) : pausedBanner?.kind === "all-paused" ? (
         <InlineBanner
           tone="warning"
           icon={PauseCircle}
-          title="All agents in this organization are paused — nothing will run."
+          title={uiT("messages.allAgentsInThis_b048943699")}
           actions={
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/agents">Review agents</Link>
+              <Link to="/agents">{uiT("messages.reviewAgents_13c1e3e0b6")}</Link>
             </Button>
           }
-        >
-          Resume at least one agent to let assigned tasks start.
-        </InlineBanner>
+        >{uiT("messages.resumeAtLeastOne_e3f2dc7d36")}</InlineBanner>
       ) : null}
 
       {hasNoAgents && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/25 dark:bg-amber-950/60">
           <div className="flex items-center gap-2.5">
             <Bot className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <p className="text-sm text-amber-900 dark:text-amber-100">
-              You have no agents.
-            </p>
+            <p className="text-sm text-amber-900 dark:text-amber-100">{uiT("messages.youHaveNoAgents_6461ce7cef")}</p>
           </div>
           <button
             onClick={() => openOnboarding({ initialStep: 3, companyId: selectedCompanyId! })}
             className="text-sm font-medium text-amber-700 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-100 underline underline-offset-2 shrink-0"
-          >
-            Create one here
-          </button>
+          >{uiT("messages.createOneHere_8c89c0c5dc")}</button>
         </div>
       )}
 
@@ -397,16 +393,13 @@ export function Dashboard() {
                 <PauseCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-300" />
                 <div>
                   <p className="text-sm font-medium text-red-950 dark:text-red-50">
-                    {data.budgets.activeIncidents} active budget incident{data.budgets.activeIncidents === 1 ? "" : "s"}
+                    {data.budgets.activeIncidents}{" "}{uiT("messages.activeBudgetIncident_19b83b8535")}{pluralSuffix(data.budgets.activeIncidents)}
                   </p>
                   <p className="text-xs text-red-900/70 dark:text-red-100/70">
-                    {data.budgets.pausedAgents} agents paused · {data.budgets.pausedProjects} projects paused · {data.budgets.pendingApprovals} pending budget approvals
-                  </p>
+                    {data.budgets.pausedAgents}{" "}{uiT("messages.agentsPaused_35a76b8e35")}{" "}{data.budgets.pausedProjects}{" "}{uiT("messages.projectsPaused_1b28559ceb")}{" "}{data.budgets.pendingApprovals}{" "}{uiT("messages.pendingBudgetApprovals_5282dc486d")}</p>
                 </div>
               </div>
-              <Link to="/costs" className="text-sm underline underline-offset-2 text-red-900 dark:text-red-100">
-                Open budgets
-              </Link>
+              <Link to="/costs" className="text-sm underline underline-offset-2 text-red-900 dark:text-red-100">{uiT("messages.openBudgets_f5376c2582")}</Link>
             </div>
           ) : null}
 
@@ -415,40 +408,38 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={Bot}
               value={data.agents.active + data.agents.running + data.agents.paused + data.agents.error}
-              label="Agents Enabled"
+              label={uiT("messages.agentsEnabled_868836bd07")}
               to="/agents"
               description={
                 <span>
-                  {data.agents.running} running{", "}
-                  {data.agents.paused} paused{", "}
-                  {data.agents.error} errors
-                </span>
+                  {data.agents.running}{" "}{uiT("messages.running_c071cf5f5e")}{", "}
+                  {data.agents.paused}{" "}{uiT("messages.paused_a7a9dc5bcf")}{", "}
+                  {data.agents.error}{" "}{uiT("messages.errors_be4bd56772")}</span>
               }
             />
             <MetricCard
               appearance={designSandbox ? "card" : "plain"}
               icon={CircleDot}
               value={data.tasks.inProgress}
-              label="Tasks In Progress"
+              label={uiT("messages.tasksInProgress_63bf7d3420")}
               to="/issues"
               description={
                 <span>
-                  {data.tasks.open} open{", "}
-                  {data.tasks.blocked} blocked
-                </span>
+                  {data.tasks.open}{" "}{uiT("messages.open_2348f99874")}{", "}
+                  {data.tasks.blocked}{" "}{uiT("messages.blocked_6973dddd3e")}</span>
               }
             />
             <MetricCard
               appearance={designSandbox ? "card" : "plain"}
               icon={DollarSign}
               value={formatCents(data.costs.monthSpendCents)}
-              label="Month Spend"
+              label={uiT("messages.monthSpend_b10177a40c")}
               to="/costs"
               description={
                 <span>
                   {data.costs.monthBudgetCents > 0
-                    ? `${data.costs.monthUtilizationPercent}% of ${formatCents(data.costs.monthBudgetCents)} budget`
-                    : "Unlimited budget"}
+                    ? uiT("messages.ofBudget_bb3f60a3ed", { value0: data.costs.monthUtilizationPercent, value1: formatCents(data.costs.monthBudgetCents) })
+                    : uiT("messages.unlimitedBudget_3c7719943f")}
                 </span>
               }
             />
@@ -456,13 +447,13 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={ShieldCheck}
               value={data.pendingApprovals + data.budgets.pendingApprovals}
-              label="Pending Approvals"
+              label={uiT("messages.pendingApprovals_495aae9026")}
               to="/approvals"
               description={
                 <span>
                   {data.budgets.pendingApprovals > 0
-                    ? `${data.budgets.pendingApprovals} budget overrides awaiting board review`
-                    : "Awaiting board review"}
+                    ? uiT("messages.budgetOverridesAwaitingBoard_1c5af40d1f", { value0: data.budgets.pendingApprovals })
+                    : uiT("messages.awaitingBoardReview_19d0be454c")}
                 </span>
               }
             />
@@ -471,19 +462,19 @@ export function Dashboard() {
           <SmokeLabDashboardCard companyId={selectedCompanyId!} />
 
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", SHOW_TASK_PRIORITY_UI ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
-            <ChartCard title="Run Activity" subtitle="Last 14 days">
+            <ChartCard title={uiT("messages.runActivity_fe11724808")} subtitle={uiT("messages.lastDays_d9f1e16176")}>
               <RunActivityChart activity={data.runActivity} />
             </ChartCard>
             {/* PAP-411: "Tasks by Priority" chart hidden behind SHOW_TASK_PRIORITY_UI. */}
             {SHOW_TASK_PRIORITY_UI && (
-              <ChartCard title="Tasks by Priority" subtitle="Last 14 days">
+              <ChartCard title={uiT("messages.tasksByPriority_19d3129acc")} subtitle={uiT("messages.lastDays_d9f1e16176")}>
                 <PriorityChart issues={issues ?? []} />
               </ChartCard>
             )}
-            <ChartCard title="Tasks by Status" subtitle="Last 14 days">
+            <ChartCard title={uiT("messages.tasksByStatus_4b4be15a42")} subtitle={uiT("messages.lastDays_d9f1e16176")}>
               <IssueStatusChart issues={issues ?? []} />
             </ChartCard>
-            <ChartCard title="Success Rate" subtitle="Last 14 days">
+            <ChartCard title={uiT("messages.successRate_5068c6c343")} subtitle={uiT("messages.lastDays_d9f1e16176")}>
               <SuccessRateChart activity={data.runActivity} />
             </ChartCard>
           </div>
@@ -500,9 +491,7 @@ export function Dashboard() {
             {/* Recent Activity */}
             {recentActivity.length > 0 && (
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                  Recent Activity
-                </h3>
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{uiT("messages.recentActivity_9ef7d438ce")}</h3>
                 <Card className="@container block py-0 divide-y divide-border overflow-hidden">
                   {designSandbox ? <ActivityList events={recentActivity} agentMap={agentMap} userProfileMap={userProfileMap} entityNameMap={entityNameMap} entityTitleMap={entityTitleMap} rowClassName={event => animatedActivityIds.has(event.id) ? "activity-row-enter" : undefined} /> : recentActivity.map((event) => (
                     <ActivityRow
@@ -521,12 +510,10 @@ export function Dashboard() {
 
             {/* Recent Tasks */}
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Recent Tasks
-              </h3>
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{uiT("common.recentTasks_49a027")}</h3>
               {recentIssues.length === 0 ? (
                 <Card className="block p-4">
-                  <p className="text-sm text-muted-foreground">No tasks yet.</p>
+                  <p className="text-sm text-muted-foreground">{uiT("common.noTasksYet_5a8894")}</p>
                 </Card>
               ) : (
                 designSandbox ? <Card className="block overflow-hidden py-0">

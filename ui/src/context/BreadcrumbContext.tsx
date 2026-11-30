@@ -1,7 +1,10 @@
+import { t, useTranslation } from "@/i18n";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
 
 export interface Breadcrumb {
   label: string;
+  /** Translation key for source-owned chrome; entity names retain their original label. */
+  labelKey?: string;
   href?: string;
   /** Optional handler for preserving local work before navigating. */
   onClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -57,6 +60,7 @@ function breadcrumbsEqual(left: Breadcrumb[], right: Breadcrumb[]) {
   for (let index = 0; index < left.length; index += 1) {
     if (
       left[index]?.label !== right[index]?.label
+      || left[index]?.labelKey !== right[index]?.labelKey
       || left[index]?.onClick !== right[index]?.onClick
       || left[index]?.href !== right[index]?.href
       || left[index]?.identifier !== right[index]?.identifier
@@ -70,16 +74,22 @@ function breadcrumbsEqual(left: Breadcrumb[], right: Breadcrumb[]) {
   return true;
 }
 
+export function breadcrumbLabel(breadcrumb: Breadcrumb): string {
+  return breadcrumb.labelKey ? t(breadcrumb.labelKey, { defaultValue: breadcrumb.label }) : breadcrumb.label;
+}
+
 export function buildDocumentTitle(breadcrumbs: Breadcrumb[], companyName?: string | null) {
   const pageParts = breadcrumbs.length === 0
     ? []
-    : [...breadcrumbs].reverse().map((breadcrumb) => breadcrumb.label);
+    : [...breadcrumbs].reverse().map(breadcrumbLabel);
   const companyPart = companyName?.trim() ? [companyName.trim()] : [];
-  const parts = [...pageParts, ...companyPart, "Paperclip"];
+  const parts = [...pageParts, ...companyPart, "Workturn"];
   return parts.join(" • ");
 }
 
 export function BreadcrumbProvider({ children, companyName }: BreadcrumbProviderProps) {
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage;
   const [breadcrumbs, setBreadcrumbsState] = useState<Breadcrumb[]>([]);
   const [breadcrumbToolbar, setBreadcrumbToolbarState] = useState<ReactNode | null>(null);
   const [breadcrumbPanelControl, setBreadcrumbPanelControlState] =
@@ -104,7 +114,7 @@ export function BreadcrumbProvider({ children, companyName }: BreadcrumbProvider
 
   useEffect(() => {
     document.title = buildDocumentTitle(breadcrumbs, companyName);
-  }, [breadcrumbs, companyName]);
+  }, [breadcrumbs, companyName, language]);
 
   return (
     <BreadcrumbContext.Provider

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type BrowserUseControl, type TaskBrowser } from "@paperclipai/shared";
@@ -25,6 +26,7 @@ export function TaskBrowserPanel({
   active?: boolean;
   onOpenActiveBrowser?: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const cache = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
@@ -187,7 +189,7 @@ export function TaskBrowserPanel({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto p-6">
           <QueryErrorState
             error={viewerError}
-            action="connect to the live browser view"
+            action={uiT("messages.connectToTheLive_12265cb929")}
             onRetry={viewer.view.retry}
             retrying={viewer.view.isFetching}
             className="max-w-sm"
@@ -198,7 +200,7 @@ export function TaskBrowserPanel({
           <iframe
             ref={frameRef}
             key={refresh}
-            title="Live Browser Use browser"
+            title={uiT("messages.liveBrowserUseBrowser_2c93ae8a4e")}
             src={url}
             onLoad={() => setViewerLoad("loaded")}
             referrerPolicy="no-referrer"
@@ -216,24 +218,17 @@ export function TaskBrowserPanel({
                     className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
                     aria-hidden="true"
                   />
-                  <p className="text-sm">Connecting to browser…</p>
+                  <p className="text-sm">{uiT("messages.connectingToBrowser_7b883983a2")}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-medium">
-                    The live view did not load
-                  </p>
-                  <p className="max-w-sm text-sm text-muted-foreground">
-                    Reconnect the view or open this task in another browser. The
-                    remote browser is still running.
-                  </p>
+                  <p className="text-sm font-medium">{uiT("messages.theLiveViewDid_02bd7771c8")}</p>
+                  <p className="max-w-sm text-sm text-muted-foreground">{uiT("messages.reconnectTheViewOr_f6e862cac7")}</p>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={reconnect}
-                  >
-                    Reconnect view
-                  </Button>
+                  >{uiT("messages.reconnectView_96216c2c26")}</Button>
                 </>
               )}
             </div>
@@ -261,21 +256,19 @@ export function TaskBrowserPanel({
               {message ??
                 (browser?.status === "closed"
                   ? onOpenActiveBrowser
-                    ? "Another browser is still open on this task."
-                    : "Send a task message to ask the agent to open another browser."
+                    ? uiT("messages.anotherBrowserIsStill_73bd130433")
+                    : uiT("messages.sendATaskMessage_0385e64c77")
                   : browser?.status === "starting"
-                    ? "The live view will appear here when it is ready."
+                    ? uiT("messages.theLiveViewWill_6b4a34e365")
                     : browser?.status === "stopping"
-                      ? "Waiting for Browser Use to confirm shutdown."
+                      ? uiT("messages.waitingForBrowserUse_5ecf99796c")
                       : !viewable
-                        ? "Ask the agent to browse a website in a task message."
+                        ? uiT("messages.askTheAgentTo_c87f7bdf75")
                         : null)}
             </p>
           </div>
           {browser?.status === "closed" && !accessError && onOpenActiveBrowser && (
-            <Button variant="outline" size="sm" onClick={onOpenActiveBrowser}>
-              Open active browser
-            </Button>
+            <Button variant="outline" size="sm" onClick={onOpenActiveBrowser}>{uiT("messages.openActiveBrowser_9ed9ca4891")}</Button>
           )}
         </div>
       )}
@@ -288,10 +281,7 @@ export function TaskBrowserPanel({
         </p>
       )}
       {viewable && presenceError && (
-        <p role="alert" className="px-3 py-2 text-xs text-destructive">
-          Could not keep this browser open. Check your connection before the
-          timer runs out.
-        </p>
+        <p role="alert" className="px-3 py-2 text-xs text-destructive">{uiT("messages.couldNotKeepThis_3cf45333e7")}</p>
       )}
       {viewable && viewport.error && (
         <p role="alert" className="px-3 py-2 text-xs text-destructive">

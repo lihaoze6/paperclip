@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import { cn } from "@/lib/utils";
 import { getOutputFileGlyph, type OutputFileTone } from "@/lib/issue-output";
 
@@ -18,6 +20,7 @@ interface OutputFileTileProps {
 
 /** Square file-type tile showing a short MIME-derived label, colorised by tone. */
 export function OutputFileTile({ contentType, className, sizeClassName = "h-8 w-8" }: OutputFileTileProps) {
+  const { t: uiT } = useUiTranslation();
   const glyph = getOutputFileGlyph(contentType);
   return (
     <span
@@ -29,7 +32,7 @@ export function OutputFileTile({ contentType, className, sizeClassName = "h-8 w-
       )}
       aria-hidden="true"
     >
-      {glyph.label}
+      {localizedLabel(glyph)}
     </span>
   );
 }

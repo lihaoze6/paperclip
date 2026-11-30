@@ -1,3 +1,6 @@
+import { pluralSuffix } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Loader2, RefreshCw, Search, TriangleAlert, X } from "lucide-react";
@@ -200,10 +203,10 @@ function validateDraftRow(
 
   for (const existingSecret of existing) {
     if (existingSecret.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "A Paperclip secret already uses this name." };
+      return { field: "name", message: "A Workturn secret already uses this name." };
     }
     if (existingSecret.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "A Paperclip secret already uses this key." };
+      return { field: "key", message: "A Workturn secret already uses this key." };
     }
   }
 
@@ -260,6 +263,7 @@ export function ImportFromVaultDialog({
   onImportComplete,
   onManageVaults,
 }: ImportFromVaultDialogProps) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const toast = useToastActions();
   const awsVaults = useMemo(() => awsVaultOptions(providerConfigs), [providerConfigs]);
@@ -425,7 +429,7 @@ export function ImportFromVaultDialog({
       onImportComplete?.(result);
       if (result.errorCount === draftList.length && result.errorCount > 0) {
         toast.pushToast({
-          title: "Import failed",
+          title: "Import failed", titleKey: "messages.importFailed_0a26f41abd",
           body: `No secrets were imported from ${vaultName}.`,
           tone: "error",
         });
@@ -439,7 +443,7 @@ export function ImportFromVaultDialog({
     },
     onError: (error) => {
       toast.pushToast({
-        title: "Import failed",
+        title: "Import failed", titleKey: "messages.importFailed_0a26f41abd",
         body: readableErrorMessage(error),
         tone: "error",
       });
@@ -561,7 +565,7 @@ export function ImportFromVaultDialog({
     if (importMutation.isPending) return;
     if (!force && step !== "result" && selection.size > 0 && !importResult) {
       const ok = window.confirm(
-        `Discard ${selection.size} pending import${selection.size === 1 ? "" : "s"}?`,
+        `Discard ${selection.size} pending import${pluralSuffix(selection.size)}?`,
       );
       if (!ok) return;
     }
@@ -794,6 +798,7 @@ interface SelectStepProps {
 }
 
 function SelectStep(props: SelectStepProps) {
+  const { t: uiT } = useUiTranslation();
   const {
     eligible,
     hasOtherVaults,
@@ -905,7 +910,7 @@ function SelectStep(props: SelectStepProps) {
             className={linkClass}
             onClick={() => onShowOnlySelectedChange(!showOnlySelected)}
           >
-            {showOnlySelected ? "Show all" : "Show selected"}
+            {showOnlySelected ? uiT("common.showAll") : uiT("messages.showSelected_dbe29d57cd")}
           </button>
         </p>
       )}

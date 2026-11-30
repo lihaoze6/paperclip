@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "@/lib/router";
 import { ChevronRight } from "lucide-react";
@@ -32,6 +34,7 @@ export type SidebarSectionMenuAction =
   | { type: "separator" };
 
 export type SidebarSectionRadioChoice = {
+  labelKey?: string;
   label: string;
   value: string;
 };
@@ -68,6 +71,7 @@ function SidebarSectionHeader({
   label,
   menu,
 }: Pick<SidebarSectionProps, "collapsible" | "headerAction" | "label" | "menu">) {
+  const { t: uiT } = useUiTranslation();
   const { isMobile } = useSidebar();
   const [menuOpen, setMenuOpen] = useState(false);
   const hasMenu = Boolean(
@@ -101,7 +105,7 @@ function SidebarSectionHeader({
             "hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             menuOpen && "bg-accent/50",
           )}
-          aria-label={menu?.ariaLabel ?? `${label} actions`}
+          aria-label={menu?.ariaLabel ?? uiT("messages.actions_803519e168", { value0: label })}
         >
           {headerContent}
         </button>
@@ -115,7 +119,7 @@ function SidebarSectionHeader({
           const content = (
             <>
               {Icon ? <Icon className="size-4" /> : null}
-              <span>{action.label}</span>
+              <span>{localizedLabel(action)}</span>
             </>
           );
           if (action.href) {
@@ -139,7 +143,7 @@ function SidebarSectionHeader({
           >
             {menu.radioChoices.map((choice) => (
               <DropdownMenuRadioItem key={choice.value} value={choice.value}>
-                {choice.label}
+                {localizedLabel(choice)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
@@ -159,7 +163,7 @@ function SidebarSectionHeader({
               type="button"
               data-slot="icon-button"
               className="absolute -left-4 flex h-5 w-5 items-center justify-center rounded-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-              aria-label={collapsible.open ? `Collapse ${label}` : `Expand ${label}`}
+              aria-label={collapsible.open ? uiT("messages.collapse_c0f2a2e9c4", { value0: label }) : uiT("messages.expand_604a2b8d30", { value0: label })}
             >
               <ChevronRight className={caretClassName} aria-hidden="true" />
             </button>

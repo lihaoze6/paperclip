@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { CostByAgent } from "@paperclipai/shared";
 import { Badge } from "./ui/badge";
 
@@ -6,15 +7,16 @@ export function CostEstimateLabel({
   eventCount,
   estimatedEventCount,
 }: Partial<Pick<CostByAgent, "eventCount" | "estimatedEventCount">>) {
+  const { t: uiT } = useUiTranslation();
   if (!estimatedEventCount) return null;
   const allEstimated = estimatedEventCount === eventCount;
   return (
     <Badge
       variant="outline"
       className="font-normal text-muted-foreground"
-      title={`${estimatedEventCount} estimated ${estimatedEventCount === 1 ? "charge" : "charges"}. Calculated from token usage and published rates; provider bills may differ.`}
+      title={uiT("messages.estimatedCalculatedFromToken_5c4721c5fd", { value0: estimatedEventCount, value1: estimatedEventCount === 1 ? "charge" : "charges" })}
     >
-      {allEstimated ? "Estimated" : "Partially estimated"}
+      {allEstimated ? uiT("messages.estimated_b774599a9c") : uiT("messages.partiallyEstimated_4178459d7e")}
     </Badge>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Issue, RoutineDetail as RoutineDetailType, RoutineTrigger } from "@paperclipai/shared";
@@ -76,6 +77,7 @@ function withCurrent<T extends { id: string }>(options: readonly T[], all: reado
 }
 
 function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; routineId: string; view: RoutineView }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pushToast } = useToastActions();
@@ -216,7 +218,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
         ...(data?.executionWorkspaceSettings !== undefined ? { executionWorkspaceSettings: data.executionWorkspaceSettings } : {}),
       }),
     onSuccess: async () => {
-      pushToast({ title: "Routine run started", tone: "success" });
+      pushToast({ title: "Routine run started", titleKey: "messages.routineRunStarted_89f08da150", tone: "success" });
       setRunOpen(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: routineHistoryQueryKey(companyId, routineId) }),
@@ -482,7 +484,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
       <QueryErrorState
         size="page"
         error={routineView.error}
-        action="load this routine"
+        action={uiT("messages.loadThisRoutine_5f7eec55ae")}
         onRetry={routineView.retry}
         retrying={routineView.isFetching}
       />

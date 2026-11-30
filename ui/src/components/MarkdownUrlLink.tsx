@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { cloneElement, isValidElement, type CSSProperties, type ReactNode } from "react";
 import { CircleDot, ExternalLink, GitPullRequest } from "lucide-react";
 import { GithubIcon } from "./icons/github-icon";
@@ -51,6 +52,7 @@ export function MarkdownUrlLink({ href, children, title, style, knownState, exte
   knownState?: LinkPreviewState;
   externalStatus?: { category: string; liveness: string; ariaLabel: string };
 }) {
+  const { t: uiT } = useUiTranslation();
   const github = parseGitHubLink(href);
   const external = isExternalHttpUrl(href);
   const Icon = github?.kind === "pull_request" ? GitPullRequest : github?.kind === "issue" ? CircleDot : GithubIcon;

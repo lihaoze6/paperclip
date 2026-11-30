@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronsUpDown, PanelLeftOpen, Plus, Search, Users, X } from "lucide-react";
 import { SortablePinnedList, SortablePinnedRow } from "./PinnedNavigationList";
@@ -9,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link, useNavigate } from "@/lib/router";
 import { agentRouteRef, cn } from "@/lib/utils";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 export interface AgentConversationSidebarProps {
   agents: Agent[];
@@ -43,6 +46,7 @@ const contactRowClassName = "agent-pin-row agent-contact-pin-row group/agent-pin
 
 /** Searchable navigation for one conversation per agent. */
 export function AgentConversationSidebar({ agents, compact = false, mobileSwitcher = false, existingChatAgentIds, availableAgents = agents, activeId, activeAgent: providedActiveAgent, previews = {}, unreadAgentIds = [], unreadMessageCounts, loading = false, error, onRetry, initialSearch = "", onSelect, onBrowse, onAddChat, historyLoading, historyError, onRetryHistory, onCreateAgent, renderAgentAction, pinnedAgentIds = NO_PINNED_AGENTS, onReorderPins }: AgentConversationSidebarProps) {
+  const { t: uiT } = useWorkturnTranslation();
   const navigate = useNavigate();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState(initialSearch);
@@ -139,29 +143,29 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
     searchRef.current?.focus();
   }
   return <aside aria-labelledby={headingId} className="flex h-full min-h-0 flex-col border-r border-border bg-background">
-    <h2 id={headingId} className="sr-only">Chat contacts</h2>
+    <h2 id={headingId} className="sr-only">{uiT("messages.chatContacts_e2204222d8")}</h2>
     <div className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-5">
       <div className="relative min-w-0 flex-1">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input ref={searchRef} aria-label="Search chats" placeholder="Search chats" value={search} onChange={event => setSearch(event.target.value)}
+        <Input ref={searchRef} aria-label={uiT("messages.searchChats_02a39c4adc")} placeholder={uiT("messages.searchChats_02a39c4adc")} value={search} onChange={event => setSearch(event.target.value)}
           onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setSearch(""); } }}
           className="h-9 pl-8 pr-8 text-xs md:text-xs" />
-        {search && <Button variant="ghost" size="icon-xs" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2" onClick={focusSearch}><X className="size-3" /></Button>}
+        {search && <Button variant="ghost" size="icon-xs" aria-label={uiT("common.clearSearch")} className="absolute right-1 top-1/2 -translate-y-1/2" onClick={focusSearch}><X className="size-3" /></Button>}
       </div>
     </div>
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 scrollbar-auto-hide">
-      <span role="status" className="sr-only">{loading ? "Loading agents" : `${visible.length} ${visible.length === 1 ? "agent" : "agents"}`}</span>
-      {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">Loading chat history…</p>}
+      <span role="status" className="sr-only">{loading ? uiT("messages.loadingAgents_1190fd9667") : `${visible.length} ${visible.length === 1 ? "agent" : "agents"}`}</span>
+      {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">{uiT("messages.loadingChatHistory_d0422b42db")}</p>}
       {historyError && <div role="alert" className="flex flex-col items-start gap-2 px-2 py-3">
-        <p className="text-xs text-muted-foreground">Some chat history couldn’t load.</p>
-        <Button variant="outline" size="sm" onClick={onRetryHistory}>Retry chat history</Button>
+        <p className="text-xs text-muted-foreground">{uiT("messages.someChatHistoryCouldn_d53de485f0")}</p>
+        <Button variant="outline" size="sm" onClick={onRetryHistory}>{uiT("messages.retryChatHistory_f9a9325590")}</Button>
       </div>}
-      {error ? <div role="alert" className="flex flex-col items-start gap-2 px-2 py-6"><p className="text-sm">Couldn’t load your chats.</p><Button variant="outline" size="sm" onClick={onRetry}>Try again</Button></div> : loading ? <div aria-hidden="true" className="flex flex-col gap-1">
+      {error ? <div role="alert" className="flex flex-col items-start gap-2 px-2 py-6"><p className="text-sm">{uiT("messages.couldnTLoadYour_e0527baccd")}</p><Button variant="outline" size="sm" onClick={onRetry}>{uiT("common.tryAgain")}</Button></div> : loading ? <div aria-hidden="true" className="flex flex-col gap-1">
         {[0, 1, 2, 3].map(index => <div key={index} className="flex items-center gap-3 rounded-md px-2 py-3 motion-safe:animate-pulse">
           <div className="size-8 shrink-0 rounded-lg bg-muted" />
           <div className="flex flex-1 flex-col gap-2"><div className="h-3 w-2/3 rounded-sm bg-muted" /><div className="h-2 w-full rounded-sm bg-muted" /></div>
         </div>)}
-      </div> : visible.length ? <nav aria-label="Agent conversations" className="flex flex-col gap-1">
+      </div> : visible.length ? <nav aria-label={uiT("messages.agentConversations_d0c27207bc")} className="flex flex-col gap-1">
         <SortablePinnedList keys={visiblePinnedIds} onReorder={onReorderPins}>
         {visible.map(agent => {
           const unreadCount = unreadMessageCounts?.get(agent.id) ?? 0;
@@ -175,10 +179,10 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
           <AgentAvatar agent={agent} size={40} />
           <span className="agent-pin-text flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-sm font-medium">{agent.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? "Terminated" : agent.title ?? agent.role}</span>
+            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? uiT("common.terminated") : agent.title ?? agent.role}</span>
           </span>
-          {unreadCount > 0 ? <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>
-            : unreadIds.has(agent.id) && <span role="img" aria-label={`Unread messages from ${agent.name}`} className="size-2 shrink-0 rounded-full bg-primary" />}
+          {unreadCount > 0 ? <Badge variant="ghost" aria-label={uiT("messages.unreadFrom_dd495d888e", { value0: unreadCount, value1: unreadCount === 1 ? "message" : "messages", value2: agent.name })} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>
+            : unreadIds.has(agent.id) && <span role="img" aria-label={uiT("messages.unreadMessagesFrom_9755c8f5da", { value0: agent.name })} className="size-2 shrink-0 rounded-full bg-primary" />}
         </Link>{renderAgentAction?.(agent)}</>;
           return <SortablePinnedRow key={agent.id} id={agent.id} label={agent.name} disabled={!canReorder} className={contactRowClassName}
             data-selected={activeId === agent.id || undefined} data-has-unread={hasUnread || undefined}
@@ -186,21 +190,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
         })}
         </SortablePinnedList>
       </nav> : !agents.length && (historyLoading || historyError) ? null : <div className="flex flex-col items-start gap-2 px-2 py-6">
-        <p className="text-sm font-medium">{agents.length ? "No agents found" : "No chats yet"}</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? "Try another name or role." : "Choose an agent to start a conversation."}</p>
-        {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>Choose an agent</Button>}
-        {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>Clear search</Button>}
+        <p className="text-sm font-medium">{agents.length ? uiT("messages.noAgentsFound_0661615149") : uiT("messages.noChatsYet_269208e485")}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? uiT("messages.tryAnotherNameOr_ec1f4d9dde") : uiT("messages.chooseAnAgentTo_5503a35b06")}</p>
+        {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>{uiT("common.chooseAnAgent")}</Button>}
+        {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>{uiT("common.clearSearch")}</Button>}
       </div>}
       {onCreateAgent && !loading && !error && <button type="button" onClick={onCreateAgent}
         className="flex min-w-0 items-center gap-3 rounded-md px-2.5 py-3 text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center"><span className="agent-contact-create flex size-8 items-center justify-center bg-muted"><Plus className="size-5 text-foreground" /></span></span>
-        <span className="text-sm font-medium">Create a new agent</span>
+        <span className="text-sm font-medium">{uiT("messages.createANewAgent_fe7aef650e")}</span>
       </button>}
     </div>
     {onBrowse && <div className="shrink-0 px-3 py-4">
       <Button variant="ghost" size="sm" className="w-full justify-start gap-2 px-2 text-muted-foreground" onClick={onBrowse}>
-        <Users className="size-4" />Browse all agents
-      </Button>
+        <Users className="size-4" />{uiT("messages.browseAllAgents_74cf481fa3")}</Button>
     </div>}
     {picker}
   </aside>;

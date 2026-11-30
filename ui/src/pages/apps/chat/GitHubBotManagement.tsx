@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
@@ -58,6 +59,7 @@ export function GitHubRepositoryAccess({
   onChange: (id: string, enabled: boolean) => void;
   onToggleAll: (enabled: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const client = useQueryClient();
   const [search, setSearch] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -86,54 +88,46 @@ export function GitHubRepositoryAccess({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">Repositories</h2>
+        <h2 className="text-base font-semibold">{uiT("common.repositories")}</h2>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Manage repositories"
+              aria-label={uiT("messages.manageRepositories_7d701a0d74")}
             >
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
             <DropdownMenuItem asChild>
-              <a href={managementUrl} target="_blank" rel="noreferrer">
-                Manage on GitHub
-                <ExternalLink className="size-4" />
+              <a href={managementUrl} target="_blank" rel="noreferrer">{uiT("messages.manageOnGithub_03298bf58c")}<ExternalLink className="size-4" />
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem disabled={pending} onClick={onRefresh}>
-              <RefreshCw className="size-4" />
-              Refresh repositories
-            </DropdownMenuItem>
+              <RefreshCw className="size-4" />{uiT("messages.refreshRepositories_31be4d4177")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Choose where the bot can receive messages and use tools. Repository
-        changes save immediately.
-      </p>
+      <p className="text-xs text-muted-foreground">{uiT("messages.chooseWhereTheBot_a03f23af56")}</p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 basis-48">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input aria-label="Search repositories" placeholder="Search repositories" className="pl-9"
+          <Input aria-label={uiT("messages.searchRepositories_a134ed6423")} placeholder={uiT("messages.searchRepositories_a134ed6423")} className="pl-9"
             value={search} maxLength={200} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <Button variant="outline" size="sm" disabled={pending || list.isFetching || !summary || !summary.totalCount || (!disableAll && !summary.availableCount)}
-          aria-label={`${disableAll ? "Disable" : "Enable"} all repositories`}
+          aria-label={uiT("messages.allRepositories_2529badff6", { value0: disableAll ? "Disable" : "Enable" })}
           onClick={() => onToggleAll(!disableAll)}>
-          {disableAll ? "Disable all" : "Enable all"}
+          {disableAll ? uiT("messages.disableAll_6cb2279dbf") : uiT("messages.enableAll_06f08e7c2f")}
         </Button>
       </div>
       {summary && <p className="text-xs text-muted-foreground">
-        {summary.enabledCount} of {summary.totalCount} repositories enabled. Toggle all applies across the entire connection.
-      </p>}
+        {summary.enabledCount}{" "}{uiT("messages.of_28391d3bc6")}{" "}{summary.totalCount}{" "}{uiT("messages.repositoriesEnabledToggleAll_593db6f2ae")}</p>}
       {listView.kind === "error" && (
-        <QueryErrorState error={list.error} action="load repositories" onRetry={listView.retry} retrying={listView.isFetching} />
+        <QueryErrorState error={list.error} action={uiT("messages.loadRepositories_03da315285")} onRetry={listView.retry} retrying={listView.isFetching} />
       )}
-      <div ref={scroller} role="region" aria-label="Repositories" tabIndex={0}
+      <div ref={scroller} role="region" aria-label={uiT("common.repositories")} tabIndex={0}
         className="max-h-96 overflow-y-auto overscroll-contain border-y border-border">
         <div className="divide-y divide-border">
         {rows.map((resource) => (
@@ -148,12 +142,12 @@ export function GitHubRepositoryAccess({
               description={
                 resource.availability === "available"
                   ? undefined
-                  : "Unavailable on GitHub. Update the App’s installation access, then refresh."
+                  : uiT("messages.unavailableOnGithubUpdate_8f5c76928e")
               }
               onChange={(enabled) => onChange(resource.id, enabled)}
             />
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground">Task defaults</summary>
+              <summary className="cursor-pointer text-muted-foreground">{uiT("messages.taskDefaults_1aa47f4285")}</summary>
               <div className="pt-3">
                 <ChatExecutionDefaults
                   companyId={companyId}
@@ -170,15 +164,15 @@ export function GitHubRepositoryAccess({
           </div>
         ))}
         </div>
-        {list.isPending || listView.kind === "reconnecting" ? <p role="status" className="py-4 text-sm text-muted-foreground">Loading repositories…</p> : (listView.kind === "ready" || listView.kind === "stale") && rows.length === 0 && (
+        {list.isPending || listView.kind === "reconnecting" ? <p role="status" className="py-4 text-sm text-muted-foreground">{uiT("messages.loadingRepositories_460ca92c82")}</p> : (listView.kind === "ready" || listView.kind === "stale") && rows.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">
-            {search ? "No repositories match your search." : "No repositories available. Add repository access on GitHub, then refresh."}
+            {search ? uiT("messages.noRepositoriesMatchYour_454e420a8c") : uiT("messages.noRepositoriesAvailableAdd_376e51eba0")}
           </p>
         )}
         {list.hasNextPage && <div ref={more} className="flex justify-center py-2">
           <Button variant="ghost" size="sm" disabled={pending || list.isFetching}
             onClick={() => void list.fetchNextPage({ cancelRefetch: false })}>
-            {list.isFetchingNextPage ? "Loading repositories…" : "Load more repositories"}
+            {list.isFetchingNextPage ? uiT("messages.loadingRepositories_460ca92c82") : uiT("messages.loadMoreRepositories_43a13fa4d7")}
           </Button>
         </div>}
       </div>
@@ -193,6 +187,7 @@ export function GitHubBotManagement({
   endpoint: ChatEndpoint;
   view: "settings" | "access";
 }) {
+  const { t: uiT } = useUiTranslation();
   const client = useQueryClient();
   const query = useQuery({
     queryKey: ["github-bot-configuration", endpoint.id],
@@ -241,16 +236,14 @@ export function GitHubBotManagement({
     return (
       <QueryErrorState
         error={query.error}
-        action="load the bot configuration"
+        action={uiT("messages.loadTheBotConfiguration_3a8e452371")}
         onRetry={configurationView.retry}
         retrying={configurationView.isFetching}
       />
     );
   if (!record)
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Loading configuration…
-      </p>
+      <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingConfiguration_bc8fd86dcf")}</p>
     );
   const config = record.configuration;
   return (
@@ -300,25 +293,18 @@ export function GitHubBotManagement({
             />
             {!config.toolsEnabled && (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  This saved bot has GitHub tools disabled, so it cannot start
-                  work or respond.
-                </p>
+                <p className="text-sm text-muted-foreground">{uiT("messages.thisSavedBotHas_31c25d6e6c")}</p>
                 <Button
                   variant="outline"
                   onClick={() => edit({ ...config, toolsEnabled: true })}
-                >
-                  Enable bot tools
-                </Button>
+                >{uiT("messages.enableBotTools_71332787d6")}</Button>
               </div>
             )}
             {endpoint.connectionId && (
               <Link
                 className="text-xs text-muted-foreground underline underline-offset-4"
                 to={`/apps/${endpoint.connectionId}`}
-              >
-                Manage tool permissions
-              </Link>
+              >{uiT("messages.manageToolPermissions_cb2aaaa9da")}</Link>
             )}
           </>
         ) : (
@@ -357,9 +343,7 @@ export function GitHubBotManagement({
               setEditorVersion((value) => value + 1);
               setError("");
             }}
-          >
-            Discard changes
-          </Button>
+          >{uiT("common.discardChanges")}</Button>
           <Button
             disabled={pending || !scoreValid}
             onClick={() =>
@@ -380,7 +364,7 @@ export function GitHubBotManagement({
               })
             }
           >
-            {pending ? "Saving…" : "Save changes"}
+            {pending ? uiT("common.saving_23e392") : uiT("common.saveChanges")}
           </Button>
         </div>
       )}
@@ -417,14 +401,14 @@ export function gitHubReviewResultLabel(review: GitHubTaskReview) {
 }
 
 function ReviewResult({ review }: { review: GitHubTaskReview }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="text-sm font-medium">
           {gitHubReviewResultLabel(review)}
         </span>
-        <span className="text-xs text-muted-foreground">
-          Commit <code>{review.headSha.slice(0, 7)}</code> ·{" "}
+        <span className="text-xs text-muted-foreground">{uiT("common.commit")}{" "}<code>{review.headSha.slice(0, 7)}</code> ·{" "}
           {formatDateTime(review.updatedAt)}
         </span>
       </div>
@@ -433,26 +417,20 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
           {review.assessment.summary}
         </MarkdownBody>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          No assessment has been submitted yet.
-        </p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.noAssessmentHasBeen_8d5fdd017b")}</p>
       )}
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <Link
           className="underline underline-offset-4"
           to={`/issues/${review.issueId}`}
-        >
-          Paperclip task
-        </Link>
+        >{uiT("messages.paperclipTask_ff44b378e1")}</Link>
         {review.summaryUrl && (
           <a
             className="underline underline-offset-4"
             href={review.summaryUrl}
             target="_blank"
             rel="noreferrer"
-          >
-            GitHub comment
-          </a>
+          >{uiT("messages.githubComment_d119f0c599")}</a>
         )}
         {review.checkUrl && (
           <a
@@ -460,28 +438,24 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
             href={review.checkUrl}
             target="_blank"
             rel="noreferrer"
-          >
-            Check
-          </a>
+          >{uiT("common.check")}</a>
         )}
       </div>
-      <section className="space-y-4 text-sm" aria-label="Review evidence">
+      <section className="space-y-4 text-sm" aria-label={uiT("messages.reviewEvidence_5e068aeb73")}>
         <div className="space-y-3">
           {review.runId && (
             <Link
               className="text-xs underline underline-offset-4"
               to={`/issues/${review.issueId}?runId=${review.runId}`}
-            >
-              Agent run
-            </Link>
+            >{uiT("messages.agentRun_5b89ba1a2e")}</Link>
           )}
           {review.assessment && (
             <>
-              <h3 className="font-medium">Rationale</h3>
+              <h3 className="font-medium">{uiT("messages.rationale_58f23be0ac")}</h3>
               <MarkdownBody>{review.assessment.rationale}</MarkdownBody>
               {review.assessment.findings.length > 0 && (
                 <section className="space-y-3">
-                  <h3 className="font-medium">Findings</h3>
+                  <h3 className="font-medium">{uiT("messages.findings_e171c2ff25")}</h3>
                   {review.assessment.findings.map((finding) => (
                     <div
                       key={finding.key}
@@ -495,11 +469,9 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
                   ))}
                 </section>
               )}
-              <h3 className="font-medium">Coverage</h3>
+              <h3 className="font-medium">{uiT("messages.coverage_523487a5de")}</h3>
               <p className="text-xs text-muted-foreground">
-                {review.assessment.coverage.reviewedPaths.length} files reviewed
-                · {review.assessment.coverage.omittedPaths.length} omitted
-              </p>
+                {review.assessment.coverage.reviewedPaths.length}{" "}{uiT("messages.filesReviewed_4db5310323")}{" "}{review.assessment.coverage.omittedPaths.length}{" "}{uiT("messages.omitted_f34912a1d0")}</p>
               {review.assessment.coverage.limitations.map((limit, index) => (
                 <p key={index} className="text-xs text-muted-foreground">
                   {limit}
@@ -520,17 +492,18 @@ export function GitHubReviewList({
   endpointId: string;
   reviews: GitHubTaskReview[];
 }) {
+  const { t: uiT } = useUiTranslation();
   if (!reviews.length)
     return (
       <EmptyState
         icon={GitPullRequest}
-        message="No reviews yet"
-        description="Mention the bot on a pull request, or enable automatic events in Settings."
+        message={uiT("messages.noReviewsYet_8b670b7eea")}
+        description={uiT("messages.mentionTheBotOn_f1ea1d50cd")}
       />
     );
   return (
     <ul
-      aria-label="Reviews"
+      aria-label={uiT("messages.reviews_84cb7871b7")}
       className="divide-y divide-border border-y border-border"
     >
       {orderedGitHubReviews(reviews).map((review) => (
@@ -541,7 +514,7 @@ export function GitHubReviewList({
           >
             <div className="min-w-0 flex-1 basis-48 space-y-1">
               <p className="break-words font-medium">
-                {review.event.title || `Pull request #${review.pullNumber}`}
+                {review.event.title || uiT("messages.pullRequest_f38f880632", { value0: review.pullNumber })}
               </p>
               <p className="break-all text-xs text-muted-foreground">
                 {review.repository} #{review.pullNumber} ·{" "}
@@ -571,17 +544,16 @@ export function GitHubReviewDetail({
   endpointId: string;
   review: GitHubTaskReview;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <article className="max-w-3xl space-y-6">
       <Link
         className="text-sm text-muted-foreground hover:underline"
         to={`/apps/chat/${endpointId}/reviews`}
-      >
-        ← All reviews
-      </Link>
+      >{uiT("messages.allReviews_e336110136")}</Link>
       <header className="space-y-2">
         <h2 className="text-lg font-semibold">
-          {review.event.title || `Pull request #${review.pullNumber}`}
+          {review.event.title || uiT("messages.pullRequest_f38f880632", { value0: review.pullNumber })}
         </h2>
         <a
           className="break-all text-sm text-muted-foreground hover:underline"
@@ -604,6 +576,7 @@ export function GitHubReviews({
   endpointId: string;
   reviewId?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const query = useQuery({
     queryKey: ["github-bot-reviews", endpointId, reviewId ?? "list"],
     queryFn: async () => reviewId ? [await githubChatApi.review(endpointId, reviewId)] : githubChatApi.reviews(endpointId),
@@ -612,15 +585,11 @@ export function GitHubReviews({
   const view = useQueryView(query);
   const missingReview = (
     <div className="space-y-3">
-      <p role="alert" className="text-sm text-muted-foreground">
-        This review was not found in this connection.
-      </p>
+      <p role="alert" className="text-sm text-muted-foreground">{uiT("messages.thisReviewWasNot_835786fb9b")}</p>
       <Link
         to={`/apps/chat/${endpointId}/reviews`}
         className="text-sm underline"
-      >
-        All reviews
-      </Link>
+      >{uiT("messages.allReviews_ab84bf98f2")}</Link>
     </div>
   );
   if (view.kind === "error") {
@@ -628,7 +597,7 @@ export function GitHubReviews({
     return (
       <QueryErrorState
         error={query.error}
-        action={reviewId ? "load the review" : "load reviews"}
+        action={reviewId ? uiT("messages.loadTheReview_9d3971a04a") : uiT("messages.loadReviews_2e7785ecdb")}
         onRetry={view.retry}
         retrying={view.isFetching}
       />
@@ -636,9 +605,7 @@ export function GitHubReviews({
   }
   if (query.isPending || view.kind === "reconnecting")
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Loading reviews…
-      </p>
+      <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingReviews_510c765f21")}</p>
     );
   if (reviewId) {
     const review = query.data?.find((review) => review.id === reviewId);

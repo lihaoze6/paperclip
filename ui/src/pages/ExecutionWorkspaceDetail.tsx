@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useWorkspaceIsolationControls } from "@/hooks/useWorkspaceIsolationControls";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "@/lib/router";
@@ -82,17 +83,17 @@ type ExecutionWorkspacePluginTab = `plugin:${string}`;
 type ExecutionWorkspaceTab = ExecutionWorkspaceBaseTab | ExecutionWorkspacePluginTab;
 type OrderedExecutionWorkspaceTabItem = {
   value: ExecutionWorkspaceTab;
-  label: string;
+  label: string; labelKey?: string;
   order: number;
 };
 
 const DEFAULT_PLUGIN_DETAIL_TAB_ORDER = 100;
 const EXECUTION_WORKSPACE_BASE_TAB_ITEMS: OrderedExecutionWorkspaceTabItem[] = [
-  { value: "issues", label: "Tasks", order: 10 },
-  { value: "services", label: "Services", order: 20 },
-  { value: "configuration", label: "Configuration", order: 30 },
-  { value: "runtime_logs", label: "Runtime logs", order: 40 },
-  { value: "routines", label: "Routines", order: 60 },
+  { value: "issues", label: "Tasks", labelKey: "common.tasks", order: 10 },
+  { value: "services", label: "Services", labelKey: "common.services", order: 20 },
+  { value: "configuration", label: "Configuration", labelKey: "common.configuration", order: 30 },
+  { value: "runtime_logs", label: "Runtime logs", labelKey: "messages.runtimeLogs_36d4ba8ec0", order: 40 },
+  { value: "routines", label: "Routines", labelKey: "common.routines", order: 60 },
 ];
 
 function isExecutionWorkspacePluginTab(value: string | null): value is ExecutionWorkspacePluginTab {
@@ -345,7 +346,7 @@ function Field({
   hint,
   children,
 }: {
-  label: string;
+  label: string; labelKey?: string;
   hint?: string;
   children: React.ReactNode;
 }) {
@@ -413,7 +414,7 @@ export function resolveRuntimeProvisionStatus(input: {
   return configured ? { kind: "deferred" } : { kind: "eager" };
 }
 
-function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
+function DetailRow({ label, children }: { label: string; labelKey?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5 py-1.5 sm:flex-row sm:items-start sm:gap-3">
       <div className="shrink-0 text-xs text-muted-foreground sm:w-32">{label}</div>
@@ -437,44 +438,37 @@ export function RuntimeProvisionStatusValue({
   status: RuntimeProvisionStatus;
   onViewLogs: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (status.kind === "eager") {
     return (
-      <span className="text-sm text-muted-foreground">Eager · provisioned during workspace setup</span>
+      <span className="text-sm text-muted-foreground">{uiT("messages.eagerProvisionedDuringWorkspace_c4fccafd51")}</span>
     );
   }
   if (status.kind === "deferred") {
     return (
       <div className="flex flex-col gap-1">
-        <StatusPill className="border-amber-500/40 text-amber-600 dark:text-amber-400">Deferred</StatusPill>
-        <span className="text-xs text-muted-foreground">
-          Runs once before the first runtime-service start.
-        </span>
+        <StatusPill className="border-amber-500/40 text-amber-600 dark:text-amber-400">{uiT("messages.deferred_1fc4d2e60c")}</StatusPill>
+        <span className="text-xs text-muted-foreground">{uiT("messages.runsOnceBeforeThe_12f7ac6229")}</span>
       </div>
     );
   }
   if (status.kind === "provisioning") {
     return (
       <StatusPill className="border-border text-muted-foreground">
-        <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-        Provisioning…
-      </StatusPill>
+        <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />{uiT("messages.provisioning_62cd0e7db7")}</StatusPill>
     );
   }
   if (status.kind === "provisioned") {
     return (
-      <StatusPill className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
-        Provisioned{status.at ? ` · ${formatDateTime(status.at)}` : ""}
+      <StatusPill className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400">{uiT("messages.provisioned_a73be0437c")}{status.at ? ` · ${formatDateTime(status.at)}` : ""}
       </StatusPill>
     );
   }
   return (
     <div className="flex flex-col gap-1">
-      <StatusPill className="border-destructive/50 text-destructive">
-        Provisioning failed{status.at ? ` · ${formatDateTime(status.at)}` : ""}
+      <StatusPill className="border-destructive/50 text-destructive">{uiT("messages.provisioningFailed_e024309245")}{status.at ? ` · ${formatDateTime(status.at)}` : ""}
       </StatusPill>
-      <button type="button" onClick={onViewLogs} className="self-start text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
-        View runtime logs
-      </button>
+      <button type="button" onClick={onViewLogs} className="self-start text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">{uiT("messages.viewRuntimeLogs_ac37f88299")}</button>
     </div>
   );
 }
@@ -595,6 +589,7 @@ function WorkspaceRoutineRow({
   runningRoutineId: string | null;
   onRunNow: (routine: RoutineListItem) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const isArchived = routine.status === "archived";
   const isRunning = runningRoutineId === routine.id;
 
@@ -610,8 +605,8 @@ function WorkspaceRoutineRow({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span>{routine.assigneeAgentId ? "Default agent set" : "Choose agent when running"}</span>
-          <span>Last run {formatOptionalDateTime(routine.lastRun?.triggeredAt ?? routine.lastTriggeredAt)}</span>
+          <span>{routine.assigneeAgentId ? uiT("messages.defaultAgentSet_7b88c363e7") : uiT("messages.chooseAgentWhenRunning_792eed80aa")}</span>
+          <span>{uiT("common.lastRun")}{" "}{formatOptionalDateTime(routine.lastRun?.triggeredAt ?? routine.lastTriggeredAt)}</span>
           <span className="flex flex-wrap gap-1">
             {variableNames.map((name) => (
               <span key={name} className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-(length:--text-micro) text-muted-foreground">
@@ -629,7 +624,7 @@ function WorkspaceRoutineRow({
         onClick={() => onRunNow(routine)}
       >
         {isRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
-        {isRunning ? "Running..." : "Run now"}
+        {isRunning ? uiT("messages.running_4977a7e5bb") : uiT("common.runNow")}
       </Button>
     </div>
   );
@@ -642,6 +637,7 @@ function ExecutionWorkspaceRoutinesList({
   workspace: ExecutionWorkspace;
   project: Project | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [runDialogRoutine, setRunDialogRoutine] = useState<RoutineListItem | null>(null);
@@ -691,8 +687,8 @@ function ExecutionWorkspaceRoutinesList({
         queryClient.invalidateQueries({ queryKey: queryKeys.issues.list(workspace.companyId) }),
       ]);
       pushToast({
-        title: "Routine started",
-        body: "Paperclip created a run using this execution workspace.",
+        title: "Routine started", titleKey: "messages.routineStarted_768fcb1829",
+        body: "Workturn created a run using this execution workspace.", bodyKey: "messages.paperclipCreatedARun_cf288a83f4",
         tone: "success",
       });
     },
@@ -701,7 +697,7 @@ function ExecutionWorkspaceRoutinesList({
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Routine run failed",
+        title: "Routine run failed", titleKey: "messages.routineRunFailed_296c7ca6e9",
         body: describeError(mutationError).body,
         tone: "error",
       });
@@ -712,28 +708,24 @@ function ExecutionWorkspaceRoutinesList({
     <>
       <Card className="rounded-none">
         <CardHeader>
-          <CardTitle>Workspace routines</CardTitle>
-          <CardDescription>
-            Routines that use workspace-specific variables can be run against this execution workspace.
-          </CardDescription>
+          <CardTitle>{uiT("messages.workspaceRoutines_b584814bcd")}</CardTitle>
+          <CardDescription>{uiT("messages.routinesThatUseWorkspace_a720219337")}</CardDescription>
         </CardHeader>
         <CardContent>
           {routinesView.kind === "loading" || routinesView.kind === "reconnecting" ? (
-            <p className="text-sm text-muted-foreground">Loading routines...</p>
+            <p className="text-sm text-muted-foreground">{uiT("messages.loadingRoutines_e351124d68")}</p>
           ) : routinesView.kind === "error" ? (
             <QueryErrorState
               size="inline"
               error={routinesView.error}
-              action="load workspace routines"
+              action={uiT("messages.loadWorkspaceRoutines_ebda6f0303")}
               onRetry={routinesView.retry}
               retrying={routinesView.isFetching}
             />
           ) : workspaceRoutines.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-10 text-center">
               <Repeat className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                No routines use workspace-specific variables yet.
-              </p>
+              <p className="text-sm text-muted-foreground">{uiT("messages.noRoutinesUseWorkspace_fbd8935e85")}</p>
             </div>
           ) : (
             <div className="rounded-lg border border-border">
@@ -775,6 +767,7 @@ function ExecutionWorkspaceRoutinesList({
 }
 
 export function ExecutionWorkspaceDetail() {
+  const { t: uiT } = useUiTranslation();
   const { visible: workspaceIsolationControlsVisible, loaded: workspaceVisibilityLoaded } = useWorkspaceIsolationControls();
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const location = useLocation();
@@ -988,14 +981,14 @@ export function ExecutionWorkspaceDetail() {
   });
 
   if (workspaceQuery.isLoading || workspaceView.kind === "reconnecting") {
-    return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+    return <p className="text-sm text-muted-foreground">{uiT("messages.loadingWorkspace_86ffadbbcc")}</p>;
   }
   if (workspaceView.kind === "error") {
     return (
       <QueryErrorState
         size="page"
         error={workspaceQuery.error}
-        action="load this workspace"
+        action={uiT("messages.loadThisWorkspace_4e8682b249")}
         onRetry={workspaceView.retry}
         retrying={workspaceView.isFetching}
       />
@@ -1071,9 +1064,7 @@ export function ExecutionWorkspaceDetail() {
       <div className="space-y-4 overflow-hidden sm:space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
-            <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-              Execution workspace
-            </div>
+            <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{uiT("common.executionWorkspace")}</div>
             <h1 className="truncate text-xl font-semibold sm:text-2xl">{workspace.name}</h1>
           </div>
           <WorkspaceServiceControlBar
@@ -1130,10 +1121,8 @@ export function ExecutionWorkspaceDetail() {
           <div className="space-y-4 sm:space-y-6">
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Workspace settings</CardTitle>
-                <CardDescription>
-                  Edit the concrete path, repo, branch, provisioning, teardown, and runtime overrides attached to this execution workspace. Saved changes affect future runs; Paperclip may refresh or replace a reused workspace when config changes.
-                </CardDescription>
+                <CardTitle>{uiT("common.workspaceSettings")}</CardTitle>
+                <CardDescription>{uiT("messages.editTheConcretePath_3e811d6a8b")}</CardDescription>
                 <CardAction>
                   <Button
                     variant="destructive"
@@ -1142,7 +1131,7 @@ export function ExecutionWorkspaceDetail() {
                     onClick={() => setCloseDialogOpen(true)}
                     disabled={workspace.status === "archived"}
                   >
-                    {workspace.status === "cleanup_failed" ? "Retry close" : "Close workspace"}
+                    {workspace.status === "cleanup_failed" ? uiT("messages.retryClose_46dde379c0") : uiT("messages.closeWorkspace_e5086f0455")}
                   </Button>
                 </CardAction>
               </CardHeader>
@@ -1151,12 +1140,12 @@ export function ExecutionWorkspaceDetail() {
 
               <div className="space-y-6">
                 <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">General</div>
-                  <Field label="Workspace name">
+                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{uiT("common.general")}</div>
+                  <Field label={uiT("messages.workspaceName_9619649d8d")}>
                     <Input
                       value={form.name}
                       onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
-                      placeholder="Execution workspace name"
+                      placeholder={uiT("messages.executionWorkspaceName_762ada40b1")}
                     />
                   </Field>
                 </div>
@@ -1164,28 +1153,28 @@ export function ExecutionWorkspaceDetail() {
                 <Separator />
 
                 <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Source control</div>
+                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{uiT("messages.sourceControl_9bd7eab786")}</div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Branch name" hint="Useful for isolated worktrees">
+                    <Field label={uiT("messages.branchName_06f6bb7108")} hint="Useful for isolated worktrees">
                       <Input
                         className="font-mono"
                         value={form.branchName}
                         onChange={(event) => setForm((current) => current ? { ...current, branchName: event.target.value } : current)}
-                        placeholder="PAP-946-workspace"
+                        placeholder={uiT("messages.papWorkspace_0d34284a95")}
                       />
                     </Field>
 
-                    <Field label="Base ref">
+                    <Field label={uiT("common.baseRef")}>
                       <Input
                         className="font-mono"
                         value={form.baseRef}
                         onChange={(event) => setForm((current) => current ? { ...current, baseRef: event.target.value } : current)}
-                        placeholder="origin/main"
+                        placeholder={uiT("messages.originMain_e52d7adb77")}
                       />
                     </Field>
                   </div>
 
-                  <Field label="Repo URL">
+                  <Field label={uiT("messages.repoUrl_de5c1d1e33")}>
                     <Input
                       value={form.repoUrl}
                       onChange={(event) => setForm((current) => current ? { ...current, repoUrl: event.target.value } : current)}
@@ -1206,8 +1195,8 @@ export function ExecutionWorkspaceDetail() {
                 {!hideHostPaths && (
                   <>
                     <div className="space-y-4">
-                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Paths</div>
-                      <Field label="Working directory">
+                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{uiT("messages.paths_9c7995b5bc")}</div>
+                      <Field label={uiT("common.workingDirectory")}>
                         <Input
                           className="font-mono"
                           value={form.cwd}
@@ -1216,7 +1205,7 @@ export function ExecutionWorkspaceDetail() {
                         />
                       </Field>
 
-                      <Field label="Provider path / ref">
+                      <Field label={uiT("messages.providerPathRef_efa81cfb64")}>
                         <Input
                           className="font-mono"
                           value={form.providerRef}
@@ -1240,43 +1229,43 @@ export function ExecutionWorkspaceDetail() {
                 {!hideHostPaths && (
                   <>
                     <div className="space-y-4">
-                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Lifecycle commands</div>
-                      <Field label="Provision command" hint="Runs when Paperclip prepares this execution workspace">
+                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{uiT("messages.lifecycleCommands_9ccf41b6a1")}</div>
+                      <Field label={uiT("messages.provisionCommand_bfbc86f8f1")} hint="Runs when Workturn prepares this execution workspace">
                         <Textarea
                           className="min-h-20 font-mono"
                           value={form.provisionCommand}
                           onChange={(event) => setForm((current) => current ? { ...current, provisionCommand: event.target.value } : current)}
-                          placeholder="bash ./scripts/provision-worktree.sh"
+                          placeholder={uiT("messages.bashScriptsProvisionWorktree_a3f9711286")}
                         />
                       </Field>
 
                       <Field
-                        label="Runtime provision command"
+                        label={uiT("messages.runtimeProvisionCommand_e538baaa67")}
                         hint="Runs once before the first runtime-service start. Leave empty to keep eager provisioning."
                       >
                         <Textarea
                           className="min-h-20 font-mono"
                           value={form.runtimeProvisionCommand}
                           onChange={(event) => setForm((current) => current ? { ...current, runtimeProvisionCommand: event.target.value } : current)}
-                          placeholder="bash ./scripts/provision-worktree-runtime.sh"
+                          placeholder={uiT("messages.bashScriptsProvisionWorktree_3de78b546f")}
                         />
                       </Field>
 
-                      <Field label="Teardown command" hint="Runs when the execution workspace is archived or cleaned up">
+                      <Field label={uiT("messages.teardownCommand_b6a156773c")} hint="Runs when the execution workspace is archived or cleaned up">
                         <Textarea
                           className="min-h-20 font-mono"
                           value={form.teardownCommand}
                           onChange={(event) => setForm((current) => current ? { ...current, teardownCommand: event.target.value } : current)}
-                          placeholder="bash ./scripts/teardown-worktree.sh"
+                          placeholder={uiT("messages.bashScriptsTeardownWorktree_7861dfed1e")}
                         />
                       </Field>
 
-                      <Field label="Cleanup command" hint="Workspace-specific cleanup before teardown">
+                      <Field label={uiT("messages.cleanupCommand_062a91a9fb")} hint="Workspace-specific cleanup before teardown">
                         <Textarea
                           className="min-h-16 font-mono"
                           value={form.cleanupCommand}
                           onChange={(event) => setForm((current) => current ? { ...current, cleanupCommand: event.target.value } : current)}
-                          placeholder="pkill -f vite || true"
+                          placeholder={uiT("messages.pkillFViteTrue_b3bf6e78df")}
                         />
                       </Field>
                     </div>
@@ -1286,19 +1275,17 @@ export function ExecutionWorkspaceDetail() {
                 )}
 
                 <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Runtime config</div>
+                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{uiT("messages.runtimeConfig_a6d1b95a3e")}</div>
                   <div className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <div className="space-y-1">
-                        <div className="text-sm font-medium text-foreground">
-                          Runtime config source
-                        </div>
+                        <div className="text-sm font-medium text-foreground">{uiT("messages.runtimeConfigSource_588af7fdc3")}</div>
                         <p className="text-sm text-muted-foreground">
                           {runtimeConfigSource === "execution_workspace"
-                            ? "This execution workspace currently overrides the project workspace runtime config."
+                            ? uiT("messages.thisExecutionWorkspaceCurrently_40b231840c")
                             : runtimeConfigSource === "project_workspace"
-                              ? "This execution workspace is inheriting the project workspace runtime config."
-                              : "No runtime config is currently defined on this execution workspace or its project workspace."}
+                              ? uiT("messages.thisExecutionWorkspaceIs_ac9c47e76d")
+                              : uiT("messages.noRuntimeConfigIs_dfdc2fe10f")}
                         </p>
                       </div>
                       <Button
@@ -1313,19 +1300,15 @@ export function ExecutionWorkspaceDetail() {
                             workspaceRuntime: "",
                           } : current)
                         }
-                      >
-                        Reset to inherit
-                      </Button>
+                      >{uiT("messages.resetToInherit_739c287637")}</Button>
                     </div>
                   </div>
 
                   <details className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
-                    <summary className="cursor-pointer text-sm font-medium">Advanced runtime JSON</summary>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Override the inherited workspace command model only when this execution workspace truly needs different service or job behavior.
-                    </p>
+                    <summary className="cursor-pointer text-sm font-medium">{uiT("messages.advancedRuntimeJson_8dfbbbbc15")}</summary>
+                    <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.overrideTheInheritedWorkspace_be49f076bb")}</p>
                     <div className="mt-3">
-                      <Field label="Workspace commands JSON" hint="Legacy `services` arrays still work, but `commands` supports both services and jobs.">
+                      <Field label={uiT("messages.workspaceCommandsJson_bd7ac36ac9")} hint="Legacy `services` arrays still work, but `commands` supports both services and jobs.">
                         <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
                           <input
                             id="inherit-runtime-config"
@@ -1343,7 +1326,7 @@ export function ExecutionWorkspaceDetail() {
                               });
                             }}
                           />
-                          <label htmlFor="inherit-runtime-config">Inherit project workspace runtime config</label>
+                          <label htmlFor="inherit-runtime-config">{uiT("messages.inheritProjectWorkspaceRuntime_c90daa769f")}</label>
                         </div>
                         <Textarea
                           className="min-h-64 font-mono sm:min-h-96"
@@ -1359,10 +1342,8 @@ export function ExecutionWorkspaceDetail() {
                   {configuredRuntimeServicePorts.length > 0 ? (
                     <div className="space-y-3 rounded-md border border-border bg-muted/20 p-4">
                       <div>
-                        <div className="text-sm font-medium">Service ports</div>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Set a fixed port for a service or leave it blank to use its configured automatic behavior. Editing an inherited service creates an execution-workspace runtime override.
-                        </p>
+                        <div className="text-sm font-medium">{uiT("messages.servicePorts_a7a1311992")}</div>
+                        <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.setAFixedPort_a2cf4f34f3")}</p>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         {configuredRuntimeServicePorts.map((service) => (
@@ -1400,9 +1381,7 @@ export function ExecutionWorkspaceDetail() {
                           {configuredRuntimeServicePortWarnings.map((warning) => <p key={warning}>{warning}</p>)}
                         </div>
                       ) : null}
-                      <p className="text-sm text-muted-foreground">
-                        Paperclip checks fixed ports again when a service starts and rejects cross-workspace conflicts.
-                      </p>
+                      <p className="text-sm text-muted-foreground">{uiT("messages.paperclipChecksFixedPorts_082c9a0158")}</p>
                     </div>
                   ) : null}
                 </div>
@@ -1410,9 +1389,7 @@ export function ExecutionWorkspaceDetail() {
 
               <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
-                  {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Save changes
-                </Button>
+                  {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{uiT("common.saveChanges")}</Button>
                 <Button
                   variant="outline"
                   className="w-full sm:w-auto"
@@ -1423,34 +1400,32 @@ export function ExecutionWorkspaceDetail() {
                     setRuntimeActionErrorMessage(null);
                     setRuntimeActionMessage(null);
                   }}
-                >
-                  Reset
-                </Button>
+                >{uiT("common.reset")}</Button>
                 {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
-                {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">No unsaved changes.</p> : null}
+                {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">{uiT("messages.noUnsavedChanges_75d79f0a2f")}</p> : null}
               </div>
               </CardContent>
             </Card>
 
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Workspace context</CardTitle>
-                <CardDescription>Linked objects and relationships</CardDescription>
+                <CardTitle>{uiT("messages.workspaceContext_dc6fa4f583")}</CardTitle>
+                <CardDescription>{uiT("messages.linkedObjectsAndRelationships_84a181d711")}</CardDescription>
               </CardHeader>
               <CardContent>
-              <DetailRow label="Project">
+              <DetailRow label={uiT("common.project")}>
                 {project ? <Link to={`/projects/${projectRef}`} className="hover:underline">{project.name}</Link> : <MonoValue value={workspace.projectId ?? "No project"} />}
               </DetailRow>
-              <DetailRow label="Project workspace">
+              <DetailRow label={uiT("messages.projectWorkspace_ce016e7f0a")}>
                 {project && linkedProjectWorkspace ? (
                   <WorkspaceLink project={project} workspace={linkedProjectWorkspace} />
                 ) : workspace.projectWorkspaceId ? (
                   <MonoValue value={workspace.projectWorkspaceId} />
                 ) : (
-                  "None"
+                  uiT("common.none")
                 )}
               </DetailRow>
-              <DetailRow label="Source task">
+              <DetailRow label={uiT("messages.sourceTask_d0e467ea7a")}>
                 {sourceIssue ? (
                   <Link to={issueUrl(sourceIssue)} className="hover:underline">
                     {sourceIssue.identifier ?? sourceIssue.id} · {sourceIssue.title}
@@ -1458,10 +1433,10 @@ export function ExecutionWorkspaceDetail() {
                 ) : workspace.sourceIssueId ? (
                   <MonoValue value={workspace.sourceIssueId} />
                 ) : (
-                  "None"
+                  uiT("common.none")
                 )}
               </DetailRow>
-              <DetailRow label="Derived from">
+              <DetailRow label={uiT("messages.derivedFrom_fc15099d18")}>
                 {derivedWorkspace ? (
                   <Link to={executionWorkspaceTabPath(derivedWorkspace.id, workspaceIsolationControlsVisible ? "configuration" : "issues")} className="hover:underline">
                     {derivedWorkspace.name}
@@ -1469,16 +1444,16 @@ export function ExecutionWorkspaceDetail() {
                 ) : workspace.derivedFromExecutionWorkspaceId ? (
                   <MonoValue value={workspace.derivedFromExecutionWorkspaceId} />
                 ) : (
-                  "None"
+                  uiT("common.none")
                 )}
               </DetailRow>
-              <DetailRow label="Runtime provisioning">
+              <DetailRow label={uiT("messages.runtimeProvisioning_09073717c9")}>
                 <RuntimeProvisionStatusValue
                   status={runtimeProvisionStatus}
                   onViewLogs={() => handleTabChange("runtime_logs")}
                 />
               </DetailRow>
-              <DetailRow label="Workspace ID">
+              <DetailRow label={uiT("messages.workspaceId_889d892993")}>
                 <MonoValue value={workspace.id} />
               </DetailRow>
               </CardContent>
@@ -1486,17 +1461,17 @@ export function ExecutionWorkspaceDetail() {
 
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Concrete location</CardTitle>
-                <CardDescription>Paths and refs</CardDescription>
+                <CardTitle>{uiT("messages.concreteLocation_3b8a155f6d")}</CardTitle>
+                <CardDescription>{uiT("messages.pathsAndRefs_4dbe941bc9")}</CardDescription>
               </CardHeader>
               <CardContent>
-              <DetailRow label="Working dir">
-                {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "None"}
+              <DetailRow label={uiT("messages.workingDir_33f4ce8558")}>
+                {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : uiT("common.none")}
               </DetailRow>
-              <DetailRow label="Provider ref">
-                {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "None"}
+              <DetailRow label={uiT("messages.providerRef_c9a25d09eb")}>
+                {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : uiT("common.none")}
               </DetailRow>
-              <DetailRow label="Repo URL">
+              <DetailRow label={uiT("messages.repoUrl_de5c1d1e33")}>
                 {workspace.repoUrl && safeExternalHttpUrl(workspace.repoUrl) ? (
                   <div className="inline-flex max-w-full items-start gap-2">
                     <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 break-all hover:underline">
@@ -1510,21 +1485,21 @@ export function ExecutionWorkspaceDetail() {
                 ) : workspace.repoUrl ? (
                   <MonoValue value={workspace.repoUrl} copy />
                 ) : (
-                  "None"
+                  uiT("common.none")
                 )}
               </DetailRow>
-              <DetailRow label="Base ref">
-                {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "None"}
+              <DetailRow label={uiT("common.baseRef")}>
+                {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : uiT("common.none")}
               </DetailRow>
-              <DetailRow label="Branch">
-                {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "None"}
+              <DetailRow label={uiT("common.branch")}>
+                {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : uiT("common.none")}
               </DetailRow>
-              <DetailRow label="Opened">{formatDateTime(workspace.openedAt)}</DetailRow>
-              <DetailRow label="Last used">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
-              <DetailRow label="Cleanup">
+              <DetailRow label={uiT("messages.opened_b19fb8d1b3")}>{formatDateTime(workspace.openedAt)}</DetailRow>
+              <DetailRow label={uiT("common.lastUsed")}>{formatDateTime(workspace.lastUsedAt)}</DetailRow>
+              <DetailRow label={uiT("messages.cleanup_9f1b237b5d")}>
                 {workspace.cleanupEligibleAt
                   ? `${formatDateTime(workspace.cleanupEligibleAt)}${workspace.cleanupReason ? ` · ${workspace.cleanupReason}` : ""}`
-                  : "Not scheduled"}
+                  : uiT("messages.notScheduled_b3e24789bf")}
               </DetailRow>
               </CardContent>
             </Card>
@@ -1532,17 +1507,17 @@ export function ExecutionWorkspaceDetail() {
         ) : activeTab === "runtime_logs" ? (
           <Card className="rounded-none">
             <CardHeader>
-              <CardTitle>Runtime and cleanup logs</CardTitle>
-              <CardDescription>Recent operations</CardDescription>
+              <CardTitle>{uiT("messages.runtimeAndCleanupLogs_83f4522840")}</CardTitle>
+              <CardDescription>{uiT("messages.recentOperations_da6d32a00f")}</CardDescription>
             </CardHeader>
             <CardContent>
             {(opsView.kind === "loading" || opsView.kind === "reconnecting") ? (
-              <p className="text-sm text-muted-foreground">Loading workspace operations…</p>
+              <p className="text-sm text-muted-foreground">{uiT("messages.loadingWorkspaceOperations_4b8ebe42f1")}</p>
             ) : opsView.kind === "error" ? (
               <QueryErrorState
                 size="inline"
                 error={opsView.error}
-                action="load workspace operations"
+                action={uiT("messages.loadWorkspaceOperations_9b05b48dfd")}
                 onRetry={opsView.retry}
                 retrying={opsView.isFetching}
               />
@@ -1569,7 +1544,7 @@ export function ExecutionWorkspaceDetail() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">No workspace operations have been recorded yet.</p>
+              <p className="text-sm text-muted-foreground">{uiT("messages.noWorkspaceOperationsHave_b321fca6c5")}</p>
             )}
             </CardContent>
           </Card>
@@ -1579,10 +1554,10 @@ export function ExecutionWorkspaceDetail() {
               companyId={workspace.companyId}
               scopeKind="execution_workspace"
               scopeId={workspace.id}
-              title="Workspace summary"
-              description="Summarizer keeps the latest workspace status, next step, and operator-needed items here."
+              title={uiT("messages.workspaceSummary_970a90e91e")}
+              description={uiT("messages.summarizerKeepsTheLatest_d76f8fee19")}
             />
-            {linkedIssuesView.kind === "error" ? <QueryErrorState error={linkedIssuesView.error} action="load workspace tasks" onRetry={linkedIssuesView.retry} retrying={linkedIssuesView.isFetching} /> : (
+            {linkedIssuesView.kind === "error" ? <QueryErrorState error={linkedIssuesView.error} action={uiT("messages.loadWorkspaceTasks_4de99f2899")} onRetry={linkedIssuesView.retry} retrying={linkedIssuesView.isFetching} /> : (
             <ExecutionWorkspaceIssuesList
               companyId={workspace.companyId}
               workspace={workspace}
@@ -1601,7 +1576,7 @@ export function ExecutionWorkspaceDetail() {
           />
         ) : isExecutionWorkspacePluginTab(activeTab) && workspacePluginDetailSlotsLoading ? (
           <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">Loading workspace plugin...</CardContent>
+            <CardContent className="py-6 text-sm text-muted-foreground">{uiT("messages.loadingWorkspacePlugin_dc194cb615")}</CardContent>
           </Card>
         ) : isExecutionWorkspacePluginTab(activeTab) && workspacePluginDetailSlotsError ? (
           <Card>

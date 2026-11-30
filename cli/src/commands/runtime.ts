@@ -7,7 +7,7 @@ import type { Command } from "commander";
 /** Resolve a vendored provisioner inside the installed server, without importing it. */
 async function resolveVendoredProvisioner(serverUrl: string, file: string, label: string): Promise<string> {
   const url = new URL(serverUrl);
-  if (url.protocol !== "file:" || url.search || url.hash) throw new Error(`${label} setup requires an installed Paperclip server`);
+  if (url.protocol !== "file:" || url.search || url.hash) throw new Error(`${label} setup requires an installed Workturn server`);
   const entry = await realpath(fileURLToPath(url));
   if (!entry.endsWith("/dist/index.js")) throw new Error(`${label} setup requires the published server layout`);
   const root = resolve(dirname(entry), "..");
@@ -131,6 +131,6 @@ export function registerRuntimeCommands(program: Command): void {
       else if (provider === "kimi") await setupKimiRuntime();
       else if (provider === "antigravity") await setupAntigravityRuntime();
       else if (provider === "antigravity-cli") await setupAntigravityCliRuntime();
-      else throw new Error("Supported runtime setup: paperclipai runtime setup pi, cursor, kimi, antigravity, or antigravity-cli");
+      else throw new Error("Supported runtime setup: workturn runtime setup pi, cursor, kimi, antigravity, or antigravity-cli");
     });
 }

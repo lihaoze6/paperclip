@@ -5,6 +5,7 @@ import { useSearchParams } from "@/lib/router";
 import { SetupWizardNavigation, SetupWizardSidebar } from "../SetupWizard";
 import { SidebarNavItem } from "../SidebarNavItem";
 import { ChatDetailSidebar } from "./ChatDetailSidebar";
+import { useTranslation as useUiTranslation } from "@/i18n";
 
 /** Once setup completes, reuse the connection's normal management navigation. */
 export function ChatSetupSidebar({ NavItem = SidebarNavItem }: { NavItem?: typeof SidebarNavItem }) {
@@ -25,5 +26,11 @@ export function ChatSetupSidebar({ NavItem = SidebarNavItem }: { NavItem?: typeo
 export function ChatSetupNavigation(props: {
   labels?: string[]; step: number; availableStep: number; disabled?: boolean; onSelect: (step: number) => void;
 }) {
-  return <SetupWizardNavigation {...props} labels={props.labels ?? ["Choose agent", "Connect provider", "Try it"]} ariaLabel="Connection setup progress" />;
+  const { t: uiT } = useUiTranslation();
+  const labels = props.labels ?? [
+    uiT("messages.chatSetupChooseAgent"),
+    uiT("messages.chatSetupConnectProvider"),
+    uiT("messages.chatSetupTryIt"),
+  ];
+  return <SetupWizardNavigation {...props} labels={labels} ariaLabel={uiT("messages.chatSetupProgress")} />;
 }

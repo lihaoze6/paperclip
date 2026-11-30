@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Copy } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -19,17 +20,18 @@ export function CopyableGatewayUrl({
   endpointPath: string;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const { pushToast } = useToast();
   const url = gatewayEndpointUrl(endpointPath);
 
   async function copy() {
     try {
       await copyTextToClipboard(url);
-      pushToast({ title: "Gateway URL copied", tone: "success" });
+      pushToast({ title: "Gateway URL copied", titleKey: "messages.gatewayUrlCopied_f0e942a625", tone: "success" });
     } catch {
       pushToast({
-        title: "Copy failed",
-        body: "Clipboard access is unavailable.",
+        title: "Copy failed", titleKey: "messages.copyFailed_5b50e7a693",
+        body: "Clipboard access is unavailable.", bodyKey: "messages.clipboardAccessIsUnavailable_0899c211b7",
         tone: "error",
       });
     }
@@ -46,8 +48,8 @@ export function CopyableGatewayUrl({
         "flex min-w-0 max-w-full items-center gap-1 text-left font-mono text-xs text-muted-foreground hover:text-foreground",
         className,
       )}
-      title={`${url} — click to copy`}
-      aria-label="Copy gateway URL"
+      title={uiT("messages.clickToCopy_e235fcadd4", { value0: url })}
+      aria-label={uiT("messages.copyGatewayUrl_4af9347c26")}
     >
       <span className="min-w-0 truncate">{url}</span>
       <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

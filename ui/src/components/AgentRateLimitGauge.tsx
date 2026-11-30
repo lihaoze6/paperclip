@@ -10,6 +10,11 @@ import { Link } from "@/lib/router";
 import { cn, formatDateTime } from "@/lib/utils";
 import { formatProviderLimitTime } from "@/lib/provider-limit-message";
 import { useProviderLimitClock } from "@/hooks/useProviderLimitMessage";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
+
 
 type Tone = ProviderRateLimitSummary["tone"];
 
@@ -45,6 +50,7 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
   summary: ProviderRateLimitSummary;
   now: number;
 }) {
+  const { t: uiT } = useUiTranslation();
   const reachedId = summary.limited ? snapshot.limitReached?.windowId ?? null : null;
   const creditTone = summary.usingCredits ? "warn" : null;
   const credits = snapshot.credits;
@@ -56,7 +62,7 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
         return (
           <div key={window.id} className="space-y-1">
             <div className="flex items-baseline justify-between gap-3 text-xs">
-              <span className="truncate text-muted-foreground">{window.label}</span>
+              <span className="truncate text-muted-foreground">{localizedLabel(window)}</span>
               <span className={cn("shrink-0 tabular-nums", textClass[tone])}>
                 {Math.round(pct)}%
               </span>
@@ -67,11 +73,11 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
         );
       })}
       {summary.usingCredits && (
-        <div className="text-xs text-(--status-task-icon-todo)">Limit reached; work continues on account credits.</div>
+        <div className="text-xs text-(--status-task-icon-todo)">{uiT("messages.limitReachedWorkContinues_41e3f4972d")}</div>
       )}
       {credits && (credits.unlimited || credits.balance !== null || credits.hasCredits === false) && (
         <div className="text-xs text-muted-foreground">
-          {credits.unlimited ? "Unlimited credits" : credits.hasCredits === false ? "No credits remaining" : `${credits.balance} credits`}
+          {credits.unlimited ? uiT("messages.unlimitedCredits_f24795f575") : credits.hasCredits === false ? uiT("messages.noCreditsRemaining_41aec8aa95") : uiT("messages.credits_da1bd24713", { value0: credits.balance })}
         </div>
       )}
     </div>
@@ -86,6 +92,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
   detailsHref?: string;
   className?: string;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const resetAt = useMemo(() => {
     let latest: number | null = null;
     for (const iso of [...(snapshot?.windows.map(window => window.resetsAt) ?? []), snapshot?.limitReached?.resetsAt]) {
@@ -113,7 +120,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
             textClass[tone],
             className,
           )}
-          aria-label={`Provider usage limit: ${label}`}
+          aria-label={uiT("messages.providerUsageLimit_218915f232", { value0: label })}
           title={label}
         >
           {summary.limited
@@ -124,7 +131,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-3 p-3">
-        <div className="text-xs font-medium">{snapshot.provider === "openai" ? "Codex" : "Claude"} usage limits</div>
+        <div className="text-xs font-medium">{snapshot.provider === "openai" ? "Codex" : "Claude"}{" "}{uiT("messages.usageLimits_543aed169a")}</div>
         <AgentRateLimitPanel snapshot={snapshot} summary={summary} now={now} />
         <div className="flex flex-wrap items-center justify-between gap-3 text-(length:--text-micro) text-muted-foreground">
           <span>Reported {formatDateTime(snapshot.observedAt, { includeTimeZone: true })}</span>

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { describeError } from "@/api/errors";
 import { Bot } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -30,6 +31,7 @@ export interface MuseConnectionDetailsProps {
 
 /** The settings view uses the same connection evidence as the invitation. */
 export function MuseConnectionDetails({ connection, pairing, busy, error, offline = false, onTest, onRepair, onPause, onDisconnect, onRefresh, onAttest, onAttestDetectorCleanup }: MuseConnectionDetailsProps) {
+  const { t: uiT } = useUiTranslation();
   const b = connection.binding;
   const [attestation, setAttestation] = useState<MuseAttestStopInput | null>(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -50,9 +52,9 @@ export function MuseConnectionDetails({ connection, pairing, busy, error, offlin
   const configure = !offline && connection.enabled && connection.canConfigureConnection && !!connection.publicOrigin;
   const timestamp = (value: string | null) => value ? formatDateTime(value, { includeSeconds: true }) : "Not observed";
   return <div className="space-y-4">
-    <p className="text-sm text-muted-foreground">Muse uses its own tools and permissions. Paperclip coordinates company tasks and questions. Provider usage and cost are unavailable.</p>
-    {!connection.enabled && <p className="text-sm text-muted-foreground">Muse is disabled in experimental settings. Connection cleanup and stop evidence remain available.</p>}
-    {!connection.publicOrigin && <p className="text-sm text-muted-foreground">An authenticated instance with a public HTTPS URL is required to connect Muse.</p>}
+    <p className="text-sm text-muted-foreground">{uiT("messages.museUsesItsOwn_9d1157e9dc")}</p>
+    {!connection.enabled && <p className="text-sm text-muted-foreground">{uiT("messages.museIsDisabledIn_1444d66c91")}</p>}
+    {!connection.publicOrigin && <p className="text-sm text-muted-foreground">{uiT("messages.anAuthenticatedInstanceWith_203b01ac64")}</p>}
     {b && <>
       <MuseConnectionChecks state={state} />
       <dl className="space-y-2 text-xs">
@@ -69,82 +71,83 @@ export function MuseConnectionDetails({ connection, pairing, busy, error, offlin
           ["Usage and cost", "Unavailable"],
         ].map(([label, value]) => <div key={label} className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-muted-foreground">{label}</dt><dd className="font-mono">{value}</dd></div>)}
       </dl>
-      <p className="text-xs text-muted-foreground">Receiver contact is persisted in batches and may lag by up to {Math.ceil(b.contactPersistenceLagMs / 1000)} seconds. Public receiver checks are unverified. Only an authenticated reply confirms Muse can work.</p>
-      {b.status === "revoked" && <p role="status" className="text-sm text-muted-foreground">Disconnected. Paperclip credentials and execution authority were revoked.</p>}
+      <p className="text-xs text-muted-foreground">{uiT("messages.receiverContactIsPersisted_3f6fa8f8eb")}{" "}{Math.ceil(b.contactPersistenceLagMs / 1000)}{" "}{uiT("messages.secondsPublicReceiverChecks_8f4bc14852")}</p>
+      {b.status === "revoked" && <p role="status" className="text-sm text-muted-foreground">{uiT("messages.disconnectedPaperclipCredentialsAnd_409b79b3ab")}</p>}
       {(b.cleanup.pending || b.status === "revoked") && <div className="space-y-2 text-sm text-muted-foreground">
-        {"detectorRemovalRequested" in b.cleanup && b.cleanup.detectorRemovalRequested === true && !b.cleanup.detectorRemoved && <p>Detector removal requested; completion is not confirmed.</p>}
-        <p>Detector removal: {b.cleanup.detectorEvidence?.source === "operator_runtime_attestation" ? "operator-attested" : b.cleanup.detectorRemoved ? "acknowledged" : "not confirmed"}. Worker quiescence: {b.cleanup.workerQuiescenceReported ? "reported" : "not confirmed"}.</p>
-        {b.cleanup.authenticatedAfterRevocation === false && <p>After disconnect, the receiver disables itself when it next reaches Paperclip. Cleanup cannot be confirmed through the revoked connection.</p>}
-        {b.cleanup.expiresAt && <p className="text-xs">Cleanup capability expires {formatDateTime(b.cleanup.expiresAt)}.</p>}
-        {b.cleanup.detectorEvidence && <p>Recorded {timestamp(b.cleanup.detectorEvidence.recordedAt)}: {b.cleanup.detectorEvidence.source === "operator_runtime_attestation" ? "operator attestation from a supported runtime hook listing" : "authenticated worker report"}. This is not independent provider confirmation.</p>}
+        {"detectorRemovalRequested" in b.cleanup && b.cleanup.detectorRemovalRequested === true && !b.cleanup.detectorRemoved && <p>{uiT("messages.detectorRemovalRequestedCompletion_3c3e78aeda")}</p>}
+        <p>{uiT("messages.detectorRemoval_a23462f487")}{" "}{b.cleanup.detectorEvidence?.source === "operator_runtime_attestation" ? uiT("messages.operatorAttested_58e5d31b78") : b.cleanup.detectorRemoved ? uiT("messages.acknowledged_3ef25c8491") : uiT("messages.notConfirmed_2399158583")}{uiT("messages.workerQuiescence_cb0f0b7431")}{" "}{b.cleanup.workerQuiescenceReported ? uiT("messages.reported_8e752bb981") : uiT("messages.notConfirmed_2399158583")}.</p>
+        {b.cleanup.authenticatedAfterRevocation === false && <p>{uiT("messages.afterDisconnectTheReceiver_97089b2ed2")}</p>}
+        {b.cleanup.expiresAt && <p className="text-xs">{uiT("messages.cleanupCapabilityExpires_a6269ade96")}{" "}{formatDateTime(b.cleanup.expiresAt)}.</p>}
+        {b.cleanup.detectorEvidence && <p>{uiT("messages.recorded_c7175fa7a0")}{" "}{timestamp(b.cleanup.detectorEvidence.recordedAt)}: {b.cleanup.detectorEvidence.source === "operator_runtime_attestation" ? uiT("messages.operatorAttestationFromA_fab20cadd9") : uiT("messages.authenticatedWorkerReport_4c2efeae45")}{uiT("messages.thisIsNotIndependent_5b3d0fcb54")}</p>}
         {b.cleanup.attestationEligible && onAttestDetectorCleanup && !detectorSnapshot && <Button type="button" variant="outline" disabled={busy || offline} onClick={() => {
           if (!b.cleanup.hookScript) return;
           setDetectorSnapshot({ bindingId: b.id, generation: b.generation, expectedRevision: b.revision, qualificationId: b.qualification?.id ?? null, hookScript: b.cleanup.hookScript });
-        }}>Record detector removal observation</Button>}
-        <p>Detector removal, worker stopping, and sandbox cleanup are separate. Paperclip cannot verify every private Muse tool or stop all personal Muse conversations.</p>
+        }}>{uiT("messages.recordDetectorRemovalObservation_6c8fa9b23e")}</Button>}
+        <p>{uiT("messages.detectorRemovalWorkerStopping_8efa1d1a0b")}</p>
       </div>}
       {b.stop.status !== "none" && <div className="space-y-3 text-sm">
-        <p className="text-muted-foreground">{b.stop.status === "operator_attested" ? "You attested that this assignment’s Muse worker stopped."
-          : b.stop.status === "worker_reported" ? "Muse reported that this assignment’s worker is quiescent. Independent private effects remain unconfirmed."
-          : "Paperclip fenced this assignment’s authority. Its external stop cannot be confirmed."}</p>
-        {b.stop.nativeEffectsUnknown && <p role="status" className="text-muted-foreground">Native effect outcomes remain unknown and block replacement work. Worker attestation does not resolve or replay those effects.</p>}
-        {b.stop.boundary && stopBindingRevision == null && b.stop.status !== "operator_attested" && <p role="status" className="text-muted-foreground">Stop binding revision is unavailable. Refresh to inspect this assignment before attesting.</p>}
+        <p className="text-muted-foreground">{b.stop.status === "operator_attested" ? uiT("messages.youAttestedThatThis_527bb2606f")
+          : b.stop.status === "worker_reported" ? uiT("messages.museReportedThatThis_a5b30dade0")
+          : uiT("messages.paperclipFencedThisAssignment_f5f0c7af84")}</p>
+        {b.stop.nativeEffectsUnknown && <p role="status" className="text-muted-foreground">{uiT("messages.nativeEffectOutcomesRemain_177a41d81c")}</p>}
+        {b.stop.boundary && stopBindingRevision == null && b.stop.status !== "operator_attested" && <p role="status" className="text-muted-foreground">{uiT("messages.stopBindingRevisionIs_9fe4f84e00")}</p>}
         {b.stop.boundary && b.stop.status !== "operator_attested" && !attestation && <Button type="button" variant="outline" disabled={busy || stopBindingRevision == null} onClick={() => {
           if (!b.stop.boundary || stopBindingRevision == null) return;
           setAttestation({ boundary: { ...b.stop.boundary }, expectedRevision: stopBindingRevision, workerStopped: true }); setConfirmed(false);
-        }}>Attest this worker stopped</Button>}
+        }}>{uiT("messages.attestThisWorkerStopped_f313921c78")}</Button>}
       </div>}
     </>}
-    {detectorSnapshot && <section aria-label="Record exact Muse detector removal" className="space-y-3 rounded-md border border-border p-3">
-      <p className="text-sm font-medium">Record an observation of this exact detector</p>
+    {detectorSnapshot && <section aria-label={uiT("messages.recordExactMuseDetector_207538d416")} className="space-y-3 rounded-md border border-border p-3">
+      <p className="text-sm font-medium">{uiT("messages.recordAnObservationOf_5d2438f277")}</p>
       <p className="break-all font-mono text-xs">{detectorSnapshot.hookScript}</p>
-      <p className="text-sm text-muted-foreground">Use Muse’s supported <code>{"hooks.list({ include_disabled: true })"}</code> after revocation to verify this exact registered script is absent. Disabled checks, silence, or a removal request are insufficient. The retained hook ID and observation are your report. Paperclip does not verify installation, query Muse, or remove the hook.</p>
-      <label className="block space-y-2 text-sm">Registered hook ID<Input aria-label="Registered Muse hook ID" value={detectorHookId} onChange={event => { setDetectorHookId(event.target.value); setDetectorConfirmed(false); }} autoComplete="off" /></label>
-      <label className="block space-y-2 text-sm">Observation SHA-256<Input aria-label="Detector removal observation SHA-256" value={observationDigest} onChange={event => { setObservationDigest(event.target.value); setDetectorConfirmed(false); }} autoComplete="off" /></label>
-      <p className="text-xs text-muted-foreground">Use the digest of the secret-free runtime observation. Do not paste the listing, a URL, credentials, or private tool output.</p>
-      <label className="block space-y-2 text-sm">Observed at (UTC)<Input aria-label="Detector removal observed at (UTC)" value={detectorObservedAt} onChange={event => { setDetectorObservedAt(event.target.value); setDetectorConfirmed(false); }} placeholder="YYYY-MM-DDTHH:mm:ss.sssZ" autoComplete="off" /></label>
-      <p className="text-xs text-muted-foreground">Enter the actual runtime listing time, not the time you submit this form. Paperclip checks it against revocation and the qualification deadline.</p>
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={detectorConfirmed} onChange={event => setDetectorConfirmed(event.target.checked)} className="mt-1 accent-primary" /><span>I observed this exact hook absent in the supported runtime listing after revocation. This attests detector removal only, not worker stopping or private effects.</span></label>
-      <div className="flex items-center justify-between gap-3"><Button type="button" variant="ghost" onClick={() => setDetectorSnapshot(null)}>Cancel</Button><Button type="button" disabled={!detectorConfirmed || !detectorObservedAtValid || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(detectorHookId) || !/^[a-f0-9]{64}$/.test(observationDigest) || busy || offline} onClick={() => onAttestDetectorCleanup?.({ ...detectorSnapshot, detectorRemoved: true, observation: { method: "hooks.list", includeDisabled: true, hookId: detectorHookId, outcome: "exact_hook_absent", observedAt: detectorObservedAt, sha256: observationDigest } })}>Confirm detector observation</Button></div>
+      <p className="text-sm text-muted-foreground">{uiT("messages.useMuseSSupported_8c8b1bd341")}{" "}<code>{"hooks.list({ include_disabled: true })"}</code>{" "}{uiT("messages.afterRevocationToVerify_8474f86f0e")}</p>
+      <label className="block space-y-2 text-sm">{uiT("messages.registeredHookId_465d132437")}<Input aria-label={uiT("messages.registeredMuseHookId_a26aaf2523")} value={detectorHookId} onChange={event => { setDetectorHookId(event.target.value); setDetectorConfirmed(false); }} autoComplete="off" /></label>
+      <label className="block space-y-2 text-sm">{uiT("messages.observationSha_226bc7b7d2")}<Input aria-label={uiT("messages.detectorRemovalObservationSha_45f3cbec4b")} value={observationDigest} onChange={event => { setObservationDigest(event.target.value); setDetectorConfirmed(false); }} autoComplete="off" /></label>
+      <p className="text-xs text-muted-foreground">{uiT("messages.useTheDigestOf_4b44442658")}</p>
+      <label className="block space-y-2 text-sm">{uiT("messages.observedAtUtc_12c92d03e8")}<Input aria-label={uiT("messages.detectorRemovalObservedAt_378ee8b40b")} value={detectorObservedAt} onChange={event => { setDetectorObservedAt(event.target.value); setDetectorConfirmed(false); }} placeholder={uiT("messages.yyyyMmDdthhMm_91fee1e19c")} autoComplete="off" /></label>
+      <p className="text-xs text-muted-foreground">{uiT("messages.enterTheActualRuntime_e1551b4c0c")}</p>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={detectorConfirmed} onChange={event => setDetectorConfirmed(event.target.checked)} className="mt-1 accent-primary" /><span>{uiT("messages.iObservedThisExact_196f0a0f61")}</span></label>
+      <div className="flex items-center justify-between gap-3"><Button type="button" variant="ghost" onClick={() => setDetectorSnapshot(null)}>{uiT("common.cancel")}</Button><Button type="button" disabled={!detectorConfirmed || !detectorObservedAtValid || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(detectorHookId) || !/^[a-f0-9]{64}$/.test(observationDigest) || busy || offline} onClick={() => onAttestDetectorCleanup?.({ ...detectorSnapshot, detectorRemoved: true, observation: { method: "hooks.list", includeDisabled: true, hookId: detectorHookId, outcome: "exact_hook_absent", observedAt: detectorObservedAt, sha256: observationDigest } })}>{uiT("messages.confirmDetectorObservation_c3aca3cfc7")}</Button></div>
     </section>}
-    {attestation && <section aria-label="Attest this Muse worker stopped" className="space-y-3 rounded-md border border-border p-3">
-      <p className="text-sm font-medium">Confirm the worker for this exact assignment stopped</p>
+    {attestation && <section aria-label={uiT("messages.attestThisMuseWorker_bb08a4fc42")} className="space-y-3 rounded-md border border-border p-3">
+      <p className="text-sm font-medium">{uiT("messages.confirmTheWorkerFor_90d155a5ba")}</p>
       <dl className="space-y-2 text-xs">
-        {Object.entries(attestation.boundary).map(([key, value]) => <div key={key} className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-muted-foreground">{key}</dt><dd className="break-all font-mono">{value === null ? "None" : String(value)}</dd></div>)}
+        {Object.entries(attestation.boundary).map(([key, value]) => <div key={key} className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-muted-foreground">{key}</dt><dd className="break-all font-mono">{value === null ? uiT("common.none") : String(value)}</dd></div>)}
       </dl>
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} className="mt-1 accent-primary" /><span>I have stopped this Muse worker for the named assignment and run. This does not certify independent private tools or unknown native effects.</span></label>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} className="mt-1 accent-primary" /><span>{uiT("messages.iHaveStoppedThis_2c0f8e9726")}</span></label>
       <div className="flex items-center justify-between gap-3">
-        <Button type="button" variant="ghost" onClick={() => setAttestation(null)}>Cancel</Button>
-        <Button type="button" disabled={!confirmed || busy} onClick={() => onAttest(attestation)}>Confirm worker stopped</Button>
+        <Button type="button" variant="ghost" onClick={() => setAttestation(null)}>{uiT("common.cancel")}</Button>
+        <Button type="button" disabled={!confirmed || busy} onClick={() => onAttest(attestation)}>{uiT("messages.confirmWorkerStopped_42a28c5d16")}</Button>
       </div>
     </section>}
     {pairing && !b?.paired && <div className="space-y-2">
-      <AgentSetupPrompt key={pairing.bindingId + pairing.revision} prompt={pairing.setupInstruction} label="Copy setup prompt" title="Connect your Muse" agent={{ name: "Muse", icon: <Bot className="size-5" /> }} description="Paste into your current Muse conversation. Complete Connect Paperclip if Muse asks, then approve the Paperclip hostname." />
-      <p className="text-xs text-muted-foreground">One-use setup expires {formatDateTime(pairing.expiresAt)}. Muse keeps the connection credential in its secure vault. Hostname permission applies to future requests to this Paperclip hostname.</p>
+      <AgentSetupPrompt key={pairing.bindingId + pairing.revision} prompt={pairing.setupInstruction} label={uiT("common.copySetupPrompt")} title={uiT("messages.connectYourMuse_3e78038c45")} agent={{ name: "Muse", icon: <Bot className="size-5" /> }} description={uiT("messages.pasteIntoYourCurrent_e70cbf53a1")} />
+      <p className="text-xs text-muted-foreground">{uiT("messages.oneUseSetupExpires_5fa80843e0")}{" "}{formatDateTime(pairing.expiresAt)}{uiT("messages.museKeepsTheConnection_2a2f3d6b51")}</p>
     </div>}
     <div className="flex flex-wrap items-center gap-2">
-      {live && <Button type="button" variant="outline" disabled={!configure || b.credentialState !== "active" || !b.paired || busy || testing} onClick={onTest}>{testing ? "Testing background reply…" : "Test background reply"}</Button>}
-      <Button type="button" variant="outline" disabled={!configure || busy} onClick={onRepair}>{b?.credentialState === "expired" ? "Reconnect Muse" : live ? "Repair connection" : "Connect Muse"}</Button>
-      {connection.agentStatus !== "paused" && connection.agentStatus !== "terminated" && <Button type="button" variant="outline" disabled={busy} onClick={onPause}>Pause agent</Button>}
-      {live && <Button type="button" variant="outline" disabled={busy} onClick={onDisconnect}>Disconnect</Button>}
-      <Button type="button" variant="ghost" disabled={busy} onClick={onRefresh}>Refresh</Button>
-      <Button type="button" asChild variant="ghost"><a href="https://muse.ai" target="_blank" rel="noopener noreferrer">Open Muse</a></Button>
+      {live && <Button type="button" variant="outline" disabled={!configure || b.credentialState !== "active" || !b.paired || busy || testing} onClick={onTest}>{testing ? uiT("messages.testingBackgroundReply_0a33c14dae") : uiT("messages.testBackgroundReply_c97eb158dc")}</Button>}
+      <Button type="button" variant="outline" disabled={!configure || busy} onClick={onRepair}>{b?.credentialState === "expired" ? uiT("messages.reconnectMuse_766016a6b5") : live ? uiT("messages.repairConnection_483aefecfb") : uiT("messages.connectMuse_2e6b5b5f69")}</Button>
+      {connection.agentStatus !== "paused" && connection.agentStatus !== "terminated" && <Button type="button" variant="outline" disabled={busy} onClick={onPause}>{uiT("messages.pauseAgent_51ca75d39c")}</Button>}
+      {live && <Button type="button" variant="outline" disabled={busy} onClick={onDisconnect}>{uiT("common.disconnect")}</Button>}
+      <Button type="button" variant="ghost" disabled={busy} onClick={onRefresh}>{uiT("common.refresh")}</Button>
+      <Button type="button" asChild variant="ghost"><a href="https://muse.ai" target="_blank" rel="noopener noreferrer">{uiT("common.openMuse")}</a></Button>
     </div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </div>;
 }
 
 export function MuseRunnerConnection({ companyId, agentId }: { companyId?: string; agentId?: string }) {
+  const { t: uiT } = useUiTranslation();
   const cache = useQueryClient();
   const muse = useMuseConnection(companyId, agentId);
   const pause = useMutation({ mutationFn: () => agentsApi.pause(agentId!, companyId), onSuccess: () => {
     void muse.refresh(); void cache.invalidateQueries({ queryKey: queryKeys.agents.detail(agentId!) });
     if (companyId) void cache.invalidateQueries({ queryKey: queryKeys.agents.list(companyId) });
   } });
-  if (!agentId) return <p className="text-sm text-muted-foreground">Save the agent, then connect your personal Muse here.</p>;
+  if (!agentId) return <p className="text-sm text-muted-foreground">{uiT("messages.saveTheAgentThen_aa919f7181")}</p>;
   const error = muse.state.error ?? muse.pair.error ?? muse.verify.error ?? muse.revoke.error ?? muse.attest.error ?? muse.attestDetector.error ?? pause.error;
-  if (muse.identity.failed) return <div className="space-y-3"><p role="alert" className="text-sm text-destructive">Unable to confirm your account. Refresh to inspect this Muse connection.</p><Button type="button" variant="outline" onClick={() => { void cache.invalidateQueries({ queryKey: queryKeys.auth.session }); }}>Refresh</Button></div>;
-  if (!muse.state.data) return <div className="space-y-3"><p role="status" className="text-sm text-muted-foreground">{muse.state.error ? "Unable to load the Muse connection." : "Loading Muse connection…"}</p>{error && <p role="alert" className="text-sm text-destructive">{describeError(error).body}</p>}<Button type="button" variant="outline" onClick={() => { void muse.state.refetch(); }}>Refresh</Button></div>;
+  if (muse.identity.failed) return <div className="space-y-3"><p role="alert" className="text-sm text-destructive">{uiT("messages.unableToConfirmYour_6269219328")}</p><Button type="button" variant="outline" onClick={() => { void cache.invalidateQueries({ queryKey: queryKeys.auth.session }); }}>{uiT("common.refresh")}</Button></div>;
+  if (!muse.state.data) return <div className="space-y-3"><p role="status" className="text-sm text-muted-foreground">{muse.state.error ? uiT("messages.unableToLoadThe_b4d24c4b73") : uiT("messages.loadingMuseConnection_6330655b06")}</p>{error && <p role="alert" className="text-sm text-destructive">{describeError(error).body}</p>}<Button type="button" variant="outline" onClick={() => { void muse.state.refetch(); }}>{uiT("common.refresh")}</Button></div>;
   return <MuseConnectionDetails key={muse.identity.userId} connection={muse.state.data} pairing={muse.pairing} offline={muse.state.isError}
     busy={muse.pair.isPending || muse.verify.isPending || muse.revoke.isPending || muse.attest.isPending || muse.attestDetector.isPending || pause.isPending}
     error={error ? describeError(error).body : undefined} onTest={() => { if (muse.binding) muse.verify.mutate(muse.binding); }} onRepair={muse.repair}

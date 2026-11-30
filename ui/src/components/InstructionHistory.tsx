@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import type { AgentInstructionsFileDetail } from "@paperclipai/shared";
@@ -23,6 +24,7 @@ export function InstructionHistory({
   disabled: boolean;
   onRestored: (file: AgentInstructionsFileDetail) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const history = useInfiniteQuery({
@@ -70,16 +72,14 @@ export function InstructionHistory({
         variant="outline"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-      >
-        History
-      </Button>
+      >{uiT("common.history")}</Button>
       {open && (
         <div className="space-y-3">
           {historyView.kind === "error" && (
             <QueryErrorState
               size="panel"
               error={historyView.error}
-              action="load revision history"
+              action={uiT("messages.loadRevisionHistory_c8ed61f877")}
               onRetry={historyView.retry}
               retrying={historyView.isFetching}
             />
@@ -88,7 +88,7 @@ export function InstructionHistory({
             <QueryErrorState
               size="panel"
               error={diffView.error}
-              action="load the revision diff"
+              action={uiT("messages.loadTheRevisionDiff_7687d660b2")}
               onRetry={diffView.retry}
               retrying={diffView.isFetching}
             />
@@ -97,7 +97,7 @@ export function InstructionHistory({
             <p role="alert" className="text-sm text-destructive">{describeError(restore.error).body}</p>
           )}
           {(historyView.kind === "loading" || historyView.kind === "reconnecting") && (
-            <p role="status" className="text-sm text-muted-foreground">Loading revisions…</p>
+            <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingRevisions_c5c8519659")}</p>
           )}
           {history.data?.pages
             .flatMap((page) => page.revisions)
@@ -114,7 +114,7 @@ export function InstructionHistory({
                 <span className="text-sm text-muted-foreground">
                   {revision.source} ·{" "}
                   {new Date(revision.createdAt).toLocaleString()}
-                  {revision.id === currentRevisionId ? " · Current" : ""}
+                  {revision.id === currentRevisionId ? (" " + uiT("messages.current_995e3aca10")) : ""}
                 </span>
               </div>
             ))}
@@ -124,13 +124,11 @@ export function InstructionHistory({
               variant="ghost"
               disabled={history.isFetchingNextPage}
               onClick={() => void history.fetchNextPage()}
-            >
-              Older revisions
-            </Button>
+            >{uiT("messages.olderRevisions_11ad78ef61")}</Button>
           )}
           {diff.data && (
             <>
-              <p className="text-sm text-muted-foreground">Selected revision</p>
+              <p className="text-sm text-muted-foreground">{uiT("messages.selectedRevision_52dba32d2d")}</p>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
                 {diff.data.from.content}
               </pre>
@@ -152,13 +150,9 @@ export function InstructionHistory({
                   selected === currentRevisionId
                 }
                 onClick={() => restore.mutate()}
-              >
-                Restore as new revision
-              </Button>
+              >{uiT("messages.restoreAsNewRevision_b5a5664049")}</Button>
               {disabled && (
-                <p className="text-sm text-muted-foreground">
-                  Save or cancel your edits before restoring.
-                </p>
+                <p className="text-sm text-muted-foreground">{uiT("messages.saveOrCancelYour_da38de7c17")}</p>
               )}
             </>
           )}

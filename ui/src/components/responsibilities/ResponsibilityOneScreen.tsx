@@ -27,6 +27,7 @@ import {
   WorkKind,
 } from "./ResponsibilityViewParts";
 import type { ResponsibilityViewProps } from "./view-props";
+import { useTranslation } from "@/i18n";
 
 const CAP: Record<WorkItemKind, number> = { project: 3, task: 4, routine: 3 };
 const TITLE: Record<WorkItemKind, string> = { project: "Projects", task: "Tasks", routine: "Routines" };
@@ -179,16 +180,13 @@ function CappedList({
 
 /** The key to the marks on the rows, in words. */
 function BearingKey() {
+  const { t } = useTranslation();
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" data-bearing-key="">
       <span className={cn("flex items-center gap-1", BEARING_TEXT.holding)}>
-        <BearingIcon bearing="holding" />
-        Holding the number back
-      </span>
+        <BearingIcon bearing="holding" />{t("messages.holdingTheNumberBack_4b544a4a8d")}</span>
       <span className={cn("flex items-center gap-1", BEARING_TEXT.moving)}>
-        <BearingIcon bearing="moving" />
-        Moving it
-      </span>
+        <BearingIcon bearing="moving" />{t("messages.movingIt_e860e50605")}</span>
     </p>
   );
 }
@@ -215,6 +213,7 @@ export function ResponsibilityOneScreen({
   onReviewProposal,
   onEditBar,
 }: ResponsibilityViewProps) {
+  const { t } = useTranslation();
   const { rollup } = responsibility;
   // How automated it is, from the owner's automation read (active responsibilities only).
   const automationQuery = useQuery({
@@ -278,16 +277,14 @@ export function ResponsibilityOneScreen({
         <Card id="responsibility-bar-summary" elevation="low" className="h-fit gap-5 px-5 py-5 lg:col-span-2" aria-labelledby="one-screen-bar-heading">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="one-screen-bar-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The bar</h2>
+              <h2 id="one-screen-bar-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("messages.theBar_1904e68cc4")}</h2>
               {canEditBar ? (
                 <Button size="xs" variant="ghost" onClick={onEditBar}>
-                  <Pencil aria-hidden="true" />
-                  Edit the bar
-                </Button>
+                  <Pencil aria-hidden="true" />{t("messages.editTheBar_259188ee69")}</Button>
               ) : null}
             </div>
             <p className="text-sm text-foreground">
-              {standard || <span className="text-muted-foreground">No bar yet.</span>}
+              {standard || <span className="text-muted-foreground">{t("messages.noBarYet_90a584bacd")}</span>}
             </p>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -313,9 +310,7 @@ export function ResponsibilityOneScreen({
           </div>
           {narrative.summary?.text.trim() ? (
             <section aria-labelledby="one-screen-affecting-heading" className="flex flex-col gap-1.5 border-t border-border pt-4" data-affecting-summary="">
-              <h3 id="one-screen-affecting-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                What is affecting the number
-              </h3>
+              <h3 id="one-screen-affecting-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("messages.whatIsAffectingTheNumber_7e3e0c0de0")}</h3>
               <NarrativeParagraph summary={narrative.summary} stillWaiting={narrative.stillWaiting} />
             </section>
           ) : null}

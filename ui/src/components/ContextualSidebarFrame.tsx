@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCompany } from "@/context/CompanyContext";
@@ -26,6 +27,7 @@ export function ContextualSidebarFrame({
   className?: string;
   children: ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const { selectedCompany } = useCompany();
   const { isMobile, setSidebarOpen } = useSidebar();

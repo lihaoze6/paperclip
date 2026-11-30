@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { sourceWithEnglishCopy } from "../../../i18n/source-copy.test-support";
 import { describe, expect, it } from "vitest";
 
 function source(relativePath: string) {
-  return readFileSync(new URL(relativePath, import.meta.url), "utf8");
+  return sourceWithEnglishCopy(readFileSync(new URL(relativePath, import.meta.url), "utf8"));
 }
 
 describe("chat connector UI contract", () => {
@@ -184,8 +185,8 @@ describe("chat connector UI contract", () => {
     expect(setup).not.toContain("/setprivacy");
     expect(setup).toContain("/task@bot_username");
     expect(setup).toContain("registers its command menu automatically");
-    expect(setup).toContain(
-      "ordinary\n          mentions are not delivered to bots",
+    expect(setup.replace(/\s+/g, " ")).toContain(
+      "ordinary mentions are not delivered to bots",
     );
     expect(setup).toContain("Create Azure Bot");
     expect(setup).toContain("Microsoft 365 work or school organization");

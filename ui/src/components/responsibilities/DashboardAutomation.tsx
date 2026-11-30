@@ -46,6 +46,7 @@ import { activeResponsibilities } from "@/lib/responsibility-views";
 import { Link } from "@/lib/router";
 import { useOpenAutomationConversation } from "@/hooks/useOpenAutomationConversation";
 import { cn, issueUrl } from "@/lib/utils";
+import { useTranslation } from "@/i18n";
 import { AutomationStartIcon, webhookSecuredWords } from "./AutomationParts";
 import { BoardAreaHeader } from "./BoardLayout";
 import { localTimeZone, MakeRoutineDialog, type RoutineTaskTarget } from "./MakeRoutineDialog";
@@ -69,10 +70,10 @@ const LEVEL_ICON: Record<ResponsibilityAutomationLevel, LucideIcon> = {
 };
 
 /** The hint's trigger, hedged: it is a suggestion the agent refines. */
-const HINT_LABEL: Record<AutomationTrigger, string> = {
-  schedule: "Could run on a schedule",
-  webhook: "Could start from a webhook",
-  standing_check: "Could be a standing check",
+const HINT_LABEL_KEYS: Record<AutomationTrigger, string> = {
+  schedule: "messages.couldRunOnA_fbb72b722a",
+  webhook: "messages.couldStartFromA_7d84986dbe",
+  standing_check: "messages.couldBeAStanding_7bc05fec03",
 };
 
 /** Points the shared `.status-chip` / `.status-fill` recipes at a level's hue. */
@@ -159,6 +160,7 @@ function AutomationSummary({
   onToggle: (level: ResponsibilityAutomationLevel) => void;
   onClear: () => void;
 }) {
+  const { t } = useTranslation();
   const total = RESPONSIBILITY_AUTOMATION_LEVELS.reduce((sum, level) => sum + counts[level], 0);
   const sentence = automationSentence({ total, manual: counts.manual, candidates: remainingCandidateCount(read, dismissed) });
   const { automations, manualTasks } = read.totals;
@@ -166,14 +168,14 @@ function AutomationSummary({
     <Card elevation="low" className="gap-4 px-5 py-4" aria-labelledby="responsibility-automation-heading" data-automation-summary="">
       <div className="flex items-baseline justify-between gap-3">
         <h3 id="responsibility-automation-heading" className="text-sm font-semibold text-foreground">
-          How much runs without you
+          {t("messages.howMuchRunsWithout_4880aa5d17")}
         </h3>
         <p className="text-xs text-muted-foreground tabular-nums">
-          {total === 1 ? "1 responsibility" : `${total} responsibilities`}
+          {total === 1 ? t("messages.1Responsibility_98d67b6dcc") : t("messages.countResponsibilities_f912a5ee38", { count: total })}
         </p>
       </div>
       <LevelBar counts={counts} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Show responsibilities by how automated they are">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t("messages.showResponsibilitiesByHow_1ed4c8db26")}>
         {RESPONSIBILITY_AUTOMATION_LEVELS.map((level) => {
           const pressed = filter.has(level);
           return (
@@ -202,13 +204,18 @@ function AutomationSummary({
         <p className="text-sm text-foreground" data-automation-sentence="">{sentence}</p>
         <p className="flex flex-wrap items-center gap-x-1 text-xs tabular-nums text-muted-foreground" data-automation-totals="">
           <span>
-            {automations === 1 ? "1 automation running" : `${automations} automations running`}
+            {automations === 1
+              ? t("messages.countAutomationRunning_a258f86fe7", { count: automations })
+              : t("messages.countAutomationsRunning_3f7a25db31", { count: automations })}
             <span aria-hidden="true"> · </span>
-            {manualTasks === 1 ? "1 manual task" : `${manualTasks} manual tasks`} in the last {read.recentDays} days
+            {manualTasks === 1
+              ? t("messages.countManualTask_98aecadea5", { count: manualTasks })
+              : t("messages.countManualTasks_d507f33888", { count: manualTasks })}{" "}
+            {t("messages.inTheLastCount_af241aadbd", { count: read.recentDays })}
           </span>
           {filter.size > 0 ? (
             <Button type="button" variant="link" size="xs" className="h-auto px-1 text-xs" onClick={onClear} data-automation-show-all="">
-              Show all
+              {t("common.showAll")}
             </Button>
           ) : null}
         </p>
@@ -251,12 +258,13 @@ function CandidateRow({
   now: Date;
   actions: RowActions;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const conversation = useOpenAutomationConversation();
   const offer = candidate.pendingOffer;
   const hint = candidate.hint;
   const reason = hint ? null : candidateReasonWords(candidate, agentName, now);
-  const who = candidate.responsibleAgentId ? agentName(candidate.responsibleAgentId) ?? "your agent" : null;
+  const who = candidate.responsibleAgentId ? agentName(candidate.responsibleAgentId) ?? t("messages.yourAgent_bb00a1931d") : null;
   const talk = () => conversation.open({
     issueId: candidate.issueId,
     agentId: candidate.responsibleAgentId,
@@ -266,7 +274,7 @@ function CandidateRow({
   const accept = useMutation({
     mutationFn: () => routineSuggestionsApi.accept(candidate.issueId, offer!.interactionId, localTimeZone()),
     onSuccess: async (response) => {
-      actions.onMade(`“${response.routine.title}” is automated now: ${offer!.cadenceLabel}.`);
+      actions.onMade(t("messages.titleIsAutomatedNow_0b30112b22", { title: response.routine.title, cadence: offer!.cadenceLabel }));
       await refreshAutomation(queryClient);
     },
   });
@@ -296,14 +304,19 @@ function CandidateRow({
         {offer ? (
           <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-candidate-offer="">
             <AutomationStartIcon kind="schedule" />
-            <span className="truncate">{agentName(offer.agentId ?? "") ?? "Your agent"} offered to repeat it: {offer.cadenceLabel}</span>
+            <span className="truncate">
+              {t("messages.agentOfferedToRepeat_041d472c9b", {
+                agent: agentName(offer.agentId ?? "") ?? t("messages.yourAgent_1ffbc15d64"),
+                cadence: offer.cadenceLabel,
+              })}
+            </span>
           </p>
         ) : hint ? (
           <div className="flex min-w-0 flex-col gap-0.5" data-candidate-hint={hint.trigger}>
             <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground">
               <AutomationStartIcon kind={hint.trigger} />
               <span className="truncate">
-                {HINT_LABEL[hint.trigger]}
+                {t(HINT_LABEL_KEYS[hint.trigger])}
                 {hint.cadenceLabel ? <span className="font-normal text-muted-foreground"> · {hint.cadenceLabel}</span> : null}
               </span>
             </p>
@@ -312,20 +325,22 @@ function CandidateRow({
         ) : (
           <p className="text-xs text-muted-foreground" data-candidate-why="">
             {reason ? `${reason}. ` : null}
-            {who ? `How it could run is unclear from the title; work it out with ${who}.` : "How it could run is unclear from the title."}
+            {who
+              ? t("messages.howItCouldRun_037fa97a14", { who })
+              : t("messages.howItCouldRun_9d287e0a7a")}
           </p>
         )}
         {candidate.conversation ? (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-candidate-conversation={candidate.conversation.state}>
             <MessagesSquare aria-hidden="true" className="size-3 shrink-0" />
             {candidate.conversation.state === "proposal_waiting"
-              ? `${agentName(candidate.conversation.agentId ?? "") ?? "Your agent"} has proposed an automation`
-              : `Talking it through with ${agentName(candidate.conversation.agentId ?? "") ?? "your agent"}`}
+              ? t("messages.agentHasProposedAn_32a80e4b87", { agent: agentName(candidate.conversation.agentId ?? "") ?? t("messages.yourAgent_1ffbc15d64") })
+              : t("messages.talkingItThroughWith_e8d1f44ab9", { agent: agentName(candidate.conversation.agentId ?? "") ?? t("messages.yourAgent_bb00a1931d") })}
           </p>
         ) : null}
         {error ? (
           <p role="alert" className="text-xs text-destructive">
-            {conversation.error ? "Couldn’t open the conversation." : "Couldn’t accept the offer."} {describeError(error).body}
+            {conversation.error ? t("messages.couldnTOpenThe_c1fa56c45e") : t("messages.couldnTAcceptThe_9e4d2c34ca")} {describeError(error).body}
           </p>
         ) : null}
       </div>
@@ -334,10 +349,10 @@ function CandidateRow({
           <>
             <Button type="button" size="xs" disabled={accept.isPending} onClick={() => accept.mutate()}>
               <Repeat aria-hidden="true" />
-              {accept.isPending ? "Accepting…" : "Accept"}
+              {accept.isPending ? t("messages.accepting_a168fd64e9") : t("messages.accept_89713b9c9c")}
             </Button>
             <Button type="button" size="xs" variant="ghost" disabled={accept.isPending} onClick={() => actions.onSetUpByHand(candidate, responsibilityId)}>
-              Change
+              {t("messages.change_c0bf75bd78")}
             </Button>
           </>
         ) : (
@@ -346,16 +361,16 @@ function CandidateRow({
               type="button"
               size="xs"
               disabled={conversation.isPending || (!candidate.conversation && !candidate.responsibleAgentId)}
-              title={!candidate.conversation && !candidate.responsibleAgentId ? "No agent can take this; set it up by hand" : undefined}
+              title={!candidate.conversation && !candidate.responsibleAgentId ? t("messages.noAgentCanTake_6449fb120c") : undefined}
               onClick={talk}
               data-automate-with-agent=""
             >
               <MessagesSquare aria-hidden="true" />
-              {conversation.isPending ? "Opening…" : conversationButtonLabel(candidate, agentName)}
+              {conversation.isPending ? t("messages.opening_c926c2c50e") : conversationButtonLabel(candidate, agentName)}
             </Button>
             <Button type="button" size="xs" variant="ghost" className="text-muted-foreground" onClick={() => actions.onSetUpByHand(candidate, responsibilityId)} data-set-up-by-hand="">
               <Wrench aria-hidden="true" />
-              Set up by hand
+              {t("messages.setUpByHand_51e0b5053f")}
             </Button>
           </>
         )}
@@ -364,8 +379,8 @@ function CandidateRow({
           size="icon-xs"
           variant="ghost"
           className="text-muted-foreground"
-          aria-label={offer ? `No thanks to repeating ${candidate.title}` : `${candidate.title} doesn't repeat`}
-          title={offer ? "No thanks" : "Doesn't repeat"}
+          aria-label={offer ? t("messages.noThanksToRepeating_12c7d0cd73", { title: candidate.title }) : t("messages.titleDoesnTRepeat_79639843c9", { title: candidate.title })}
+          title={offer ? t("messages.noThanks_49780701dc") : t("messages.doesnTRepeat_5da7cfedb6")}
           onClick={dismiss}
         >
           <X aria-hidden="true" />
@@ -377,6 +392,7 @@ function CandidateRow({
 
 /** Pause, resume or remove a standing check. Removing archives it; the routine's page can restore it. */
 function StandingCheckActions({ routineId, title, paused }: { routineId: string; title: string; paused: boolean }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const change = useMutation({
     mutationFn: (status: "active" | "paused" | "archived") => routinesApi.update(routineId, { status }),
@@ -390,8 +406,8 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
         variant="ghost"
         className="text-muted-foreground"
         disabled={change.isPending}
-        aria-label={paused ? `Resume ${title}` : `Pause ${title}`}
-        title={paused ? "Resume" : "Pause"}
+        aria-label={paused ? t("messages.resumeTitle_897fd52c00", { title }) : t("messages.pauseTitle_de3ca145e9", { title })}
+        title={paused ? t("common.resume") : t("common.pause")}
         onClick={() => change.mutate(paused ? "active" : "paused")}
       >
         {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -402,21 +418,22 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
         variant="ghost"
         className="text-muted-foreground"
         disabled={change.isPending}
-        aria-label={`Remove ${title}`}
-        title="Remove"
+        aria-label={t("messages.removeTitle_5b448066f0", { title })}
+        title={t("common.remove")}
         onClick={() => change.mutate("archived")}
       >
         <Trash2 aria-hidden="true" />
       </Button>
-      {change.error ? <span role="alert" className="sr-only">Couldn’t change it. {describeError(change.error).body}</span> : null}
+      {change.error ? <span role="alert" className="sr-only">{t("messages.couldnTChangeIt_e8c6885305")} {describeError(change.error).body}</span> : null}
     </span>
   );
 }
 
 /** One running automation: how it starts (icon and words), what it is, who runs it, and what happened last. */
 function AutomationEntry({ item, agentName, now }: { item: ResponsibilityAutomationItem; agentName: (id: string) => string | undefined; now: Date }) {
+  const { t } = useTranslation();
   const words = automationStartWords(item, now);
-  const who = agentName(item.assigneeAgentId) ?? "An agent";
+  const who = agentName(item.assigneeAgentId) ?? t("messages.anAgent_ea6a03636c");
   return (
     <li className="flex min-w-0 items-start gap-2" data-automation-id={item.id} data-automation-start={item.start.kind}>
       <AutomationStartIcon kind={item.start.kind} className="mt-0.5" />
@@ -435,7 +452,11 @@ function AutomationEntry({ item, agentName, now }: { item: ResponsibilityAutomat
           {words.label}
           {words.detail ? ` · ${words.detail}` : null}
           {` · ${who}`}
-          {item.otherStarts > 0 ? ` · +${item.otherStarts} more ${item.otherStarts === 1 ? "way" : "ways"} to start` : null}
+          {item.otherStarts > 0
+            ? item.otherStarts === 1
+              ? ` · ${t("messages.countMoreWayTo_01a110ea3a", { count: item.otherStarts })}`
+              : ` · ${t("messages.countMoreWaysTo_aa56ea623b", { count: item.otherStarts })}`
+            : null}
         </span>
         {words.status ? (
           <span className="text-xs text-muted-foreground" data-automation-status="">
@@ -502,6 +523,7 @@ const AutomationRow = memo(function AutomationRow({
   now: Date;
   actions: RowActions;
 }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const level = automation?.level ?? "manual";
   const share = automation?.share ?? null;
@@ -534,26 +556,30 @@ const AutomationRow = memo(function AutomationRow({
             {percent ? <div className="status-fill h-full rounded-full" style={{ ...levelStyle(level), width: `${percent}%` }} /> : null}
           </div>
           <p className="text-xs tabular-nums text-muted-foreground" data-automation-counts="">
-            {automation ? automationCountsLine(automation) : "Not counted yet."}
+            {automation ? automationCountsLine(automation) : t("messages.notCountedYet_fbc3f22a3d")}
           </p>
         </div>
 
-        <section className="flex min-w-0 flex-col gap-2" aria-label="Runs without you" data-automation-running="">
-          <h3 className="text-xs font-semibold text-muted-foreground">Runs without you</h3>
+        <section className="flex min-w-0 flex-col gap-2" aria-label={t("messages.runsWithoutYou_57c4d69880")} data-automation-running="">
+          <h3 className="text-xs font-semibold text-muted-foreground">{t("messages.runsWithoutYou_57c4d69880")}</h3>
           {running.length > 0 ? (
             <ul className="flex flex-col gap-2">
               {running.map((item) => <AutomationEntry key={item.id} item={item} agentName={agentName} now={now} />)}
               {moreRunning > 0 ? (
                 <li className="pl-5.5 text-xs text-muted-foreground">
-                  <Link to={path} className="hover:underline">and {moreRunning} more {moreRunning === 1 ? "automation" : "automations"}</Link>
+                  <Link to={path} className="hover:underline">
+                    {moreRunning === 1
+                      ? t("messages.andCountMoreAutomation_a7053f9cd7", { count: moreRunning })
+                      : t("messages.andCountMoreAutomations_cb3466e7c1", { count: moreRunning })}
+                  </Link>
                 </li>
               ) : null}
             </ul>
           ) : (
-            <p className="text-xs text-muted-foreground" data-automation-none-running="">Nothing runs on its own yet.</p>
+            <p className="text-xs text-muted-foreground" data-automation-none-running="">{t("messages.nothingRunsOnIts_1080d2ee9f")}</p>
           )}
           {stalled.length > 0 ? (
-            <ul className="flex flex-col gap-1.5" aria-label="Not running">
+            <ul className="flex flex-col gap-1.5" aria-label={t("messages.notRunning_9e3856eef3")}>
               {stalled.map((item) => <StalledEntry key={item.id} item={item} agentName={agentName} />)}
             </ul>
           ) : null}
@@ -562,8 +588,8 @@ const AutomationRow = memo(function AutomationRow({
         {/* Its own container: a task's actions sit beside its text only when this
             column, not the page, is wide enough; otherwise they go underneath
             so the title and the suggestion keep the full width. */}
-        <section className="@container flex min-w-0 flex-col gap-2" aria-label="Manual tasks that could be automated" data-automation-manual="">
-          <h3 className="text-xs font-semibold text-muted-foreground">Manual tasks that could be automated</h3>
+        <section className="@container flex min-w-0 flex-col gap-2" aria-label={t("messages.manualTasksThatCould_adbf4e9363")} data-automation-manual="">
+          <h3 className="text-xs font-semibold text-muted-foreground">{t("messages.manualTasksThatCould_adbf4e9363")}</h3>
           {listed.length > 0 ? (
             <ul className="flex flex-col gap-2">
               {listed.map((candidate) => (
@@ -583,17 +609,21 @@ const AutomationRow = memo(function AutomationRow({
           {tasks.more > 0 && !expanded ? (
             tasks.others.length > 0 ? (
               <Button type="button" variant="link" size="xs" className="h-auto self-start px-0 text-xs text-muted-foreground" onClick={() => setExpanded(true)} data-automation-more="">
-                and {tasks.more} more manual {tasks.more === 1 ? "task" : "tasks"}
+                {tasks.more === 1
+                  ? t("messages.andCountMoreManual_5d48462e42", { count: tasks.more })
+                  : t("messages.andCountMoreManual_7f4654b124", { count: tasks.more })}
               </Button>
             ) : (
               <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">
-                and {tasks.more} more manual {tasks.more === 1 ? "task" : "tasks"}
+                {tasks.more === 1
+                  ? t("messages.andCountMoreManual_5d48462e42", { count: tasks.more })
+                  : t("messages.andCountMoreManual_7f4654b124", { count: tasks.more })}
               </Link>
             )
           ) : null}
           {expanded && tasks.unlisted > 0 ? (
             <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">
-              and {tasks.unlisted} more on the responsibility’s page
+              {t("messages.andCountMoreOn_b08ec7711a", { count: tasks.unlisted })}
             </Link>
           ) : null}
         </section>
@@ -617,13 +647,14 @@ function AutomationAreaSection({
   now: Date;
   actions: RowActions;
 }) {
+  const { t } = useTranslation();
   const areaKey = group.area?.id ?? "none";
   const headingId = `automation-area-${areaKey}`;
   return (
     <section aria-labelledby={headingId} data-board-area={areaKey} className="flex flex-col gap-3 border-t border-border pt-4">
       <BoardAreaHeader
         headingId={headingId}
-        title={group.area?.title ?? "Not in an area"}
+        title={group.area?.title ?? t("messages.notInAnArea_98b301dfc8")}
         archived={group.area?.status === "archived"}
         ownedLabel={group.ownedLabel}
         shareLabel={group.automationShare}
@@ -646,8 +677,9 @@ function AutomationAreaSection({
 }
 
 function AutomationSkeleton() {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading how automated your responsibilities are">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("messages.loadingHowAutomatedYour_876876dd25")}>
       <Skeleton className="h-44 w-full rounded-xl" />
       <div className="flex flex-col gap-3">
         {Array.from({ length: 3 }, (_, index) => (
@@ -669,6 +701,7 @@ function AutomationSkeleton() {
  * their bar.
  */
 export function DashboardAutomation({ companyId, overview, agents, agentsById, now, onAddResponsibility, onReviewProposals }: DashboardViewProps) {
+  const { t } = useTranslation();
   const active = useMemo(() => activeResponsibilities(overview.responsibilities), [overview.responsibilities]);
   const query = useQuery({
     queryKey: queryKeys.responsibilities.automation(companyId, overview.ownerUserId),
@@ -718,13 +751,13 @@ export function DashboardAutomation({ companyId, overview, agents, agentsById, n
             <Repeat aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
             {made}
           </p>
-          <Button type="button" size="icon-xs" variant="ghost" aria-label="Dismiss" onClick={() => setMade(null)}>
+          <Button type="button" size="icon-xs" variant="ghost" aria-label={t("common.dismiss")} onClick={() => setMade(null)}>
             <X aria-hidden="true" />
           </Button>
         </div>
       ) : null}
       {active.length > 0 ? (
-        <QueryView query={query} action="load how automated your responsibilities are" loading={<AutomationSkeleton />}>
+        <QueryView query={query} action={t("messages.loadHowAutomatedYour_7b9d53e3c6")} loading={<AutomationSkeleton />}>
           {(loaded) => (
             <AutomationBody
               overview={overview}
@@ -747,7 +780,7 @@ export function DashboardAutomation({ companyId, overview, agents, agentsById, n
         task={making?.task ?? null}
         agents={agents}
         filedUnder={making?.filedUnder ?? []}
-        onCreated={(result) => setMade(`“${result.routine.title}” is automated now: ${result.cadenceLabel}.`)}
+        onCreated={(result) => setMade(t("messages.titleIsAutomatedNow_0b30112b22", { title: result.routine.title, cadence: result.cadenceLabel }))}
       />
     </div>
   );

@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { UiMessage } from "@/i18n/UiMessage";
 import { useId, useState } from "react";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -52,7 +54,7 @@ function failureLine(failure: TaskChatMcpStartupFailure) {
   return (
     <>
       <span className="font-medium text-foreground">{failure.serverName}</span>
-      <span> MCP server failed to start</span>
+      <span>{" "}<UiMessage id="messages.mcpServerFailedTo_db57386858" /></span>
       {failure.reason ? <span className="text-muted-foreground">: {failure.reason}</span> : null}
     </>
   );
@@ -65,6 +67,7 @@ function failureLine(failure: TaskChatMcpStartupFailure) {
  * scrolling away as one more activity row.
  */
 export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskChatMcpStartupFailure[] }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const listId = `task-chat-run-health-${useId().replaceAll(":", "")}`;
   if (failures.length === 0) return null;
@@ -86,8 +89,8 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
         <span className={cn("min-w-0 flex-1", open ? "whitespace-normal break-words" : "truncate")}>
           {single ? failureLine(single) : (
             <>
-              <span className="font-medium text-foreground">{failures.length} MCP servers</span>
-              <span> failed to start: </span>
+              <span className="font-medium text-foreground">{failures.length}{" "}{uiT("messages.mcpServers_22a7559f09")}</span>
+              <span>{" "}{uiT("messages.failedToStart_8c9cccd7c9")}{" "}</span>
               <span className="text-muted-foreground">{failures.map((failure) => failure.serverName).join(", ")}</span>
             </>
           )}
@@ -102,7 +105,7 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
           {single ? null : failures.map((failure) => (
             <p key={failure.id} className="min-w-0 whitespace-pre-wrap break-words">{failureLine(failure)}</p>
           ))}
-          <p>The agent ran without these tools. Fix the server&apos;s command or credentials, then try again.</p>
+          <p>{uiT("messages.theAgentRanWithout_4667c1b430")}</p>
         </div>
       ) : null}
     </div>

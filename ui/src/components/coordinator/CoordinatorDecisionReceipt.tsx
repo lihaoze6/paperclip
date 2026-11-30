@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import { ArrowUpRight, Check } from "lucide-react";
 import type { DecisionHistoryItem } from "@paperclipai/shared";
 import { decisionHistoryContext, decisionHistoryHeadline } from "@/lib/coordinator-attention";

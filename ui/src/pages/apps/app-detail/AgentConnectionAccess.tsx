@@ -4,6 +4,8 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/api/errors";
 import { actionLabel } from "./action-permissions";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 export function AgentConnectionAccess({ connectionId, profiles, policies, catalog, agents, canManage, onRemove }: {
   connectionId: string;
@@ -14,6 +16,7 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
   canManage: boolean;
   onRemove: (profileId: string) => Promise<unknown>;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const grants = useMemo(() => profiles.filter(profile => {
@@ -74,10 +77,10 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AgentAvatar agent={agent ?? { id: agentId, name: "Agent" }} size={32} />
-            <span className="text-sm font-medium">{agent?.name ?? "Agent"}</span>
+            <span className="text-sm font-medium">{agent?.name ?? uiT("common.agent")}</span>
           </div>
           {canManage && <Button variant="outline" size="sm" disabled={pending !== null} onClick={() => void remove(profile.id)}>
-            {pending === profile.id ? "Removing…" : "Remove grant"}
+            {pending === profile.id ? uiT("messages.removing_d4b09919ec") : uiT("messages.removeGrant_8c57bf6c5e")}
           </Button>}
         </div>
         <ul className="space-y-2">
@@ -85,7 +88,7 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
             const askFirst = approvalKeys.has(`${agentId}:${tool.id}`);
             return <li key={tool.id} className="flex items-center justify-between gap-4 text-sm">
               <span className="min-w-0 break-all">{actionLabel(tool)}</span>
-              <span className="shrink-0 text-muted-foreground">{askFirst ? "Ask first" : "Allowed"}</span>
+              <span className="shrink-0 text-muted-foreground">{askFirst ? uiT("messages.askFirst_4a9e8cf39a") : uiT("common.allowed")}</span>
             </li>;
           })}
         </ul>

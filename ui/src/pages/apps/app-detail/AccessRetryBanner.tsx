@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
@@ -25,18 +26,17 @@ export function AccessRetryBanner({ message, error, pending, onRetry }: {
   pending: boolean;
   onRetry: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const recoveryUrl = githubAccessRecoveryUrl(error);
   return (
     <div role="status">
-      <p>{message || "GitHub access could not be checked. Try again."}</p>
+      <p>{message || uiT("messages.githubAccessCouldNot_6885435127")}</p>
       {recoveryUrl ? (
         <Button asChild variant="outline">
-          <a href={recoveryUrl} target="_blank" rel="noreferrer">Open installation settings on GitHub</a>
+          <a href={recoveryUrl} target="_blank" rel="noreferrer">{uiT("messages.openInstallationSettingsOn_1a96bb7736")}</a>
         </Button>
       ) : null}
-      <Button variant="outline" disabled={pending} onClick={onRetry}>
-        Retry access
-      </Button>
+      <Button variant="outline" disabled={pending} onClick={onRetry}>{uiT("messages.retryAccess_e5222230e0")}</Button>
     </div>
   );
 }

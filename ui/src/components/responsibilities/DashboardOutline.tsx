@@ -26,6 +26,7 @@ import { useDashboardDemoPerson } from "./DashboardPersonaSwitcher";
 import { ResponsibilitiesEmpty } from "./ResponsibilitiesEmpty";
 import { HealthDot, HealthMark, ProposalsNotice } from "./ResponsibilityViewParts";
 import type { DashboardViewProps } from "./view-props";
+import { useTranslation } from "@/i18n";
 
 /**
  * Who is looking: their avatar and name from the signed-in session, opening
@@ -119,6 +120,7 @@ function OutlineRow({ responsibility }: { responsibility: ResponsibilityWithRoll
 }
 
 function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; onAddResponsibility: (areaId: string | null) => void }) {
+  const { t } = useTranslation();
   const headingId = `outline-area-${group.area?.id ?? "none"}`;
   return (
     <div className="flex flex-col gap-1" data-outline-area={group.area?.id ?? "none"}>
@@ -140,15 +142,13 @@ function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; 
             ))}
           </ul>
         ) : (
-          <p className="border-t border-border py-3 pl-10 pr-5 text-sm text-muted-foreground">Nothing you own is filed here yet.</p>
+          <p className="border-t border-border py-3 pl-10 pr-5 text-sm text-muted-foreground">{t("messages.nothingYouOwnIsFiledHereYet_bdfb6b9aec")}</p>
         )}
       </Card>
       {group.area?.status === "archived" ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" className="text-muted-foreground" onClick={() => onAddResponsibility(group.area?.id ?? null)}>
-            <Plus aria-hidden="true" />
-            New responsibility
-          </Button>
+            <Plus aria-hidden="true" />{t("messages.newResponsibility_911719af15")}</Button>
         </div>
       )}
     </div>
@@ -169,6 +169,7 @@ export function DashboardOutline({
   onAddArea,
   onReviewProposals,
 }: DashboardViewProps) {
+  const { t } = useTranslation();
   const active = useMemo(() => activeResponsibilities(overview.responsibilities), [overview.responsibilities]);
   const groups = useMemo(
     () => outlineAreaGroups(overview.areas, overview.responsibilities, keepEmptyAreas),
@@ -192,7 +193,7 @@ export function DashboardOutline({
 
       <section aria-labelledby="outline-overview-heading" className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 id="outline-overview-heading" className="text-lg font-semibold text-foreground">Overview</h2>
+          <h2 id="outline-overview-heading" className="text-lg font-semibold text-foreground">{t("messages.overview_d4b1ea5708")}</h2>
           <p className="text-sm text-muted-foreground">A snapshot of your work</p>
         </div>
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
@@ -206,13 +207,11 @@ export function DashboardOutline({
       <section aria-labelledby="outline-areas-heading" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 id="outline-areas-heading" className="text-lg font-semibold text-foreground">Areas</h2>
-            <p className="text-sm text-muted-foreground">What do you care about?</p>
+            <h2 id="outline-areas-heading" className="text-lg font-semibold text-foreground">{t("messages.areas_2d36715a6c")}</h2>
+            <p className="text-sm text-muted-foreground">{t("messages.whatDoYouCareAbout_5a828705be")}</p>
           </div>
           <Button size="sm" onClick={onAddArea}>
-            <Plus aria-hidden="true" />
-            New area
-          </Button>
+            <Plus aria-hidden="true" />{t("messages.newArea_c161fe731e")}</Button>
         </div>
         {groups.length > 0 ? (
           <div className="flex flex-col gap-6">
@@ -221,7 +220,7 @@ export function DashboardOutline({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing you own yet. Review what was proposed for you, or add a new responsibility.</p>
+          <p className="text-sm text-muted-foreground">{t("messages.nothingYouOwnYetReviewWhatWasProposedForYouOrAddANewResponsibility_21dcfcf3a1")}</p>
         )}
       </section>
     </div>

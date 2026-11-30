@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { ToolProfileWithDetails } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
@@ -15,26 +16,21 @@ export function AppsToolsPanel({
   apps: GatewayAppRow[];
   profile: ToolProfileWithDetails | undefined;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        These apps go through this gateway. The bound profile
-        {profile ? ` (${profile.name})` : ""} decides which tools are allowed
-        {profile ? ` — ${allowedToolsLabel(profile)}.` : "."} Change the profile under Advanced.
-      </p>
+      <p className="text-sm text-muted-foreground">{uiT("messages.theseAppsGoThrough_2029abf60a")}{profile ? ` (${profile.name})` : ""}{" "}{uiT("messages.decidesWhichToolsAre_7a3f64ab7a")}{profile ? ` — ${allowedToolsLabel(profile)}.` : "."}{" "}{uiT("messages.changeTheProfileUnder_f5ce59103c")}</p>
 
       {apps.length === 0 ? (
-        <div className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No apps are assigned to this gateway’s profile yet.
-        </div>
+        <div className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{uiT("messages.noAppsAreAssigned_20c2991312")}</div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-(--sz-32rem) text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-2.5">App</th>
-                <th className="px-4 py-2.5">Tools</th>
-                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">{uiT("messages.app_0d04bfeb7d")}</th>
+                <th className="px-4 py-2.5">{uiT("messages.tools_ea93d6a262")}</th>
+                <th className="px-4 py-2.5">{uiT("common.status")}</th>
                 <th className="px-4 py-2.5 text-right" />
               </tr>
             </thead>
@@ -54,7 +50,7 @@ export function AppsToolsPanel({
                       ) : null}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {app.toolCount} {app.toolCount === 1 ? "tool" : "tools"}
+                      {app.toolCount} {app.toolCount === 1 ? uiT("messages.tool_7c9bbe5ec9") : uiT("messages.tools_f9d35d4377")}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -65,13 +61,11 @@ export function AppsToolsPanel({
                             : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
                         )}
                       >
-                        {app.needsAttention ? "Needs attention" : "Healthy"}
+                        {app.needsAttention ? uiT("messages.needsAttention_c1ebc78178") : uiT("common.healthy")}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link to={href} className="text-xs font-medium text-primary hover:underline">
-                        Open →
-                      </Link>
+                      <Link to={href} className="text-xs font-medium text-primary hover:underline">{uiT("messages.open_1d2902ca81")}</Link>
                     </td>
                   </tr>
                 );

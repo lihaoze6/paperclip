@@ -1,3 +1,4 @@
+import { localizedLabel } from "@/i18n/labels";
 import { groupImageResources } from "./image-resources";
 import { McpAppTurnViews } from "@/components/mcp-app/McpAppTurnViews";
 import { TaskBrowserActivity } from "../task-side-panel/TaskBrowserActivity";
@@ -112,7 +113,7 @@ function renderItem(
     case "pending_question": return <CoordinatorChatPendingQuestion item={item.question} />;
     case "task_handoff": return <CoordinatorChatTaskHandoff handoff={item.handoff} animateEntry={item.animateEntry} />;
     case "decision_receipt": return <CoordinatorChatDecisionReceipt receipt={item.receipt} />;
-    case "browser": return <TaskBrowserActivity browser={item.browser} label={item.label} onOpen={onOpenBrowser} />;
+    case "browser": return <TaskBrowserActivity browser={item.browser} label={localizedLabel(item)} onOpen={onOpenBrowser} />;
     case "project_created": return <TaskChatProjectCreatedCard item={item} />;
     case "skill_created": return <TaskChatSkillCreatedCard item={item} onOpen={onOpenSkill} />;
     case "task_created": return <TaskChatTaskCreatedCard item={item} />;

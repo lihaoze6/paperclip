@@ -1,3 +1,5 @@
+import { pluralSuffix } from "@/i18n";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
@@ -31,6 +33,7 @@ export function MissingUserSecretsBanner({
   secretsPath?: string;
   className?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [dialogFor, setDialogFor] = useState<MyUserSecretEntry | null>(null);
 
   const mySecretsQuery = useQuery({
@@ -60,10 +63,7 @@ export function MissingUserSecretsBanner({
         <div className="min-w-0 flex-1">
           <p className="font-medium">{title}</p>
           <p className="mt-0.5 text-amber-700/90 dark:text-amber-300/90">
-            {missing.length} user secret{missing.length === 1 ? "" : "s"} you are responsible for
-            {missing.length === 1 ? " has" : " have"} no value yet. Runs that require
-            {missing.length === 1 ? " it" : " them"} will fail until you set your value.
-          </p>
+            {missing.length}{" "}{uiT("messages.userSecret_7beadde60f")}{pluralSuffix(missing.length)}{" "}{uiT("messages.youAreResponsibleFor_a576ef3e4a")}{missing.length === 1 ? (" " + uiT("messages.has_9150c74c5f")) : (" " + uiT("messages.have_193c45b528"))}{" "}{uiT("messages.noValueYetRuns_cab90b8b3f")}{missing.length === 1 ? (" " + uiT("messages.it_2ad8a7049d")) : (" " + uiT("messages.them_c9a8dc3369"))}{" "}{uiT("messages.willFailUntilYou_cdf0faeab9")}</p>
           <ul className="mt-2 space-y-1.5">
             {missing.map((entry) => (
               <li
@@ -74,9 +74,7 @@ export function MissingUserSecretsBanner({
                   <span className="font-medium text-foreground">{entry.definition.name}</span>{" "}
                   <code className="text-(length:--text-micro) text-muted-foreground">{entry.definition.key}</code>
                 </span>
-                <Button size="sm" onClick={() => setDialogFor(entry)}>
-                  Set value
-                </Button>
+                <Button size="sm" onClick={() => setDialogFor(entry)}>{uiT("messages.setValue_58bf3410b0")}</Button>
               </li>
             ))}
           </ul>
@@ -84,9 +82,7 @@ export function MissingUserSecretsBanner({
             <Link
               to={secretsPath}
               className="mt-2 inline-block text-(length:--text-micro) font-medium underline underline-offset-2"
-            >
-              Manage all my secrets
-            </Link>
+            >{uiT("messages.manageAllMySecrets_632626ac59")}</Link>
           ) : null}
         </div>
       </div>

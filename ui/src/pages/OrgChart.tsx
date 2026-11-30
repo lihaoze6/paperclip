@@ -112,6 +112,8 @@ function touchCenter(a: React.Touch, b: React.Touch, container: HTMLDivElement):
 }
 
 import { agentDisplayAdapterType } from "../adapters/adapter-display-registry";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 // ── Main component ──────────────────────────────────────────────────────
 
@@ -133,6 +135,7 @@ export interface OrgChartProps {
 }
 
 export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, matchingAgentIds, embedded = false, controlsContainer, actionsRef, enableTaskLayer = false }: OrgChartProps = {}) {
+  const { t: uiT } = useWorkturnTranslation();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const navigate = useNavigate();
@@ -173,7 +176,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }, [agents]);
 
   useEffect(() => {
-    if (!embedded) setBreadcrumbs([{ label: "Org Chart" }]);
+    if (!embedded) setBreadcrumbs([{ label: "Org Chart", labelKey: "messages.orgChart_aab3e6c8a0" }]);
   }, [embedded, setBreadcrumbs]);
 
   const [tasksVisible, setShowTasks] = useState(simulateTasks);
@@ -480,7 +483,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }, [tasks, taskStartX, taskWidth, taskGap, taskScroll, viewport.width, nodesById]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Network} message="Select an organization to view the org chart." />;
+    return <EmptyState icon={Network} message={uiT("messages.selectAnOrganizationTo_8d07c01265")} />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -494,7 +497,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
       <QueryErrorState
         size="page"
         error={orgTreeView.error}
-        action="load the org chart"
+        action={uiT("messages.loadTheOrgChart_0caf75954d")}
         onRetry={orgTreeView.retry}
         retrying={orgTreeView.isFetching}
       />
@@ -502,7 +505,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }
 
   if (orgTree && orgTree.length === 0) {
-    return <EmptyState icon={Network} message="No organizational hierarchy defined." />;
+    return <EmptyState icon={Network} message={uiT("common.noOrganizationalHierarchyDefined")} />;
   }
 
   return (
@@ -517,17 +520,13 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
         {showImport ? (
           <Link to="/company/import">
             <Button variant="outline" size="sm">
-              <Upload className="mr-1.5 h-3.5 w-3.5" />
-              Import organization
-            </Button>
+              <Upload className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.importOrganization_837ee93267")}</Button>
           </Link>
         ) : null}
         {showExport ? (
           <Link to="/company/export">
             <Button variant="outline" size="sm">
-              <Download className="mr-1.5 h-3.5 w-3.5" />
-              Export organization
-            </Button>
+              <Download className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.exportOrganization_38a8481ada")}</Button>
           </Link>
         ) : null}
         </div>

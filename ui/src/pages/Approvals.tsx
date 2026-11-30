@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { describeError } from "../api/errors";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "@/lib/router";
@@ -19,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 type StatusFilter = "pending" | "all";
 
 export function Approvals() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const queryClient = useQueryClient();
@@ -29,7 +31,7 @@ export function Approvals() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Approvals" }]);
+    setBreadcrumbs([{ label: "Approvals", labelKey: "common.approvals" }]);
   }, [setBreadcrumbs]);
 
   const approvalsQuery = useQuery({
@@ -80,7 +82,7 @@ export function Approvals() {
   ).length;
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">{uiT("common.selectAnOrganizationFirst")}</p>;
   }
 
   // Keep loaded approvals on screen through a failed refetch; only a real
@@ -93,7 +95,7 @@ export function Approvals() {
       <QueryErrorState
         size="page"
         error={approvalsView.error}
-        action="load approvals"
+        action={uiT("messages.loadApprovals_d027bbf013")}
         onRetry={approvalsView.retry}
         retrying={approvalsView.isFetching}
       />
@@ -128,7 +130,7 @@ export function Approvals() {
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <ShieldCheck className="h-8 w-8 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-muted-foreground">
-            {statusFilter === "pending" ? "No pending approvals." : "No approvals yet."}
+            {statusFilter === "pending" ? uiT("common.noPendingApprovals_bac066") : uiT("common.noApprovalsYet")}
           </p>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, RefreshCw } from "lucide-react";
@@ -15,6 +16,7 @@ import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 const catalogBySlug = new Map(AGGREGATOR_APP_CATALOG.map(app => [app.slug, app]));
 
 export function ConnectedAggregatorApps({ connection }: { connection: ToolConnection }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { userId, settled, failed } = useAccountIdentity();
   const queryKey = queryKeys.tools.aggregatorApps(connection.id, userId);
@@ -58,23 +60,21 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
 
   return <section aria-labelledby="connected-aggregator-apps-heading" className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="connected-aggregator-apps-heading" className="text-sm font-semibold">Connected apps</h2>
-      <Button variant="outline" size="sm" aria-label={`Refresh ${providerName}`}
+      <h2 id="connected-aggregator-apps-heading" className="text-sm font-semibold">{uiT("messages.connectedApps_c023d120dd")}</h2>
+      <Button variant="outline" size="sm" aria-label={uiT("messages.refresh_7e2470d65d", { value0: providerName })}
         disabled={!settled || queryPending || syncing || Boolean(unavailable)}
         onClick={() => refresh.mutate(userId)}>
         <RefreshCw className={syncing ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
-        {syncing ? "Refreshing…" : `Refresh ${providerName}`}
+        {syncing ? uiT("messages.refreshing_1c0def7be0") : uiT("messages.refresh_7e2470d65d", { value0: providerName })}
       </Button>
     </div>
-    {queryView.kind === "error" ? <QueryErrorState error={query.error} action={`load ${providerName} apps`} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
-    {failed || syncFailed ? <p role="alert" className="text-sm text-destructive">
-      Couldn’t refresh {providerName} apps.{apps.length ? " Last known apps are shown." : " Try refreshing again."}
+    {queryView.kind === "error" ? <QueryErrorState error={query.error} action={uiT("messages.loadApps_aac5b712bc", { value0: providerName })} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
+    {failed || syncFailed ? <p role="alert" className="text-sm text-destructive">{uiT("messages.couldnTRefresh_df136418e4")}{" "}{providerName}{" "}{uiT("messages.apps_7e7f7dcdcf")}{apps.length ? (" " + uiT("messages.lastKnownAppsAre_70260dd26f")) : (" " + uiT("messages.tryRefreshingAgain_e34ffe0d00"))}
     </p> : null}
-    {syncing ? <p role="status" className="text-sm text-muted-foreground">
-      Refreshing apps…{data?.sync.total ? ` ${data.sync.checked} of ${data.sync.total}` : ""}
-    </p> : refresh.isSuccess && !syncFailed && !unavailable ? <p role="status" className="text-sm text-muted-foreground">Apps refreshed.</p> : null}
-    {(!settled && !failed) || queryPending ? <p role="status" className="text-sm text-muted-foreground">Loading apps…</p>
-      : apps.length ? <ul aria-label={`Connected ${providerName} apps`} tabIndex={0}
+    {syncing ? <p role="status" className="text-sm text-muted-foreground">{uiT("messages.refreshingApps_742164951e")}{data?.sync.total ? (" " + uiT("messages.of_19f9c1045f", { value0: data.sync.checked, value1: data.sync.total })) : ""}
+    </p> : refresh.isSuccess && !syncFailed && !unavailable ? <p role="status" className="text-sm text-muted-foreground">{uiT("messages.appsRefreshed_3d1a63906a")}</p> : null}
+    {(!settled && !failed) || queryPending ? <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingApps_f8bcca389b")}</p>
+      : apps.length ? <ul aria-label={uiT("messages.connectedApps_aa5150ae79", { value0: providerName })} tabIndex={0}
         className="max-h-80 overflow-y-auto rounded-lg border border-border divide-y divide-border">
         {apps.map(snapshots => {
           const app = snapshots[0];
@@ -89,7 +89,7 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
             <AppLogo name={app.appName} brandKey={app.appSlug} logoUrl={logoUrl} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium" title={app.appName}>{app.appName}</p>
-              {accounts.length > 1 ? <p className="text-xs text-muted-foreground">{accounts.length} accounts</p>
+              {accounts.length > 1 ? <p className="text-xs text-muted-foreground">{accounts.length}{" "}{uiT("messages.accounts_bc62a3c14f")}</p>
                 : accounts[0]?.alias ? <p className={`truncate text-xs text-muted-foreground ${ANALYTICS_MASK_CLASS}`}>{accounts[0].alias}</p> : null}
             </div>
             <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -99,7 +99,7 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
           </li>;
         })}
       </ul> : !loadFailed && !syncFailed && !syncing ? <p className="text-sm text-muted-foreground">
-        {data?.discovery.message ?? `No connected apps found in ${providerName}.`}
+        {data?.discovery.message ?? uiT("messages.noConnectedAppsFound_256334ed95", { value0: providerName })}
       </p> : null}
   </section>;
 }

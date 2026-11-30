@@ -14,13 +14,19 @@ import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { queryKeys } from "@/lib/queryKeys";
+import { useTranslation } from "@/i18n";
 
 export type ResponsibilityWorkKind = "project" | "task" | "routine" | "skill";
 
 const TASK_SEARCH_LIMIT = 20;
 const TASK_SEARCH_DEBOUNCE_MS = 200;
 
-const NOUN: Record<ResponsibilityWorkKind, string> = { project: "project", task: "task", routine: "routine", skill: "skill" };
+const NOUN: Record<ResponsibilityWorkKind, string> = {
+  project: "messages.project_244210e484",
+  task: "messages.task_0ebb429fa8",
+  routine: "messages.routine_fde55b36ec",
+  skill: "messages.skill_9c53c074d7",
+};
 
 interface PickerOption {
   id: string;
@@ -32,9 +38,9 @@ interface PickerOption {
  * Readable copy for a refused link. Filing is additive (an item can sit under
  * several responsibilities), so a 404 means the item is gone or out of reach.
  */
-export function describeLinkError(error: unknown, kind: ResponsibilityWorkKind): string {
+export function describeLinkError(error: unknown, kind: ResponsibilityWorkKind, translate: (key: string, options?: Record<string, unknown>) => string): string {
   if (error instanceof ApiError && error.status === 404) {
-    return `That ${NOUN[kind]} is no longer available to you. It may have been deleted or made private.`;
+    return translate("messages.thatKindIsNoLongerAvailableToYouItMayHaveBeenDeletedOrMadePrivate_1ddbbaa421", { kind: translate(NOUN[kind]) });
   }
   return describeError(error).body;
 }
@@ -85,6 +91,7 @@ export function AddExistingWorkPicker({
   /** What the picker opens under, in place of its own button. */
   anchor?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -161,7 +168,7 @@ export function AddExistingWorkPicker({
         <PopoverTrigger asChild>
           <Button size="sm" variant="ghost">
             <Plus aria-hidden="true" />
-            Add existing {NOUN[kind]}
+            {t("messages.addExistingKind_d282256170", { kind: t(NOUN[kind]) })}
           </Button>
         </PopoverTrigger>
       )}
@@ -170,8 +177,8 @@ export function AddExistingWorkPicker({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder={`Search ${NOUN[kind]}s…`}
-            aria-label={`Search ${NOUN[kind]}s`}
+            placeholder={t("messages.searchKindS_29343cf3bb", { kind: t(NOUN[kind]) })}
+            aria-label={t("messages.searchKindS_d4c5bd7dd3", { kind: t(NOUN[kind]) })}
           />
           <CommandList>
             {sourceView.kind === "error" ? (
@@ -179,19 +186,19 @@ export function AddExistingWorkPicker({
                 <QueryErrorState
                   error={sourceView.error}
                   size="inline"
-                  action={`load ${NOUN[kind]}s`}
+                  action={t("messages.loadKindS_e4cd903a45", { kind: t(NOUN[kind]) })}
                   onRetry={sourceView.retry}
                   retrying={sourceView.isFetching}
                 />
               </div>
             ) : !sourceView.data ? (
-              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">Loading…</p>
+              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">{t("common.loading")}</p>
             ) : (
               <>
                 <CommandEmpty>
                   {options.length > 0 && available.length === 0
-                    ? `Every matching ${NOUN[kind]} is already here.`
-                    : `No ${NOUN[kind]}s found.`}
+                    ? t("messages.everyMatchingKindIsAlreadyHere_dcb13515e6", { kind: t(NOUN[kind]) })
+                    : t("messages.noKindSFound_1043e1b2df", { kind: t(NOUN[kind]) })}
                 </CommandEmpty>
                 {available.map((option) => (
                   <CommandItem
@@ -209,7 +216,7 @@ export function AddExistingWorkPicker({
           </CommandList>
           {link.error ? (
             <p role="alert" className="border-t border-border px-3 py-2 text-sm text-destructive">
-              {describeLinkError(link.error, kind)}
+              {describeLinkError(link.error, kind, t)}
             </p>
           ) : null}
         </Command>

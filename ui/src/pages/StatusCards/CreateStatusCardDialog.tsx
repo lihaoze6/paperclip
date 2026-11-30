@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { defaultStatusCardRefreshPolicy } from "@paperclipai/shared";
@@ -34,6 +35,7 @@ export function CreateStatusCardDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const [prompt, setPrompt] = useState("");
   // "" → the built-in Summarizer; otherwise the id of the override agent.
@@ -75,30 +77,25 @@ export function CreateStatusCardDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>New card</DialogTitle>
-          <DialogDescription>
-            One message sets up the whole card: say what you want to watch and what each update
-            should tell you. The agent builds the query from it and writes every update against it.
-          </DialogDescription>
+          <DialogTitle>{uiT("messages.newCard_8d3efc3974")}</DialogTitle>
+          <DialogDescription>{uiT("messages.oneMessageSetsUp_7ce8e93dff")}</DialogDescription>
         </DialogHeader>
 
-        {error ? <InlineBanner tone="danger" title="Create failed">{error}</InlineBanner> : null}
+        {error ? <InlineBanner tone="danger" title={uiT("messages.createFailed_3e05ffcf02")}>{error}</InlineBanner> : null}
 
         <div className="space-y-3">
-          <label htmlFor="status-card-prompt" className="block pb-1 text-sm font-semibold">
-            What do you want to keep an eye on?
-          </label>
+          <label htmlFor="status-card-prompt" className="block pb-1 text-sm font-semibold">{uiT("messages.whatDoYouWant_2abdde3da6")}</label>
           <Textarea
             id="status-card-prompt"
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
             rows={5}
             autoFocus
-            placeholder="Keep an eye on the ID and Cloud projects. Tell me whether the service is live, and if not, the exact three actions needed to get it to production."
+            placeholder={uiT("messages.keepAnEyeOn_1cadc7b8c3")}
             className="text-sm"
           />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Examples</span>
+            <span className="text-xs font-medium text-muted-foreground">{uiT("messages.examples_e68ee04dff")}</span>
             {EXAMPLES.map((example) => (
               <button
                 key={example}
@@ -113,25 +110,19 @@ export function CreateStatusCardDialog({
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-semibold">Agent</label>
+          <label className="block text-sm font-semibold">{uiT("common.agent")}</label>
           <SummarizerAgentSelect companyId={companyId} value={agentId} onChange={setAgentId} enabled={open} />
-          <p className="text-xs text-muted-foreground">
-            Runs this card's setup and updates. Leave on the default unless another agent should own it.
-          </p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.runsThisCardS_d23a2d8b4b")}</p>
         </div>
 
         <DialogFooter>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={close} disabled={createMutation.isPending}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={close} disabled={createMutation.isPending}>{uiT("common.cancel")}</Button>
             <Button
               onClick={() => createMutation.mutate()}
               disabled={prompt.trim().length === 0 || createMutation.isPending}
             >
-              {createMutation.isPending ? <Loader2 className="animate-spin" /> : null}
-              Create card
-            </Button>
+              {createMutation.isPending ? <Loader2 className="animate-spin" /> : null}{uiT("messages.createCard_939a6a1b0d")}</Button>
           </div>
         </DialogFooter>
       </DialogContent>

@@ -14,6 +14,8 @@ import { NeedsYouPanel, NeedsYouPanelNote } from "./coordinator/NeedsYouCardKit"
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 interface DecisionResolverProps {
   companyId: string;
@@ -144,6 +146,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
 }
 
 export function DecisionResolver({ companyId, decisionId, originIssue, agentMap, initialDecision, recordedDecision, onResolved, leading }: DecisionResolverProps) {
+  const { t: uiT } = useWorkturnTranslation();
   const queryClient = useQueryClient();
   const { selectedCompany } = useCompany();
   const prefix = selectedCompany?.issuePrefix ?? "";
@@ -263,8 +266,7 @@ export function DecisionResolver({ companyId, decisionId, originIssue, agentMap,
   if (!recordedDecision && detail.isLoading) {
     const loading = (
       <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading decision…
-      </div>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}{uiT("common.loadingDecision")}</div>
     );
     return compact ? <div className="space-y-3">{loading}<DecisionCardFooter leading={leading} /></div> : loading;
   }

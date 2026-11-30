@@ -55,19 +55,19 @@ export function toDateTimeLocalValue(value: string | null | undefined) {
 
 export const ISSUE_THINKING_EFFORT_OPTIONS = {
   claude_local: [
-    { value: "", label: "Default" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "", label: "Default", labelKey: "common.default" },
+    { value: "low", label: "Low", labelKey: "common.low" },
+    { value: "medium", label: "Medium", labelKey: "common.medium" },
+    { value: "high", label: "High", labelKey: "common.high" },
   ],
   opencode_local: [
-    { value: "", label: "Default" },
-    { value: "minimal", label: "Minimal" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
-    { value: "xhigh", label: "X-High" },
-    { value: "max", label: "Max" },
+    { value: "", label: "Default", labelKey: "common.default" },
+    { value: "minimal", label: "Minimal", labelKey: "messages.minimal_057b5de48d" },
+    { value: "low", label: "Low", labelKey: "common.low" },
+    { value: "medium", label: "Medium", labelKey: "common.medium" },
+    { value: "high", label: "High", labelKey: "common.high" },
+    { value: "xhigh", label: "X-High", labelKey: "messages.xHigh_393d3e4bf2" },
+    { value: "max", label: "Max", labelKey: "messages.max_a1a5936d3b" },
   ],
 } as const;
 

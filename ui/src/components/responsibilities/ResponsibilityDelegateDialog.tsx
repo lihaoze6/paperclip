@@ -28,6 +28,7 @@ import {
   RESPONSIBILITY_DELEGATION_MODE_OPTIONS,
 } from "@/lib/responsibilities";
 import { issueUrl } from "@/lib/utils";
+import { useTranslation } from "@/i18n";
 
 export interface ResponsibilityDelegateTarget {
   id: string;
@@ -74,6 +75,7 @@ export function ResponsibilityDelegateDialog({
   projectId = null,
   onDelegated,
 }: ResponsibilityDelegateDialogProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const primary = usePrimaryAgentPresentation(companyId);
   const primaryAgentId = primary?.primaryAgentId ?? null;
@@ -98,10 +100,10 @@ export function ResponsibilityDelegateDialog({
     const primaryAgent = ordered[0]?.id === primaryAgentId ? ordered[0] : null;
     const others = primaryAgent ? ordered.slice(1) : ordered;
     return [
-      ...(primaryAgent ? [{ id: "primary", label: "Your primary agent", options: [toOption(primaryAgent)] }] : []),
-      ...(others.length > 0 ? [{ id: "others", label: primaryAgent ? "Other agents" : undefined, options: others.map(toOption) }] : []),
+      ...(primaryAgent ? [{ id: "primary", label: t("messages.yourPrimaryAgent_ddd6fb207e"), options: [toOption(primaryAgent)] }] : []),
+      ...(others.length > 0 ? [{ id: "others", label: primaryAgent ? t("messages.otherAgents_2dc61bdad7") : undefined, options: others.map(toOption) }] : []),
     ];
-  }, [ordered, primaryAgentId]);
+  }, [ordered, primaryAgentId, t]);
 
   const [agentId, setAgentId] = useState("");
   const [mode, setMode] = useState<ResponsibilityDelegationMode>(DEFAULT_DELEGATION_MODE);
@@ -167,10 +169,12 @@ export function ResponsibilityDelegateDialog({
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <CircleCheck className="size-5 text-(--status-task-icon-done)" aria-hidden="true" />
-                Task created
+                {t("messages.taskCreated_a3e3e968c4")}
               </DialogTitle>
               <DialogDescription>
-                {assignee ? `${assignee.name} has it.` : "The agent has it."} It is filed under {responsibility.title}.
+                {assignee
+                  ? t("messages.nameHasIt_35827e1249", { name: assignee.name })
+                  : t("messages.theAgentHasIt_638bc83a2a")} {t("messages.itIsFiledUnderTitle_b144d7803f", { title: responsibility.title })}
               </DialogDescription>
             </DialogHeader>
             <Link
@@ -185,36 +189,36 @@ export function ResponsibilityDelegateDialog({
             </Link>
             <DialogFooter className="sm:justify-between">
               <Button variant="ghost" onClick={() => setCreated(null)}>
-                Give another task
+                {t("messages.giveAnotherTask_e424e9f0c3")}
               </Button>
-              <Button onClick={() => onOpenChange(false)}>Done</Button>
+              <Button onClick={() => onOpenChange(false)}>{t("common.done")}</Button>
             </DialogFooter>
           </div>
         ) : (
           <form className="flex flex-col gap-5" onSubmit={submit}>
             <DialogHeader>
-              <DialogTitle>New task for an agent</DialogTitle>
-              <DialogDescription>Creates a task under {responsibility.title} and gives it to the agent.</DialogDescription>
+              <DialogTitle>{t("messages.newTaskForAnAgent_38f89dff2d")}</DialogTitle>
+              <DialogDescription>{t("messages.createsATaskUnderTitleAndGivesItToTheAgent_c5a82defd6", { title: responsibility.title })}</DialogDescription>
             </DialogHeader>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-foreground">Who</span>
+              <span className="text-sm font-medium text-foreground">{t("messages.who_c17b94b8c9")}</span>
               <SearchableSelect<string, AgentOption>
                 value={effectiveAgentId}
                 groups={groups}
                 onValueChange={(value) => setAgentId(value)}
-                placeholder={agentsQuery.isPending ? "Loading agents…" : "Choose an agent"}
-                searchPlaceholder="Search agents…"
-                emptyMessage="No agents can take this. Add an agent first."
+                placeholder={agentsQuery.isPending ? t("messages.loadingAgents_ae0c1414f4") : t("messages.chooseAnAgent_b6890bc23a")}
+                searchPlaceholder={t("messages.searchAgents_e05cb78e97")}
+                emptyMessage={t("messages.noAgentsCanTakeThisAddAnAgentFirst_f5d9811443")}
                 loading={agentsQuery.isPending}
-                triggerAriaLabel="Agent"
+                triggerAriaLabel={t("messages.agent_11b39c9377")}
                 disablePortal
               />
               {agentsView.kind === "error" ? (
                 <QueryErrorState
                   error={agentsView.error}
                   size="inline"
-                  action="load agents"
+                  action={t("messages.loadAgents_e4bcee34d7")}
                   onRetry={agentsView.retry}
                   retrying={agentsView.isFetching}
                 />
@@ -222,9 +226,9 @@ export function ResponsibilityDelegateDialog({
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-foreground">How</span>
+              <span className="text-sm font-medium text-foreground">{t("messages.how_7470bd3bc2")}</span>
               <RadioCardGroup
-                ariaLabel="How the agent works"
+                ariaLabel={t("messages.howTheAgentWorks_5888fb886d")}
                 value={mode}
                 onValueChange={(value) => setMode(value as ResponsibilityDelegationMode)}
                 options={RESPONSIBILITY_DELEGATION_MODE_OPTIONS.map((option) => ({
@@ -237,40 +241,40 @@ export function ResponsibilityDelegateDialog({
             </div>
 
             <label className="flex flex-col gap-2 text-sm">
-              <span className="font-medium text-foreground">What to do</span>
+              <span className="font-medium text-foreground">{t("messages.whatToDo_f47f1edc44")}</span>
               <Input
                 ref={titleInput}
                 value={title}
                 maxLength={200}
-                placeholder="e.g. Draft the investor update"
+                placeholder={t("messages.eGDraftTheInvestorUpdate_adb1b70295")}
                 onChange={(event) => setTitle(event.target.value)}
                 required
               />
             </label>
             <label className="flex flex-col gap-2 text-sm">
               <span className="font-medium text-foreground">
-                Anything else <span className="font-normal text-muted-foreground">(optional)</span>
+                {t("messages.anythingElse_28e4bfad14")} <span className="font-normal text-muted-foreground">{t("messages.optional_0059798b7f")}</span>
               </span>
               <Textarea
                 rows={3}
                 value={instructions}
-                placeholder="Context, constraints, or what done looks like"
+                placeholder={t("messages.contextConstraintsOrWhatDoneLooksLike_dc95354a84")}
                 onChange={(event) => setInstructions(event.target.value)}
               />
             </label>
 
             {delegate.error ? (
               <p role="alert" className="text-sm text-destructive">
-                Couldn’t create the task. {describeError(delegate.error).body}
+                {t("messages.couldnTCreateTheTaskError_e19475020c", { error: describeError(delegate.error).body })}
               </p>
             ) : null}
 
             <DialogFooter className="sm:justify-between">
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={!title.trim() || !effectiveAgentId || delegate.isPending}>
-                {delegate.isPending ? "Creating task…" : "Create task"}
+                {delegate.isPending ? t("messages.creatingTask_66fc8d9bdd") : t("messages.createTask_6f541e1b25")}
               </Button>
             </DialogFooter>
           </form>

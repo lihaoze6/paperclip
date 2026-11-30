@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Project } from "@paperclipai/shared";
@@ -8,6 +9,7 @@ import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
 export function ProjectGitAuthorization({ project }: { project: Project }) {
+  const { t: uiT } = useUiTranslation();
   const client = useQueryClient();
   const key = ["project-git-authorization", project.companyId, project.id];
   const authorization = useQuery({
@@ -24,26 +26,21 @@ export function ProjectGitAuthorization({ project }: { project: Project }) {
   });
   const data = authorization.data;
   return (
-    <section aria-label="Background GitHub authorization" className="flex flex-col gap-3 py-4">
-      <h3 className="text-sm font-medium">Background GitHub authorization</h3>
-      <p className="text-sm text-muted-foreground">
-        Allow this project’s workspace provider to use your GitHub Connector for repository provisioning and maintenance
-        until revoked. This shares the Connector credential with the provider using its existing GitHub permissions.
-        Project repository editors can add repositories covered by this connection. Manage repository access in the GitHub connection.
-        Task runs continue to use their own identity.
-      </p>
+    <section aria-label={uiT("messages.backgroundGithubAuthorization_6ac61feb1e")} className="flex flex-col gap-3 py-4">
+      <h3 className="text-sm font-medium">{uiT("messages.backgroundGithubAuthorization_6ac61feb1e")}</h3>
+      <p className="text-sm text-muted-foreground">{uiT("messages.allowThisProjectS_de40d6c989")}</p>
       {data?.grantId && (
         <p role="status" className={cn("text-sm", ANALYTICS_MASK_CLASS)}>
           Authorized:{" "}
           {data.options.find((option) => option.grantId === data.grantId)?.login ??
-            "selected grant (unavailable or owned by another member)"}
+            uiT("messages.selectedGrantUnavailableOr_f1a68b7e2a")}
         </p>
       )}
       {data && (
         <div className="flex flex-wrap gap-2">
           <Select value={selected} onValueChange={setSelected} disabled={save.isPending}>
             <SelectTrigger aria-label="Your GitHub authorization" className={ANALYTICS_MASK_CLASS}>
-              <SelectValue placeholder="Select your GitHub account" />
+              <SelectValue placeholder={uiT("messages.selectYourGithubAccount_050221ab6b")} />
             </SelectTrigger>
             <SelectContent>
               {data.options.map((option) => (
@@ -53,20 +50,14 @@ export function ProjectGitAuthorization({ project }: { project: Project }) {
               ))}
             </SelectContent>
           </Select>
-          <Button disabled={!selected || save.isPending} onClick={() => save.mutate(selected)}>
-            Authorize project
-          </Button>
+          <Button disabled={!selected || save.isPending} onClick={() => save.mutate(selected)}>{uiT("messages.authorizeProject_af3b7f80b6")}</Button>
           {data.grantId && (
-            <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate(null)}>
-              Revoke authorization
-            </Button>
+            <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate(null)}>{uiT("messages.revokeAuthorization_4205f49073")}</Button>
           )}
         </div>
       )}
       {data && !data.options.length && (
-        <p className="text-sm text-muted-foreground">
-          Connect your GitHub account and install the Connector for this company to authorize it.
-        </p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.connectYourGithubAccount_8016048927")}</p>
       )}
       {(authorization.error || save.error) && (
         <p role="alert" className="text-sm text-destructive">

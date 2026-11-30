@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { quotaUnavailableMessage } from "@/lib/quota-refresh";
 import type { QuotaWindow } from "@paperclipai/shared";
 import { cn, quotaSourceDisplayName } from "@/lib/utils";
@@ -57,18 +59,15 @@ export function ClaudeSubscriptionPanel({
   source = null,
   error = null,
 }: ClaudeSubscriptionPanelProps) {
+  const { t: uiT } = useUiTranslation();
   const ordered = orderedWindows(windows);
 
   return (
     <div className="border border-border px-4 py-4">
       <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
         <div className="min-w-0">
-          <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Anthropic subscription
-          </div>
-          <div className="mt-1 text-sm text-muted-foreground">
-            Quota from the Claude subscription connected to this server.
-          </div>
+          <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{uiT("messages.anthropicSubscription_62da3e89de")}</div>
+          <div className="mt-1 text-sm text-muted-foreground">{uiT("messages.quotaFromTheClaude_29f74a67b4")}</div>
         </div>
         {source ? (
           <span className="shrink-0 border border-border px-2.5 py-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
@@ -94,7 +93,7 @@ export function ClaudeSubscriptionPanel({
                 className="border border-border px-3.5 py-3"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="text-sm font-medium text-foreground">{window.label}</div>
+                  <div className="text-sm font-medium text-foreground">{localizedLabel(window)}</div>
                   {window.valueLabel ? (
                     <div className="text-sm font-medium text-foreground">{window.valueLabel}</div>
                   ) : null}
@@ -114,15 +113,14 @@ export function ClaudeSubscriptionPanel({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-foreground">{window.label}</div>
+                  <div className="text-sm font-medium text-foreground">{localizedLabel(window)}</div>
                   {detail ? (
                     <div className="mt-1 text-xs text-muted-foreground">{detail}</div>
                   ) : null}
                 </div>
                 {window.usedPercent != null ? (
                   <div className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                    {window.usedPercent}% used
-                  </div>
+                    {window.usedPercent}{uiT("messages.used_19e8fbbc0d")}</div>
                 ) : null}
               </div>
 

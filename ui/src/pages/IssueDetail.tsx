@@ -429,6 +429,11 @@ import { AgentQueueWaitChip } from "@/components/AgentQueueWait";
 import { agentQueueWaitOf, isWaitingToStart } from "@/lib/agent-queue-wait";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { openSafeUrl } from "@/lib/safe-url";
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { pluralSuffix } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 // Stable empty array for React Query `data` defaults. A literal `= []` default
 // creates a new array reference on every render while `data` is undefined
@@ -773,9 +778,12 @@ function AttributionAvatar({
   actor: AttributionActor;
   via?: string | null;
 }) {
+  const { t: uiT } = useUiTranslation();
+  const { t } = useUiTranslation();
+  const displayLabel = t(label === "Assignee" ? "common.assignee" : "taskAttribution.originating");
   const accessibleLabel = via
-    ? `${label}: ${actor.name} · via ${via}`
-    : `${label}: ${actor.name}`;
+    ? t("taskAttribution.via", { label: displayLabel, name: actor.name, via })
+    : `${displayLabel}: ${actor.name}`;
   const testIdLabel = label.toLowerCase();
 
   return (
@@ -803,14 +811,13 @@ function AttributionAvatar({
           )}
           <div className="min-w-0">
             <div className="text-(length:--text-nano) font-medium uppercase leading-none text-background/70">
-              {label}
+              {displayLabel}
             </div>
             <div className="max-w-48 truncate text-xs font-medium leading-4 text-background">
               {actor.name}
             </div>
             {via ? (
-              <div className="max-w-48 truncate text-(length:--text-nano) leading-3 text-background/60">
-                via {via}
+              <div className="max-w-48 truncate text-(length:--text-nano) leading-3 text-background/60">{uiT("messages.via_4d327af41f")}{" "}{via}
               </div>
             ) : null}
           </div>
@@ -834,6 +841,7 @@ function IssueAttributionByline({
   >;
   userLabelMap: ReadonlyMap<string, string>;
 }) {
+  const { t: uiT } = useUiTranslation();
   const assignee: AttributionActor | null = issue.assigneeAgentId
     ? {
         kind: "agent",
@@ -886,7 +894,7 @@ function IssueAttributionByline({
     <TooltipProvider>
       <AvatarGroup
         className="-space-x-1.5"
-        aria-label="Task people"
+        aria-label={uiT("messages.taskPeople_46ac7b2e5f")}
         data-testid="issue-attribution-avatar-stack"
       >
         {assignee ? (
@@ -1006,6 +1014,7 @@ export function IssueDetailLoadingState({
   headerSeed: ReturnType<typeof readIssueDetailHeaderSeed>;
   titleEditor?: React.ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   const identifier =
     headerSeed?.identifier ?? headerSeed?.id.slice(0, 8) ?? null;
   const { taskChatShellEnabled, streamlinedUiEnabled, coordinatorWorkspaceEnabled, loaded } = useTaskDetailInterfaceMode();
@@ -1013,13 +1022,13 @@ export function IssueDetailLoadingState({
   if (titleEditor) {
     return <div className="max-w-3xl space-y-6">
       <div data-testid="issue-detail-header">{titleEditor}</div>
-      <div role="status" aria-label="Loading conversation" className="flex items-center justify-center">
+      <div role="status" aria-label={uiT("messages.loadingConversation_9deef60004")} className="flex items-center justify-center">
         <Skeleton aria-hidden="true" className="h-4 w-24" />
       </div>
     </div>;
   }
   if (!loaded) {
-    return <div data-testid="task-detail-presentation-loading" role="status" aria-label="Loading conversation" className="flex h-full min-h-0 w-full flex-1 items-center justify-center">
+    return <div data-testid="task-detail-presentation-loading" role="status" aria-label={uiT("messages.loadingConversation_9deef60004")} className="flex h-full min-h-0 w-full flex-1 items-center justify-center">
       <Skeleton aria-hidden="true" className="h-4 w-24" />
     </div>;
   }
@@ -1054,11 +1063,9 @@ export function IssueDetailLoadingState({
                 <Badge
                   variant="outline"
                   className="border-violet-500/30 bg-violet-500/10 text-(length:--text-nano) text-violet-600 dark:text-violet-400"
-                  title={`Routine execution from routine ${headerSeed.originId}`}
+                  title={uiT("messages.routineExecutionFromRoutine_c55fe8515f", { value0: headerSeed.originId })}
                 >
-                  <Repeat className="h-3 w-3" />
-                  Routine
-                </Badge>
+                  <Repeat className="h-3 w-3" />{uiT("common.routine")}</Badge>
               ) : null}
               {/* Seeded header — same anatomy as the resolved one below, so the
                   eyebrow does not change shape when the real issue arrives. */}
@@ -1071,9 +1078,7 @@ export function IssueDetailLoadingState({
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
-                  <ProjectTile size="xs" />
-                  No project
-                </span>
+                  <ProjectTile size="xs" />{uiT("common.noProject")}</span>
               )}
             </>
           ) : (
@@ -1142,6 +1147,7 @@ function InboxMobileToolbar({
   onProperties,
   onHide,
 }: InboxMobileToolbarProps) {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -1160,7 +1166,7 @@ function InboxMobileToolbar({
             navigate(backHref);
           }
         }}
-        aria-label="Back to inbox"
+        aria-label={uiT("messages.backToInbox_97555c4594")}
       >
         <ArrowLeft className="h-5 w-5" />
       </Button>
@@ -1172,7 +1178,7 @@ function InboxMobileToolbar({
             size="icon-sm"
             onClick={onArchive}
             disabled={archivePending}
-            aria-label="Archive from inbox"
+            aria-label={uiT("common.archiveFromInbox")}
           >
             <Archive className="h-5 w-5" />
           </Button>
@@ -1180,7 +1186,7 @@ function InboxMobileToolbar({
 
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="More actions">
+            <Button variant="ghost" size="icon-sm" aria-label={uiT("common.moreActions")}>
               <MoreVertical className="h-5 w-5" />
             </Button>
           </PopoverTrigger>
@@ -1192,9 +1198,7 @@ function InboxMobileToolbar({
                 setMenuOpen(false);
               }}
             >
-              <Copy className="h-3 w-3" />
-              Copy as markdown
-            </button>
+              <Copy className="h-3 w-3" />{uiT("common.copyAsMarkdown")}</button>
             <button
               className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
               onClick={() => {
@@ -1202,9 +1206,7 @@ function InboxMobileToolbar({
                 setMenuOpen(false);
               }}
             >
-              <SlidersHorizontal className="h-3 w-3" />
-              Properties
-            </button>
+              <SlidersHorizontal className="h-3 w-3" />{uiT("common.properties")}</button>
             {issueIdProp && (
               <button
                 className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 text-destructive"
@@ -1213,9 +1215,7 @@ function InboxMobileToolbar({
                   setMenuOpen(false);
                 }}
               >
-                <EyeOff className="h-3 w-3" />
-                Hide this task
-              </button>
+                <EyeOff className="h-3 w-3" />{uiT("messages.hideThisTask_429dbcbd26")}</button>
             )}
           </PopoverContent>
         </Popover>
@@ -1314,7 +1314,7 @@ type IssueDetailChatTabProps = {
     import("../lib/company-members").CompanyUserProfile
   > | null;
   draftKey: string;
-  reassignOptions: Array<{ id: string; label: string; searchText?: string }>;
+  reassignOptions: Array<{ id: string; label: string; labelKey?: string; searchText?: string }>;
   currentAssigneeValue: string;
   assigneeAdapterOverrides?: Issue["assigneeAdapterOverrides"];
   suggestedAssigneeValue: string;
@@ -1504,6 +1504,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
   externalReferences,
   linkCaseReferences,
 }: IssueDetailChatTabProps) {
+  const { t: uiT } = useUiTranslation();
   // Preserve master's Classic Task Interface seam: Streamlined UI changes the
   // TaskChatThread presentation but never swaps it for IssueChatThread.
   const { classicTaskInterfaceEnabled, streamlinedTaskDetailEnabled } =
@@ -1634,8 +1635,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
       { anchorAt: string; sequence: number; comment?: IssueDetailComment }
     >
   >(() => new Map());
-  const [classicQueuedDeliveryError, setClassicQueuedDeliveryError] =
-    useState<string | null>(null);
+  const [classicQueuedDeliveryError, setClassicQueuedDeliveryError, renderClassicQueuedDeliveryErrorText] =
+    useLocalizedTextState<string | null>(null);
   useEffect(() => {
     setConsumedQueuedCommentIds(new Set());
     setDiscardedQueuedCommentIds(new Set());
@@ -1701,8 +1702,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
     onSuccess: (result) => {
       if (!result.runId) {
         pushToast({
-          title: "Retry queued",
-          body: "The exact request will retry when this task is ready.",
+          title: "Retry queued", titleKey: "messages.retryQueued_06fd42bb07",
+          body: "The exact request will retry when this task is ready.", bodyKey: "messages.theExactRequestWill_c6d7f52e5b",
           tone: "success",
         });
       }
@@ -1721,7 +1722,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
     onError: (error, runId) => {
       const failedRun = resolvedLinkedRuns.find((run) => run.runId === runId);
       pushToast(modelStillUnavailableToast(error, failedRun ? agentMap.get(failedRun.agentId) : undefined) ?? {
-        title: "Run retry failed",
+        title: "Run retry failed", titleKey: "messages.runRetryFailed_243efbc1d6",
         body: error instanceof Error ? error.message : "Unable to retry run",
         tone: "error",
       });
@@ -2530,7 +2531,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
           return next;
         });
         if (classicTaskInterfaceEnabled) {
-          setClassicQueuedDeliveryError("Couldn’t interrupt. Message is still queued.");
+          setClassicQueuedDeliveryError.fromSource({ value: "Couldn’t interrupt. Message is still queued.", key: "messages.couldnTInterruptMessage_bf9ade60c6" });
           return;
         }
         await refreshQueueAfterConflict(error);
@@ -2596,8 +2597,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
               : null;
         if (code === "queued_comment_already_dispatching") {
           pushToast({
-            title: "Message is already being sent",
-            body: "The continuation started before the discard was confirmed, so Paperclip could not unsend it.",
+            title: "Message is already being sent", titleKey: "messages.messageIsAlreadyBeing_fecf0744dc",
+            body: "The continuation started before the discard was confirmed, so Workturn could not unsend it.", bodyKey: "messages.theContinuationStartedBefore_be6edcee30",
             tone: "error",
             ttlMs: 15_000,
             dedupeKey: `queued-comment-already-dispatching:${issueId}:${commentId}`,
@@ -2642,8 +2643,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
         onClick={onLoadOlderComments}
       >
         {commentsLoadingOlder
-          ? "Loading earlier comments..."
-          : "Load earlier comments"}
+          ? uiT("messages.loadingEarlierComments_aa9192a11c")
+          : uiT("messages.loadEarlierComments_a41f98dd82")}
       </Button>
     </div>
   ) : null;
@@ -2679,9 +2680,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
               onExpandHistory: conversationMode ? undefined : onExpandHistory,
               scrollingHistory,
               historyControl: conversationMode ? null : !historyExpanded && (hasEarlierMessages || hasEarlierRuns) ? (
-                <Button type="button" variant="ghost" size="sm" onClick={onExpandHistory}>
-                  More messages
-                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={onExpandHistory}>{uiT("messages.moreMessages_9b4a407a03")}</Button>
               ) : null,
             } : {})}
             executionBlocked={executionBlocked}
@@ -2833,8 +2832,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
                   }
                 : undefined
             }
-            stopRunLabel={grokWork ? "Stop Paperclip work" : "Pause work"}
-            stoppingRunLabel={grokWork ? "Stopping Paperclip work…" : "Pausing..."}
+            stopRunLabel={grokWork ? "Stop Workturn work" : "Pause work"}
+            stoppingRunLabel={grokWork ? "Stopping Workturn work…" : "Pausing..."}
             stopRunVariant={grokWork ? "stop" : "pause"}
             runFinalizationActions={runFinalizationActions}
             onAcceptInteraction={onAcceptInteraction}
@@ -2866,9 +2865,9 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
               tryAgainNoLiveExecutionPathPending
             }
             footer={grokWork || stopGrokWork.error || classicQueuedDeliveryError ? <>
-              {grokWork && <p className="text-xs text-muted-foreground">Runs in Grok Bot · Usage not reported. Stop Paperclip work revokes this session’s authority; remote execution may continue. Open the Grok Bot desktop app to inspect it.</p>}
+              {grokWork && <p className="text-xs text-muted-foreground">{uiT("messages.runsInGrokBot_735645cf4c")}</p>}
               {stopGrokWork.error && <p role="alert" className="text-sm text-destructive">{describeError(stopGrokWork.error).body}</p>}
-              {classicQueuedDeliveryError && <p role="status" className="text-sm text-destructive">{classicQueuedDeliveryError}</p>}
+              {classicQueuedDeliveryError && <p role="status" className="text-sm text-destructive">{renderClassicQueuedDeliveryErrorText(classicQueuedDeliveryError)}</p>}
               {footer}
             </> : footer}
             externalReferences={externalReferences}
@@ -2934,6 +2933,7 @@ function IssueDetailActivityTab({
   handoffFocusSignal = 0,
   externalReferences,
 }: IssueDetailActivityTabProps) {
+  const { t: uiT } = useUiTranslation();
   const { data: activity, isLoading: activityLoading } = useQuery({
     queryKey: queryKeys.issues.activity(issueId),
     queryFn: () => activityApi.forIssue(issueId),
@@ -3066,48 +3066,41 @@ function IssueDetailActivityTab({
     <>
       {shouldShowCostSummary && (
         <div className="mb-3 px-3 py-2 rounded-lg border border-border">
-          <div className="text-sm font-medium text-muted-foreground mb-1">
-            Cost Summary
-          </div>
+          <div className="text-sm font-medium text-muted-foreground mb-1">{uiT("messages.costSummary_3ae4392d48")}</div>
           {!issueCostSummary.hasCost &&
           !issueCostSummary.hasTokens &&
           !hasIssueTreeCost ? (
-            <div className="text-xs text-muted-foreground">
-              No cost data yet.
-            </div>
+            <div className="text-xs text-muted-foreground">{uiT("messages.noCostDataYet_b13184a88b")}</div>
           ) : (
             <div className="space-y-1 text-xs text-muted-foreground tabular-nums">
               <div className="flex flex-wrap gap-3">
-                <span className="font-medium text-foreground">This task</span>
+                <span className="font-medium text-foreground">{uiT("messages.thisTask_4f5b1b5d50")}</span>
                 {issueCostSummary.hasCost ? (
                   <span className="font-medium text-foreground">
                     ${issueCostSummary.cost.toFixed(4)}
                   </span>
                 ) : null}
                 {issueCostSummary.hasTokens ? (
-                  <span>
-                    Tokens {formatTokens(issueCostSummary.totalTokens)}
+                  <span>{uiT("common.tokens")}{" "}{formatTokens(issueCostSummary.totalTokens)}
                     {issueCostSummary.cached > 0
-                      ? ` (in ${formatTokens(issueCostSummary.input)}, out ${formatTokens(issueCostSummary.output)}, cached ${formatTokens(issueCostSummary.cached)})`
-                      : ` (in ${formatTokens(issueCostSummary.input)}, out ${formatTokens(issueCostSummary.output)})`}
+                      ? (" " + uiT("messages.inOutCached_1254589f69", { value0: formatTokens(issueCostSummary.input), value1: formatTokens(issueCostSummary.output), value2: formatTokens(issueCostSummary.cached) }))
+                      : (" " + uiT("messages.inOut_b7c2d3465a", { value0: formatTokens(issueCostSummary.input), value1: formatTokens(issueCostSummary.output) }))}
                   </span>
                 ) : null}
                 {issueCostSummary.hasRuntime ? (
-                  <span>
-                    Runtime {formatDurationMs(issueCostSummary.runtimeMs)}
-                    {` (${issueCostSummary.runCount} run${issueCostSummary.runCount === 1 ? "" : "s"})`}
+                  <span>{uiT("common.runtime")}{" "}{formatDurationMs(issueCostSummary.runtimeMs)}
+                    {(" " + uiT("messages.run_2ae525ab4c", { value0: issueCostSummary.runCount, value1: pluralSuffix(issueCostSummary.runCount) }))}
                   </span>
                 ) : null}
                 {!issueCostSummary.hasCost &&
                 !issueCostSummary.hasTokens &&
                 !issueCostSummary.hasRuntime ? (
-                  <span>No direct cost data.</span>
+                  <span>{uiT("messages.noDirectCostData_5a04bc3854")}</span>
                 ) : null}
               </div>
               {hasIssueTreeCost && issueTreeCostSummary ? (
                 <div className="flex flex-wrap gap-3">
-                  <span className="font-medium text-foreground">
-                    Including sub-tasks{" "}
+                  <span className="font-medium text-foreground">{uiT("messages.includingSubTasks_7a76980252")}{" "}
                     {(issueTreeCostSummary.costCents / 100).toLocaleString(
                       undefined,
                       {
@@ -3118,21 +3111,18 @@ function IssueDetailActivityTab({
                       },
                     )}
                   </span>
-                  <span>
-                    Tokens {formatTokens(issueTreeCostTokens)}
+                  <span>{uiT("common.tokens")}{" "}{formatTokens(issueTreeCostTokens)}
                     {issueTreeCostSummary.cachedInputTokens > 0
-                      ? ` (in ${formatTokens(issueTreeCostSummary.inputTokens)}, out ${formatTokens(issueTreeCostSummary.outputTokens)}, cached ${formatTokens(issueTreeCostSummary.cachedInputTokens)})`
-                      : ` (in ${formatTokens(issueTreeCostSummary.inputTokens)}, out ${formatTokens(issueTreeCostSummary.outputTokens)})`}
+                      ? (" " + uiT("messages.inOutCached_1254589f69", { value0: formatTokens(issueTreeCostSummary.inputTokens), value1: formatTokens(issueTreeCostSummary.outputTokens), value2: formatTokens(issueTreeCostSummary.cachedInputTokens) }))
+                      : (" " + uiT("messages.inOut_b7c2d3465a", { value0: formatTokens(issueTreeCostSummary.inputTokens), value1: formatTokens(issueTreeCostSummary.outputTokens) }))}
                   </span>
                   {issueTreeCostSummary.runCount > 0 ? (
-                    <span>
-                      Runtime {formatDurationMs(issueTreeCostSummary.runtimeMs)}
-                      {` (${issueTreeCostSummary.runCount} run${issueTreeCostSummary.runCount === 1 ? "" : "s"})`}
+                    <span>{uiT("common.runtime")}{" "}{formatDurationMs(issueTreeCostSummary.runtimeMs)}
+                      {(" " + uiT("messages.run_2ae525ab4c", { value0: issueTreeCostSummary.runCount, value1: pluralSuffix(issueTreeCostSummary.runCount) }))}
                     </span>
                   ) : null}
                   <span>
-                    {issueTreeCostSummary.issueCount} task
-                    {issueTreeCostSummary.issueCount === 1 ? "" : "s"}
+                    {issueTreeCostSummary.issueCount}{" "}{uiT("messages.task_0ebb429fa8")}{pluralSuffix(issueTreeCostSummary.issueCount)}
                   </span>
                 </div>
               ) : null}
@@ -3269,6 +3259,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   agent: Agent; issue: Issue | null; ensureIssue: () => Promise<Issue>;
   onReady?: () => void;
 } }) {
+  const { t: uiT } = useUiTranslation();
   const { issueId: routeIssueId, companyPrefix } = useParams<{ issueId: string; companyPrefix: string }>();
   const issueId = conversation ? conversation.issue?.id : routeIssueId;
   const isAgentChatRoute = Boolean(conversation);
@@ -4300,7 +4291,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   }, [currentUserId, issue, openNewIssue]);
 
   const commentReassignOptions = useMemo(() => {
-    const options: Array<{ id: string; label: string; searchText?: string }> =
+    const options: Array<{ id: string; label: string; labelKey?: string; searchText?: string }> =
       [];
     options.push(
       ...buildCompanyUserInlineOptions(companyMembers?.users, {
@@ -4314,7 +4305,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       options.push({ id: `agent:${agent.id}`, label: agent.name });
     }
     if (currentUserId) {
-      options.push({ id: `user:${currentUserId}`, label: "Me" });
+      options.push({ id: `user:${currentUserId}`, label: "Me", labelKey: "common.me" });
     }
     return options;
   }, [agents, companyMembers?.users, currentUserId]);
@@ -4570,7 +4561,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
 
       try {
         await issuesApi.unarchiveFromInbox(id);
-        pushToast({ title: "Task restored to inbox", tone: "success" });
+        pushToast({ title: "Task restored to inbox", titleKey: "messages.taskRestoredToInbox_a17ff0d06b", tone: "success" });
       } catch (error) {
         if (companyId) {
           beginLocalInboxArchive(companyId, id);
@@ -4578,7 +4569,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           boundLocalInboxArchive(companyId, id);
         }
         pushToast({
-          title: "Undo failed",
+          title: "Undo failed", titleKey: "messages.undoFailed_c7abe568e9",
           body:
             error instanceof Error
               ? error.message
@@ -4720,7 +4711,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Recovery resolution failed",
+        title: "Recovery resolution failed", titleKey: "messages.recoveryResolutionFailed_f9244c725b",
         body:
           err instanceof Error
             ? err.message
@@ -5087,13 +5078,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       invalidateIssueRunState();
       invalidateIssueCollections();
       pushToast({
-        title: "Monitor check queued",
+        title: "Monitor check queued", titleKey: "messages.monitorCheckQueued_9cbc908e02",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Monitor check failed",
+        title: "Monitor check failed", titleKey: "messages.monitorCheckFailed_bcd59e0aa7",
         body:
           err instanceof Error
             ? err.message
@@ -5254,7 +5245,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           return;
         } catch (err) {
           pushToast({
-            title: "Cancel failed",
+            title: "Cancel failed", titleKey: "messages.cancelFailed_785ae808af",
             body:
               err instanceof Error
                 ? err.message
@@ -5409,7 +5400,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             : interaction.kind === "request_checkbox_confirmation"
               ? "Selection confirmed"
               : skippedCount > 0
-                ? `Accepted ${createdCount} draft${createdCount === 1 ? "" : "s"} and skipped ${skippedCount}`
+                ? `Accepted ${createdCount} draft${pluralSuffix(createdCount)} and skipped ${skippedCount}`
                 : "Suggested tasks accepted",
         tone: "success",
       });
@@ -5417,7 +5408,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     onError: (err) => {
       if (describeInteractionResolutionFailure(err).kind === "settled") invalidateIssueDetail();
       pushToast({
-        title: "Accept failed",
+        title: "Accept failed", titleKey: "messages.acceptFailed_d576f243b2",
         body: interactionResolutionErrorMessage(err),
         tone: "error",
       });
@@ -5447,7 +5438,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     onError: (err) => {
       if (describeInteractionResolutionFailure(err).kind === "settled") invalidateIssueDetail();
       pushToast({
-        title: "Reject failed",
+        title: "Reject failed", titleKey: "messages.rejectFailed_8b1d9fa46b",
         body: interactionResolutionErrorMessage(err),
         tone: "error",
       });
@@ -5467,13 +5458,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       invalidateIssueDetail();
       invalidateIssueCollections();
       pushToast({
-        title: "Answers submitted",
+        title: "Answers submitted", titleKey: "messages.answersSubmitted_6908408b54",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Submit failed",
+        title: "Submit failed", titleKey: "messages.submitFailed_a8bf099a3d",
         body: interactionResolutionErrorMessage(err),
         tone: "error",
       });
@@ -5505,13 +5496,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       pushToast({
         title: complete
           ? "All verdicts applied"
-          : `Applied ${applied} decision${applied === 1 ? "" : "s"}`,
+          : `Applied ${applied} decision${pluralSuffix(applied)}`,
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Apply failed",
+        title: "Apply failed", titleKey: "messages.applyFailed_cae4cf5ca2",
         body:
           err instanceof Error ? err.message : "Unable to apply the verdicts",
         tone: "error",
@@ -5530,13 +5521,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       invalidateIssueDetail();
       invalidateIssueCollections();
       pushToast({
-        title: "Question cancelled",
+        title: "Question cancelled", titleKey: "messages.questionCancelled_e8960873b5",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Cancel failed",
+        title: "Cancel failed", titleKey: "messages.cancelFailed_785ae808af",
         body:
           err instanceof Error ? err.message : "Unable to cancel the question",
         tone: "error",
@@ -5563,7 +5554,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Skip failed",
+        title: "Skip failed", titleKey: "messages.skipFailed_491e45ae86",
         body:
           err instanceof Error ? err.message : "Unable to skip this request",
         tone: "error",
@@ -5692,7 +5683,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           return;
         } catch (err) {
           pushToast({
-            title: "Cancel failed",
+            title: "Cancel failed", titleKey: "messages.cancelFailed_785ae808af",
             body:
               err instanceof Error
                 ? err.message
@@ -5811,14 +5802,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       invalidateIssueThreadLazily();
       invalidateIssueCollections();
       pushToast({
-        title: "Queued comment canceled",
-        body: "The queued message was restored to the composer.",
+        title: "Queued comment canceled", titleKey: "messages.queuedCommentCanceled_33606e66b4",
+        body: "The queued message was restored to the composer.", bodyKey: "messages.theQueuedMessageWas_4b52deb060",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Cancel failed",
+        title: "Cancel failed", titleKey: "messages.cancelFailed_785ae808af",
         body:
           err instanceof Error
             ? err.message
@@ -5839,14 +5830,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       invalidateIssueCollections();
       invalidateIssueDocumentAnnotationState();
       pushToast({
-        title: "Comment deleted",
-        body: "The thread now shows a deleted-comment marker.",
+        title: "Comment deleted", titleKey: "common.commentDeleted",
+        body: "The thread now shows a deleted-comment marker.", bodyKey: "messages.theThreadNowShows_c345076a67",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Delete failed",
+        title: "Delete failed", titleKey: "messages.deleteFailed_8727e2ba36",
         body:
           err instanceof Error ? err.message : "Unable to delete the comment",
         tone: "error",
@@ -5867,8 +5858,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         if (cancelledCommentBody) {
           restoreQueuedCommentDraft(cancelledCommentBody);
           pushToast({
-            title: "Queued comment canceled",
-            body: "The queued message was restored to the composer.",
+            title: "Queued comment canceled", titleKey: "messages.queuedCommentCanceled_33606e66b4",
+            body: "The queued message was restored to the composer.", bodyKey: "messages.theQueuedMessageWas_4b52deb060",
             tone: "success",
           });
         }
@@ -5947,7 +5938,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         );
       }
       pushToast({
-        title: "Failed to save feedback",
+        title: "Failed to save feedback", titleKey: "messages.failedToSaveFeedback_ad0dfc664c",
         body: err instanceof Error ? err.message : "Unknown error",
         tone: "error",
       });
@@ -6062,10 +6053,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         { replace: true },
       );
       pushToast({
-        title: "Task archived from inbox",
+        title: "Task archived from inbox", titleKey: "messages.taskArchivedFromInbox_ca9374d16d",
         tone: "success",
         action: {
-          label: "Undo",
+          label: "Undo", labelKey: "messages.undo_a8283ade31",
           onClick: () => {
             void undoInboxArchive(
               id,
@@ -6082,7 +6073,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         restoreIssueToInboxCaches(queryClient, context.previousData, id);
       }
       pushToast({
-        title: "Archive failed",
+        title: "Archive failed", titleKey: "messages.archiveFailed_a0d5f58498",
         body:
           err instanceof Error
             ? err.message
@@ -6128,7 +6119,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   }, [breadcrumbParentRef, resolvedIssueDetailState, location.state, location.search]);
   useEffect(() => {
     if (isAgentChatRoute) {
-      setBreadcrumbs([{ label: "Chat" }]);
+      setBreadcrumbs([{ label: "Chat", labelKey: "messages.chat_460b3a7da0" }]);
       return;
     }
     setBreadcrumbs([
@@ -6903,11 +6894,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     try {
       await copyTextToClipboard(md);
       setCopied(true);
-      pushToast({ title: "Copied to clipboard", tone: "success" });
+      pushToast({ title: "Copied to clipboard", titleKey: "messages.copiedToClipboard_d37078fe6a", tone: "success" });
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       pushToast({
-        title: "Copy failed",
+        title: "Copy failed", titleKey: "messages.copyFailed_5b50e7a693",
         body:
           error instanceof Error
             ? error.message
@@ -7356,7 +7347,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     onSuccess: (created) => {
       invalidateIssueCollections();
       pushToast({
-        title: "Isolated re-issue created",
+        title: "Isolated re-issue created", titleKey: "messages.isolatedReIssueCreated_6d11286299",
         body: created.identifier
           ? `${created.identifier} will run on a fresh isolated workspace.`
           : "A fresh isolated re-issue was created.",
@@ -7368,7 +7359,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Re-issue failed",
+        title: "Re-issue failed", titleKey: "messages.reIssueFailed_d2f4dc9699",
         body:
           err instanceof Error
             ? err.message
@@ -7425,7 +7416,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Reconcile failed",
+        title: "Reconcile failed", titleKey: "messages.reconcileFailed_45e781836d",
         body:
           err instanceof Error
             ? err.message
@@ -7447,8 +7438,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const handleReconcileForwardRecoveryAction = useCallback(() => {
     if (!reconcileExecutionWorkspaceId) {
       pushToast({
-        title: "Reconcile failed",
-        body: "This task has no execution workspace to reconcile.",
+        title: "Reconcile failed", titleKey: "messages.reconcileFailed_45e781836d",
+        body: "This task has no execution workspace to reconcile.", bodyKey: "messages.thisTaskHasNo_7df2a6252d",
         tone: "error",
       });
       return;
@@ -7466,8 +7457,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     (reason: string) => {
       if (!reconcileExecutionWorkspaceId) {
         pushToast({
-          title: "Reconcile failed",
-          body: "This task has no execution workspace to reconcile.",
+          title: "Reconcile failed", titleKey: "messages.reconcileFailed_45e781836d",
+          body: "This task has no execution workspace to reconcile.", bodyKey: "messages.thisTaskHasNo_7df2a6252d",
           tone: "error",
         });
         return;
@@ -7489,8 +7480,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const handleQuarantineRestoreRecoveryAction = useCallback(() => {
     if (!reconcileExecutionWorkspaceId) {
       pushToast({
-        title: "Repair failed",
-        body: "This task has no execution workspace to repair.",
+        title: "Repair failed", titleKey: "messages.repairFailed_9445b1425f",
+        body: "This task has no execution workspace to repair.", bodyKey: "messages.thisTaskHasNo_562a0ccd4b",
         tone: "error",
       });
       return;
@@ -7567,7 +7558,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         <QueryErrorState
           size="page"
           error={pageError}
-          action="load this task"
+          action={uiT("messages.loadThisTask_52f2c203f5")}
           onRetry={coreIssueQuery.error ? coreIssueView.retry : issueView.retry}
           retrying={issueView.isFetching || coreIssueView.isFetching}
         />
@@ -7714,11 +7705,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       >
         <Paperclip className="h-3.5 w-3.5 mr-1.5" />
         {uploadAttachment.isPending || importMarkdownDocument.isPending ? (
-          "Uploading..."
+          uiT("common.uploading")
         ) : (
           <>
-            <span className="hidden sm:inline">Upload attachment</span>
-            <span className="sm:hidden">Upload</span>
+            <span className="hidden sm:inline">{uiT("messages.uploadAttachment_dacea186cf")}</span>
+            <span className="sm:hidden">{uiT("common.upload")}</span>
           </>
         )}
       </Button>
@@ -7878,31 +7869,25 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500" />
-            </span>
-            Live
-          </Badge>
+            </span>{uiT("common.live")}</Badge>
         )}
 
         {issue.originKind === "routine_execution" && issue.originId && (
           <Link
             to={`/routines/${issue.originId}`}
             className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 text-(length:--text-nano) font-medium text-violet-600 dark:text-violet-400 shrink-0 hover:bg-violet-500/20 transition-colors"
-            title={`Routine execution from routine ${issue.originId}`}
+            title={uiT("messages.routineExecutionFromRoutine_c55fe8515f", { value0: issue.originId })}
           >
-            <Repeat className="h-3 w-3" />
-            Routine
-          </Link>
+            <Repeat className="h-3 w-3" />{uiT("common.routine")}</Link>
         )}
 
         {issue.originKind === "task_watchdog" ? (
           <Badge
             variant="outline"
             className="border-sky-500/40 bg-sky-500/10 text-(length:--text-nano) text-sky-700 dark:text-sky-300"
-            title="This task is a generated watchdog task. It verifies whether stopped work in the watched task tree is legitimate."
+            title={uiT("messages.thisTaskIsA_2aeca021e9")}
           >
-            <ScanEye className="h-3 w-3" />
-            Watchdog
-          </Badge>
+            <ScanEye className="h-3 w-3" />{uiT("messages.watchdog_da0ccfeab0")}</Badge>
         ) : null}
 
         {/* Task Chat Redesign: no mode chip in the header — mode is a
@@ -7921,10 +7906,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                     "text-(length:--text-nano)",
                     workModeMeta.classes.badge,
                   )}
-                  title={`This task is in ${workModeMeta.label.toLowerCase()}.`}
+                  title={uiT("messages.thisTaskIsIn_41d4b7d410", { value0: workModeMeta.label.toLowerCase() })}
                 >
                   <WorkModeIcon className="h-3 w-3" aria-hidden />
-                  {workModeMeta.label}
+                  {localizedLabel(workModeMeta)}
                 </Badge>
               );
             })()
@@ -7935,11 +7920,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             variant="outline"
             data-testid="issue-detail-parked-blocker"
             className="border-amber-500/60 bg-amber-500/15 text-(length:--text-nano) text-amber-700 dark:text-amber-300"
-            title="Blocked by parked work — at least one assigned blocker is in backlog and will not wake its assignee."
+            title={uiT("messages.blockedByParkedWork_36e80d73a6")}
           >
-            <Flag className="h-3 w-3" />
-            Blocked by parked work
-          </Badge>
+            <Flag className="h-3 w-3" />{uiT("common.blockedByParkedWork")}</Badge>
         ) : null}
 
         {/* Project reads as a tile plus a name, matching the project rows in
@@ -7966,9 +7949,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           </Link>
         ) : (
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
-            <ProjectTile size="xs" />
-            No project
-          </span>
+            <ProjectTile size="xs" />{uiT("common.noProject")}</span>
         )}
 
         <IssueAttributionByline
@@ -8008,7 +7989,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               variant="ghost"
               size="icon-xs"
               onClick={copyIssueToClipboard}
-              title="Copy task as markdown"
+              title={uiT("messages.copyTaskAsMarkdown_a6e95a422a")}
             >
               {copied ? (
                 <Check className="h-4 w-4 text-green-500" />
@@ -8020,7 +8001,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               variant="ghost"
               size="icon-xs"
               onClick={() => setMobilePropsOpen(true)}
-              title="Properties"
+              title={uiT("common.properties")}
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -8037,8 +8018,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   archiveFromInbox.mutate(issue.id);
               }}
               disabled={archivePending}
-              title="Archive from inbox"
-              aria-label="Archive from inbox"
+              title={uiT("common.archiveFromInbox")}
+              aria-label={uiT("common.archiveFromInbox")}
             >
               <Archive className="h-4 w-4" />
             </Button>
@@ -8048,8 +8029,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               variant="ghost"
               size="icon-xs"
               onClick={() => setFileViewerPromptOpen(true)}
-              title="Open file... (g f)"
-              aria-label="Open file in this issue"
+              title={uiT("messages.openFileGF_ac25d0b742")}
+              aria-label={uiT("messages.openFileInThis_9ac0bbc693")}
             >
               <FileCode2 className="h-4 w-4" />
             </Button>
@@ -8059,7 +8040,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               variant="ghost"
               size="icon-xs"
               onClick={copyIssueToClipboard}
-              title="Copy task as markdown"
+              title={uiT("messages.copyTaskAsMarkdown_a6e95a422a")}
             >
               {copied ? (
                 <Check className="h-4 w-4 text-green-500" />
@@ -8118,8 +8099,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   variant="ghost"
                   size="icon-xs"
                   className="shrink-0"
-                  aria-label="More task actions"
-                  title="More task actions"
+                  aria-label={uiT("messages.moreTaskActions_4fbf1e4ca3")}
+                  title={uiT("messages.moreTaskActions_4fbf1e4ca3")}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
@@ -8139,9 +8120,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                       setMoreOpen(false);
                     }}
                   >
-                    <ActivityIcon className="h-3 w-3" />
-                    Show task activity
-                  </button>
+                    <ActivityIcon className="h-3 w-3" />{uiT("messages.showTaskActivity_ba901d24b7")}</button>
                 ) : null}
                 {streamlinedTaskDetailEnabled ? (
                   <>
@@ -8152,9 +8131,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                         setMoreOpen(false);
                       }}
                     >
-                      <Plus className="h-3 w-3" />
-                      Add subtask
-                    </button>
+                      <Plus className="h-3 w-3" />{uiT("common.addSubtask")}</button>
                     <button
                       className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent/50"
                       onClick={() => {
@@ -8166,9 +8143,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                         <Check className="h-3 w-3" />
                       ) : (
                         <Copy className="h-3 w-3" />
-                      )}
-                      Copy as markdown
-                    </button>
+                      )}{uiT("common.copyAsMarkdown")}</button>
                     {canArchiveFromInbox ? (
                       <button
                         className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent/50 disabled:opacity-50"
@@ -8179,9 +8154,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                           setMoreOpen(false);
                         }}
                       >
-                        <Archive className="h-3 w-3" />
-                        Archive from inbox
-                      </button>
+                        <Archive className="h-3 w-3" />{uiT("common.archiveFromInbox")}</button>
                     ) : null}
                   </>
                 ) : null}
@@ -8238,9 +8211,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                     setMoreOpen(false);
                   }}
                 >
-                  <EyeOff className="h-3 w-3" />
-                  Hide this task
-                </button>
+                  <EyeOff className="h-3 w-3" />{uiT("messages.hideThisTask_429dbcbd26")}</button>
               </PopoverContent>
             </Popover>
                 )}
@@ -8286,7 +8257,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           readCurrentValue={async () => (await issuesApi.getCore(issue.id, { cache: "no-store", fresh: true })).description ?? ""}
           as="p"
           className="text-sm leading-7 text-foreground"
-          placeholder="Add a description..."
+          placeholder={uiT("common.addADescription")}
           multiline
           foldable
           mentions={mentionOptions}
@@ -8381,9 +8352,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           }
         >
           {error && coreIssueQuery.data && !isTransientError(error) ? (
-            <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              Some task details could not be loaded.
-              <Button type="button" variant="ghost" size="sm" onClick={() => void refetchIssueDetail()}>Retry</Button>
+            <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">{uiT("messages.someTaskDetailsCould_74ed90b0ca")}<Button type="button" variant="ghost" size="sm" onClick={() => void refetchIssueDetail()}>{uiT("common.retry")}</Button>
             </div>
           ) : null}
           {/* Parent chain breadcrumb (redesign: rendered inside the thread viewport) */}
@@ -8417,7 +8386,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           )}
 
           {issue.status === "in_review" && issue.externalConversationState === "waiting" && (
-            <p role="status" className="text-sm text-muted-foreground">Reply sent. Send a message to continue.</p>
+            <p role="status" className="text-sm text-muted-foreground">{uiT("messages.replySentSendA_5b43d3527c")}</p>
           )}
 
           {issue.hiddenAt && (
@@ -8428,9 +8397,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                 taskChatShellEnabled && (isMobile ? "mt-4" : "mt-3"),
               )}
             >
-              <EyeOff className="h-4 w-4 shrink-0" />
-              This task is hidden
-            </div>
+              <EyeOff className="h-4 w-4 shrink-0" />{uiT("messages.thisTaskIsHidden_99c389715b")}</div>
           )}
           {treeControlWakeWarning ? (
             <p
@@ -8459,9 +8426,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           {taskChatShellEnabled ? null : showRichSubIssuesSection ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-medium text-muted-foreground">
-                  Sub-tasks
-                </h3>
+                <h3 className="text-sm font-medium text-muted-foreground">{uiT("messages.subTasks_ede4f8886e")}</h3>
               </div>
               <IssuesList
                 issues={childIssues}
@@ -8498,9 +8463,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                 onClick={openNewSubIssue}
                 className="shrink-0 shadow-none"
               >
-                <Plus className="mr-1.5 h-3.5 w-3.5" />
-                New Sub-task
-              </Button>
+                <Plus className="mr-1.5 h-3.5 w-3.5" />{uiT("messages.newSubTask_2c89e3345c")}</Button>
             </div>
           )}
 
@@ -8620,9 +8583,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               return (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">
-                      Artifacts
-                    </h3>
+                    <h3 className="text-sm font-medium text-muted-foreground">{uiT("messages.artifacts_314ae71b8c")}</h3>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {workProductsWithFileRefs.map(({ product, fileRef }) => (
@@ -8658,20 +8619,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                 className={cn("w-full justify-start gap-1", shellSectionClass)}
               >
                 <TabsTrigger value="chat" className="gap-1.5">
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  Chat
-                </TabsTrigger>
+                  <MessageSquare className="h-3.5 w-3.5" />{uiT("messages.chat_460b3a7da0")}</TabsTrigger>
                 <TabsTrigger value="activity" className="gap-1.5">
-                  <ActivityIcon className="h-3.5 w-3.5" />
-                  Activity
-                </TabsTrigger>
+                  <ActivityIcon className="h-3.5 w-3.5" />{uiT("common.activity")}</TabsTrigger>
                 <TabsTrigger value="related-work" className="gap-1.5">
-                  <ListTree className="h-3.5 w-3.5" />
-                  Related work
-                </TabsTrigger>
+                  <ListTree className="h-3.5 w-3.5" />{uiT("messages.relatedWork_f4f1579929")}</TabsTrigger>
                 {issuePluginTabItems.map((item) => (
                   <TabsTrigger key={item.value} value={item.value}>
-                    {item.label}
+                    {localizedLabel(item)}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -8735,11 +8690,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   threadHeader={<>{taskChatThreadHeader}<EmailTaskActivity key={issue.id} companyId={issue.companyId} issueId={issue.id} />
                     {(childIssuesError || createdTasksQuery.isError) && (
                       <div role="alert" className="flex items-center gap-2 px-4 text-sm text-destructive">
-                        <span>Could not load created tasks.</span>
+                        <span>{uiT("messages.couldNotLoadCreated_ae6d1bf6d3")}</span>
                         <Button variant="ghost" size="sm" onClick={() => {
                           void refetchChildIssues();
                           void createdTasksQuery.refetch();
-                        }}>Retry</Button>
+                        }}>{uiT("common.retry")}</Button>
                       </div>
                     )}
                   </>}
@@ -9140,7 +9095,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               {taskChatShellEnabled ? (
                 <>
                   <SheetHeader className="sr-only">
-                    <SheetTitle>Task side panel</SheetTitle>
+                    <SheetTitle>{uiT("messages.taskSidePanel_08f62aa5fa")}</SheetTitle>
                   </SheetHeader>
                   <TaskSidePanel
                     documentEditor={taskDocumentEditor}
@@ -9212,8 +9167,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   <SheetHeader>
                     <SheetTitle className="text-sm">
                       {documentDeepLink?.documentKey === "plan"
-                        ? "Plan"
-                        : "Properties"}
+                        ? uiT("messages.plan_fa8ed0bdab")
+                        : uiT("messages.properties_ae43692b2a")}
                     </SheetTitle>
                   </SheetHeader>
                   <ScrollArea className="flex-1 overflow-y-auto">

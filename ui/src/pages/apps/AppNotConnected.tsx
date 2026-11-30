@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ToolConnection } from "@paperclipai/shared";
@@ -21,9 +22,10 @@ import {
 } from "./app-definition-display";
 import { connectionAddress } from "./AppDetail";
 import { ReviewPanel } from "./app-detail/ReviewPanel";
-import { appApplicationTabHref, appTabHref, appTabLabel, isAppTabKey, type AppTabKey } from "./app-tabs";
+import { appApplicationTabHref, appTabHref, appTabLabel, appTabLabelKey, isAppTabKey, type AppTabKey } from "./app-tabs";
 
 export function AppNotConnected() {
+  const { t: uiT } = useUiTranslation();
   const { applicationId = "", tab } = useParams<{ applicationId: string; tab?: string }>();
   const navigate = useNavigate();
   const { selectedCompanyId } = useCompany();
@@ -85,7 +87,7 @@ export function AppNotConnected() {
     setBreadcrumbs([
       { label: "Plugins", href: "/apps" },
       { label: appName, href: appApplicationTabHref(applicationId, "permissions") },
-      { label: appTabLabel(activeTab) },
+      { label: appTabLabel(activeTab), labelKey: appTabLabelKey(activeTab) },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs, appName, applicationId, activeTab]);
@@ -97,7 +99,7 @@ export function AppNotConnected() {
     return <Navigate to={appApplicationTabHref(applicationId, "permissions")} replace />;
   }
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage apps.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_c62bf64e9f")}</div>;
   }
   if (!applicationId || !activeTab) {
     return <Navigate to={applicationId ? appApplicationTabHref(applicationId, "permissions") : "/apps"} replace />;
@@ -108,7 +110,7 @@ export function AppNotConnected() {
       <QueryErrorState
         size="page"
         error={loadFailure.error}
-        action="load this app"
+        action={uiT("messages.loadThisApp_6a96e4bff7")}
         onRetry={loadFailure.retry}
         retrying={loadFailure.isFetching}
       />
@@ -128,8 +130,8 @@ export function AppNotConnected() {
   if (!application) {
     return (
       <div className="max-w-3xl space-y-3 p-6 text-sm text-muted-foreground">
-        <p>This app doesn’t exist anymore.</p>
-        <Button variant="outline" size="sm" onClick={() => navigate("/apps")}>Back to connectors</Button>
+        <p>{uiT("messages.thisAppDoesnT_f86e299e4c")}</p>
+        <Button variant="outline" size="sm" onClick={() => navigate("/apps")}>{uiT("messages.backToConnectors_4bb96fc6ab")}</Button>
       </div>
     );
   }
@@ -204,7 +206,7 @@ export function AppNotConnected() {
           <ReviewPanel connectionId={previousConnection.id} />
         ) : (
           <EmptyTab
-            title="Nothing is waiting for your OK right now."
+            title={uiT("messages.nothingIsWaitingFor_635a902962")}
             body="Review requests will appear here after this app is connected."
           />
         )
@@ -229,6 +231,7 @@ function ApplicationHeader({
   darkLogoUrl: string | undefined;
   connectedCount: number;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <header className="flex flex-wrap items-center gap-4">
       <AppLogo name={applicationName} logoUrl={logoUrl} darkLogoUrl={darkLogoUrl} size={48} />
@@ -236,7 +239,7 @@ function ApplicationHeader({
         <div className="flex items-center gap-2">
           <h1 className="truncate text-2xl font-bold tracking-tight">{applicationName}</h1>
           <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            {connectedCount > 0 ? `${connectedCount} connected` : "Not connected"}
+            {connectedCount > 0 ? uiT("messages.connected_b136309482", { value0: connectedCount }) : uiT("messages.notConnected_0303e18246")}
           </span>
         </div>
         {description && (
@@ -260,41 +263,39 @@ function ConnectionCallout({
   reconnectUnavailableMessage: string;
   onConnect: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
       <div>
         <h2 className="text-sm font-semibold text-foreground">
-          {previousConnection ? "Needs attention" : "Not connected"}
+          {previousConnection ? uiT("messages.needsAttention_c1ebc78178") : uiT("messages.notConnected_0303e18246")}
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
           {previousConnection
             ? previousConnection.authKind === "oauth"
-              ? `Sign in to ${applicationName} again to restore access.`
-              : `Add a working ${applicationName} key to restore access.`
-            : `Connect ${applicationName} so agents can use it.`}
+              ? uiT("messages.signInToAgain_f2a5fbc12a", { value0: applicationName })
+              : uiT("messages.addAWorkingKey_9c7ac26b2d", { value0: applicationName })
+            : uiT("messages.connectSoAgentsCan_a5c64a8624", { value0: applicationName })}
         </p>
         {previousConnection && !canReconnect ? (
           <p className="mt-1 text-sm text-muted-foreground">{reconnectUnavailableMessage}</p>
         ) : null}
       </div>
       {!previousConnection || canReconnect ? (
-        <Button onClick={onConnect}>{previousConnection ? "Reconnect" : "Connect"}</Button>
+        <Button onClick={onConnect}>{previousConnection ? uiT("common.reconnect") : uiT("common.connect")}</Button>
       ) : null}
     </section>
   );
 }
 
 function PermissionsTab({ previousConnection }: { previousConnection: ToolConnection | null }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <section>
-      <h2 className="text-sm font-bold text-foreground">Permissions paused</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Reconnect this app to edit who can use it and which actions need a human first.
-      </p>
+      <h2 className="text-sm font-bold text-foreground">{uiT("messages.permissionsPaused_931046d27a")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.reconnectThisAppTo_3ffd9025cf")}</p>
       {previousConnection && (
-        <p className="mt-3 text-xs text-muted-foreground">
-          Previous setup is retained for reconnect, but access controls stay read-only until the app is online.
-        </p>
+        <p className="mt-3 text-xs text-muted-foreground">{uiT("messages.previousSetupIsRetained_9d8b6537a2")}</p>
       )}
     </section>
   );

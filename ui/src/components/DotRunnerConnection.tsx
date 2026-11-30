@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -18,6 +19,7 @@ interface Connection {
 export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }: {
   companyId?: string; agentId?: string; bindingId?: string; onBinding: (id: string) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const client = useQueryClient();
   const [pairing, setPairing] = useState<{ pairingCode: string; expiresAt: string } | null>(null);
   const path = `/companies/${companyId}/agents/${agentId}/dot-binding`;
@@ -51,44 +53,44 @@ export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }
   useEffect(() => {
     if (existingBindingId && existingBindingId !== bindingId && !revoke.isPending) onBinding(existingBindingId);
   }, [existingBindingId, bindingId, onBinding, revoke.isPending]);
-  if (!agentId) return <p className="text-sm text-muted-foreground">Save the agent, then return here to pair your Dot.</p>;
+  if (!agentId) return <p className="text-sm text-muted-foreground">{uiT("messages.saveTheAgentThen_bafe212531")}</p>;
   const mutationError = pair.error ?? test.error ?? revoke.error;
   const b = state.data?.binding;
   const setupPrompt = pairing && state.data?.resourceUrl && companyId && agentId
     ? buildDotSetupPrompt({ companyId, agentId, resourceUrl: state.data.resourceUrl, ...pairing })
     : "";
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground">Dot manages its model and external tools. Paperclip supplies task coordination, people, assigned skills, and connected app tools. Dot can start a task directly from its conversation. Enable Read task attachments below to send assigned task file contents to OpenAI. Enable workspace files and commands for work in the assigned workspace. Provider usage and cost are unavailable; stopping a Paperclip run revokes access without confirming an external stop.</p>
+    <p className="text-sm text-muted-foreground">{uiT("messages.dotManagesItsModel_da22767764")}</p>
     {state.data && !state.data.enabled && <p className="text-sm text-muted-foreground">Enable OpenAI Dot in experimental settings.</p>}
-    {state.data?.resourceUrl && <p className="text-sm break-all">Private plugin MCP URL: <code>{state.data.resourceUrl}</code></p>}
+    {state.data?.resourceUrl && <p className="text-sm break-all">{uiT("messages.privatePluginMcpUrl_d352af9a48")}{" "}<code>{state.data.resourceUrl}</code></p>}
     {b && <p className="text-sm">Connection: {b.status}. Event subscription: {b.subscriptionVerified ? "verified" : b.subscriptionExpired ? "expired" : "required"}.</p>}
     {b?.subscriptionExpired && <p className="text-sm text-muted-foreground">Event subscriptions last up to 24 hours. Ask the Dot to subscribe again to paperclip.dot.mailbox_updated. You do not need to pair it again.</p>}
-    {b?.assignment && <p className="text-sm">Assignment: {b.assignment.status === "offered" ? "waiting for Dot to accept" : "accepted by Dot"}.</p>}
-    {b?.assignment?.attentionRequired && <p className="text-sm text-destructive" role="alert">Dot has not reported useful activity for 15 minutes. Inspect the Dot before assigning replacement work; Paperclip cannot confirm its external stop.</p>}
+    {b?.assignment && <p className="text-sm">{uiT("messages.assignment_3a2f8c7ee9")}{" "}{b.assignment.status === "offered" ? uiT("messages.waitingForDotTo_d28b2c8c51") : uiT("messages.acceptedByDot_29c45e313c")}.</p>}
+    {b?.assignment?.attentionRequired && <p className="text-sm text-destructive" role="alert">{uiT("messages.dotHasNotReported_6058675bec")}</p>}
     {pairing && setupPrompt && b?.status === "pairing" && <div className="space-y-2">
       <AgentSetupPrompt
         prompt={setupPrompt}
-        label="Set up with Dot"
+        label={uiT("messages.setUpWithDot_855bc2518b")}
         agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }}
-        title="Connect your Dot"
-        description="Paste into your Dot to connect this agent."
+        title={uiT("messages.connectYourDot_767ddfb33a")}
+        description={uiT("messages.pasteIntoYourDot_f8f26cb5c4")}
         side="bottom"
       />
-      <p className="text-xs text-muted-foreground">Setup prompt expires {new Date(pairing.expiresAt).toLocaleTimeString()}.</p>
+      <p className="text-xs text-muted-foreground">{uiT("messages.setupPromptExpires_cc2495467c")}{" "}{new Date(pairing.expiresAt).toLocaleTimeString()}.</p>
     </div>}
-    {!pairing && b?.status === "pairing" && <p className="text-sm text-muted-foreground">Revoke the pending connection and pair again to generate a fresh setup prompt.</p>}
+    {!pairing && b?.status === "pairing" && <p className="text-sm text-muted-foreground">{uiT("messages.revokeThePendingConnection_8dac50c222")}</p>}
     <div className="flex flex-wrap items-center gap-2">
-      {!b && <Button type="button" variant="outline" disabled={!state.data?.enabled || !state.data?.resourceUrl || pair.isPending} onClick={() => pair.mutate()}>Pair Dot</Button>}
-      {b?.subscriptionVerified && <Button type="button" variant="outline" disabled={test.isPending || b.hasPendingChallenge} onClick={() => test.mutate()}>Test event delivery</Button>}
-      <Button type="button" variant="outline" onClick={() => { void state.refetch(); }}>Refresh connection</Button>
-      {b && <Button type="button" variant="outline" disabled={revoke.isPending} onClick={() => revoke.mutate()}>Revoke connection</Button>}
+      {!b && <Button type="button" variant="outline" disabled={!state.data?.enabled || !state.data?.resourceUrl || pair.isPending} onClick={() => pair.mutate()}>{uiT("messages.pairDot_af8427964b")}</Button>}
+      {b?.subscriptionVerified && <Button type="button" variant="outline" disabled={test.isPending || b.hasPendingChallenge} onClick={() => test.mutate()}>{uiT("messages.testEventDelivery_499fea4256")}</Button>}
+      <Button type="button" variant="outline" onClick={() => { void state.refetch(); }}>{uiT("messages.refreshConnection_73791f628e")}</Button>
+      {b && <Button type="button" variant="outline" disabled={revoke.isPending} onClick={() => revoke.mutate()}>{uiT("messages.revokeConnection_473c85193b")}</Button>}
     </div>
-    {b?.hasPendingChallenge && <p className="text-sm text-muted-foreground">Waiting for Dot to read and confirm the harmless mailbox challenge.</p>}
+    {b?.hasPendingChallenge && <p className="text-sm text-muted-foreground">{uiT("messages.waitingForDotTo_783cf6da77")}</p>}
     {stateView.kind === "error" && (
       <QueryErrorState
         size="inline"
         error={stateView.error}
-        action="load the Dot connection"
+        action={uiT("messages.loadTheDotConnection_4f9089e8b6")}
         onRetry={stateView.retry}
         retrying={stateView.isFetching}
       />

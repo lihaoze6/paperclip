@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, CircleDot, FoldVertical, OctagonX, Square, Flag, KeyRound } from "lucide-react";
@@ -29,6 +31,7 @@ export function TaskChatMarker({
   onTryAgain?: () => Promise<void> | void;
   tryAgainPending?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const streamlined = useStreamlinedTaskChatPresentation();
@@ -51,16 +54,13 @@ export function TaskChatMarker({
         className="tc-enter-marker flex w-full items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
         <KeyRound className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="font-semibold text-destructive">{agentName} couldn’t start</p>
+          <p className="font-semibold text-destructive">{agentName}{" "}{uiT("messages.couldnTStart_573268726d")}</p>
           <p className="break-words font-medium text-foreground">
-            {agentName} is configured to use {credentialName || "an AI credential"}, but {deniedUser === "you" ? "you don’t" : `${deniedUser} doesn’t`} have access to that credential.
-          </p>
-          <p className="text-muted-foreground">
-            Choose an AI connection {deniedUser === "you" ? "you can" : `${deniedUser} can`} use, or ask an administrator to update {agentName}’s connection. Then try again.
-          </p>
+            {agentName}{" "}{uiT("messages.isConfiguredToUse_95130f6f46")}{" "}{credentialName || uiT("messages.anAiCredential_9d4ded4240")}{uiT("messages.but_65d91ee341")}{" "}{deniedUser === "you" ? uiT("messages.youDonT_8bab6b875e") : uiT("messages.doesnT_d92719f382", { value0: deniedUser })}{" "}{uiT("messages.haveAccessToThat_8efcfada57")}</p>
+          <p className="text-muted-foreground">{uiT("messages.chooseAnAiConnection_3ef5e338f3")}{" "}{deniedUser === "you" ? uiT("messages.youCan_c854dc490a") : uiT("messages.can_5e6c82194d", { value0: deniedUser })}{" "}{uiT("messages.useOrAskAn_ca745469b3")}{" "}{agentName}{uiT("messages.sConnectionThenTry_40c2331a29")}</p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button asChild variant="outline" size="sm"><Link to={settingsHref}>Change AI connection</Link></Button>
-            {item.runHref && <Button asChild variant="ghost" size="sm"><Link to={item.runHref}>View run</Link></Button>}
+            <Button asChild variant="outline" size="sm"><Link to={settingsHref}>{uiT("messages.changeAiConnection_1dae4a98f6")}</Link></Button>
+            {item.runHref && <Button asChild variant="ghost" size="sm"><Link to={item.runHref}>{uiT("common.viewRun")}</Link></Button>}
           </div>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function TaskChatMarker({
               disabled={tryAgainPending}
               data-testid="task-chat-run-failed-try-again"
             >
-              {tryAgainPending ? "Trying again..." : "Try again"}
+              {tryAgainPending ? uiT("messages.tryingAgain_808041416f") : uiT("common.tryAgain")}
             </Button>
           ) : null}
         </div>
@@ -128,12 +128,12 @@ export function TaskChatMarker({
               <div className="flex items-center justify-end gap-2 border-t border-border/70 bg-background/50 px-3 py-2 dark:bg-background/30">
                 {item.planHref ? (
                   <Button asChild variant="ghost" size="xs">
-                    <Link to={item.planHref}>View saved plan</Link>
+                    <Link to={item.planHref}>{uiT("messages.viewSavedPlan_33ea4b1999")}</Link>
                   </Button>
                 ) : null}
                 {item.runHref ? (
                   <Button asChild variant="ghost" size="xs">
-                    <Link to={item.runHref}>View run</Link>
+                    <Link to={item.runHref}>{uiT("common.viewRun")}</Link>
                   </Button>
                 ) : null}
                 {onTryAgain ? (
@@ -144,7 +144,7 @@ export function TaskChatMarker({
                     disabled={tryAgainPending}
                     data-testid="task-chat-run-failed-try-again"
                   >
-                    {tryAgainPending ? "Trying again..." : "Try again"}
+                    {tryAgainPending ? uiT("messages.tryingAgain_808041416f") : uiT("common.tryAgain")}
                   </Button>
                 ) : null}
               </div>
@@ -183,7 +183,7 @@ export function TaskChatMarker({
             disabled={tryAgainPending}
             data-testid="task-chat-run-failed-try-again"
           >
-            {tryAgainPending ? "Trying again..." : "Try again"}
+            {tryAgainPending ? uiT("messages.tryingAgain_808041416f") : uiT("common.tryAgain")}
           </Button>
         ) : null}
       </span>

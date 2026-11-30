@@ -3,6 +3,7 @@ import type { ResponsibilityMetricDirection, ResponsibilityMetricKind } from "@p
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useTranslation } from "@/i18n";
 import {
   describeDraftStatusRule,
   METRIC_DIRECTION_OPTIONS,
@@ -24,11 +25,12 @@ function Field({
   error?: string | null;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <label className="flex min-w-0 flex-col gap-1.5 text-sm">
       <span className="font-medium text-foreground">
         {label}
-        {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
+        {optional ? <span className="font-normal text-muted-foreground"> ({t("messages.optional_ec91fdd925")})</span> : null}
       </span>
       {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
       {children}
@@ -62,9 +64,10 @@ export function ResponsibilityBarFields({
   problems?: Partial<Record<BarField, string>>;
   showCurrent?: boolean;
 }) {
+  const { t } = useTranslation();
   const set = (patch: Partial<BarDraft>) => onChange({ ...draft, ...patch });
   const errorFor = (field: BarField, required: string) =>
-    missing?.has(field) ? required : invalid?.has(field) ? problems?.[field] ?? "Enter a number" : null;
+    missing?.has(field) ? required : invalid?.has(field) ? problems?.[field] ?? t("messages.responsibilityMeasureEnterNumber") : null;
   const kind = draft.metricKind;
   const template = METRIC_KIND_OPTIONS.find((option) => option.value === kind);
   const rule = describeDraftStatusRule(draft);
@@ -78,7 +81,7 @@ export function ResponsibilityBarFields({
     />
   );
   const unitField = (
-    <Field label="Unit" optional>
+    <Field label={t("messages.responsibilityMeasureUnit")} optional>
       <Input
         value={draft.metricUnit}
         maxLength={40}
@@ -88,10 +91,10 @@ export function ResponsibilityBarFields({
     </Field>
   );
   const directionField = (
-    <Field label="Better when it is">
+    <Field label={t("messages.responsibilityMeasureDirection")}>
       <NativeSelect
         value={draft.metricDirection}
-        aria-label="Better when it is"
+        aria-label={t("messages.responsibilityMeasureDirection")}
         onChange={(event) => set({ metricDirection: event.target.value as ResponsibilityMetricDirection })}
       >
         {METRIC_DIRECTION_OPTIONS.map((option) => (
@@ -103,22 +106,22 @@ export function ResponsibilityBarFields({
   return (
     <div className="flex flex-col gap-4">
       <Field
-        label="The bar"
-        hint="How is success measured? One sentence."
-        error={errorFor("standard", "Describe the bar")}
+        label={t("messages.responsibilityBar")}
+        hint={t("messages.responsibilityBarHint")}
+        error={errorFor("standard", t("messages.responsibilityBarRequired"))}
       >
         <Textarea
           rows={2}
           value={draft.standard}
-          placeholder="e.g. Every investor conversation has a next step within a week"
+          placeholder={t("messages.responsibilityBarExample")}
           aria-invalid={missing?.has("standard") || undefined}
           onChange={(event) => set({ standard: event.target.value })}
         />
       </Field>
-      <Field label="Kind of measure" hint={template?.summary}>
+      <Field label={t("messages.responsibilityMeasureKind")} hint={template?.summary}>
         <NativeSelect
           value={kind}
-          aria-label="Kind of measure"
+          aria-label={t("messages.responsibilityMeasureKind")}
           onChange={(event) => set({ metricKind: event.target.value as ResponsibilityMetricKind, metricCurrent: "" })}
         >
           {METRIC_KIND_OPTIONS.map((option) => (
@@ -127,8 +130,8 @@ export function ResponsibilityBarFields({
         </NativeSelect>
       </Field>
       <Field
-        label={kind === "yes_no" ? "What should be true" : "What you measure"}
-        error={errorFor("metricName", kind === "yes_no" ? "Say what should be true" : "Name what you measure")}
+        label={kind === "yes_no" ? t("messages.responsibilityMeasureRequirement") : t("messages.responsibilityMeasureWhat")}
+        error={errorFor("metricName", kind === "yes_no" ? t("messages.responsibilityMeasureRequirementRequired") : t("messages.responsibilityMeasureWhatRequired"))}
       >
         <Input
           value={draft.metricName}
@@ -141,40 +144,40 @@ export function ResponsibilityBarFields({
       {kind === "volume" ? (
         <div className="grid gap-4 sm:grid-cols-3">
           {directionField}
-          <Field label="Target" error={errorFor("metricTarget", "Set a target")}>{numberInput("metricTarget", "e.g. 20")}</Field>
+          <Field label={t("messages.responsibilityMeasureTarget")} error={errorFor("metricTarget", t("messages.responsibilityMeasureTargetRequired"))}>{numberInput("metricTarget", "e.g. 20")}</Field>
           {unitField}
         </div>
       ) : kind === "percentage" ? (
         <div className="grid gap-4 sm:grid-cols-3">
           {directionField}
-          <Field label="Target (%)" error={errorFor("metricTarget", "Set a target")}>{numberInput("metricTarget", "e.g. 90")}</Field>
+          <Field label={t("messages.responsibilityMeasurePercentTarget")} error={errorFor("metricTarget", t("messages.responsibilityMeasureTargetRequired"))}>{numberInput("metricTarget", "e.g. 90")}</Field>
         </div>
       ) : kind === "range" ? (
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Low" error={errorFor("metricLow", "Set the low bound")}>{numberInput("metricLow", "e.g. 12")}</Field>
-          <Field label="High" error={errorFor("metricHigh", "Set the high bound")}>{numberInput("metricHigh", "e.g. 24")}</Field>
+          <Field label={t("messages.responsibilityMeasureLow")} error={errorFor("metricLow", t("messages.responsibilityMeasureLowRequired"))}>{numberInput("metricLow", "e.g. 12")}</Field>
+          <Field label={t("messages.responsibilityMeasureHigh")} error={errorFor("metricHigh", t("messages.responsibilityMeasureHighRequired"))}>{numberInput("metricHigh", "e.g. 24")}</Field>
           {unitField}
         </div>
       ) : null}
       {rule ? <p className="text-xs text-muted-foreground" data-testid="bar-status-rule">{rule}.</p> : null}
       {showCurrent ? (
         kind === "yes_no" ? (
-          <Field label="Where it is now" optional hint="Is it true today? The agents working on this keep it current.">
+          <Field label={t("messages.responsibilityMeasureCurrent")} optional hint={t("messages.responsibilityMeasureCurrentCondition")}>
             <NativeSelect
               value={draft.metricCurrent}
-              aria-label="Where it is now"
+              aria-label={t("messages.responsibilityMeasureCurrent")}
               onChange={(event) => set({ metricCurrent: event.target.value })}
             >
-              <option value="">Not known yet</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
+              <option value="">{t("messages.responsibilityMeasureUnknown")}</option>
+              <option value="yes">{t("common.yes")}</option>
+              <option value="no">{t("common.no")}</option>
             </NativeSelect>
           </Field>
         ) : (
           <Field
-            label="Where it is now"
+            label={t("messages.responsibilityMeasureCurrent")}
             optional
-            hint="The latest reading, if you know it. The agents working on this keep it current."
+            hint={t("messages.responsibilityMeasureCurrentHint")}
             error={errorFor("metricCurrent", "")}
           >
             <Input

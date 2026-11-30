@@ -470,7 +470,7 @@ export class PaperclipChatSdkStateAdapter implements StateAdapter {
   private ensureConnected(): void {
     if (!this.connected) {
       throw new Error(
-        "PaperclipChatSdkStateAdapter is not connected. Call connect() first.",
+        "ChatSdkStateAdapter is not connected. Call connect() first.",
       );
     }
   }

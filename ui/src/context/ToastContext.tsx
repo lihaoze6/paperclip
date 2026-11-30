@@ -13,6 +13,7 @@ import {
 export type ToastTone = "info" | "success" | "warn" | "error";
 
 export interface ToastAction {
+  labelKey?: string;
   label: string;
   /** Navigate on click (mutually exclusive with `onClick`). */
   href?: string;
@@ -29,6 +30,8 @@ export type ToastActor = {
 };
 
 export interface ToastInput {
+  titleKey?: string;
+  bodyKey?: string;
   id?: string;
   dedupe?: boolean;
   dedupeKey?: string;
@@ -41,6 +44,8 @@ export interface ToastInput {
 }
 
 export interface ToastItem {
+  titleKey?: string;
+  bodyKey?: string;
   id: string;
   title: string;
   body?: string;
@@ -150,6 +155,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           id,
           title: input.title,
           body: input.body,
+          ...(input.titleKey ? { titleKey: input.titleKey } : {}),
+          ...(input.bodyKey ? { bodyKey: input.bodyKey } : {}),
           tone,
           ttlMs,
           action: input.action,

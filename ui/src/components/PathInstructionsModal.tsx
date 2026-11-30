@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { Apple, Monitor, Terminal } from "lucide-react";
 import {
@@ -61,6 +63,7 @@ export function PathInstructionsModal({
   open,
   onOpenChange,
 }: PathInstructionsModalProps) {
+  const { t: uiT } = useUiTranslation();
   const [platform, setPlatform] = useState<Platform>(detectPlatform);
 
   const current = instructions[platform];
@@ -69,12 +72,9 @@ export function PathInstructionsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-base">How to get a full path</DialogTitle>
-          <DialogDescription>
-            Paste the absolute path (e.g.{" "}
-            <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>
-            ) into the input field.
-          </DialogDescription>
+          <DialogTitle className="text-base">{uiT("messages.howToGetA_dc9f3a6626")}</DialogTitle>
+          <DialogDescription>{uiT("messages.pasteTheAbsolutePath_6f9194b921")}{" "}
+            <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>{uiT("messages.intoTheInputField_fe953a5f57")}</DialogDescription>
         </DialogHeader>
 
         {/* Platform tabs */}
@@ -92,7 +92,7 @@ export function PathInstructionsModal({
               onClick={() => setPlatform(p.id)}
             >
               <p.icon className="h-3.5 w-3.5" />
-              {p.label}
+              {localizedLabel(p)}
             </button>
           ))}
         </div>
@@ -124,6 +124,7 @@ export function PathInstructionsModal({
  * Drop-in replacement for the old showDirectoryPicker buttons.
  */
 export function ChoosePathButton({ className }: { className?: string }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -134,9 +135,7 @@ export function ChoosePathButton({ className }: { className?: string }) {
           className,
         )}
         onClick={() => setOpen(true)}
-      >
-        Choose
-      </button>
+      >{uiT("common.choose")}</button>
       <PathInstructionsModal open={open} onOpenChange={setOpen} />
     </>
   );

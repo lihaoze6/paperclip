@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ToggleSwitch } from '@/components/ui/toggle-switch';
@@ -10,14 +11,13 @@ export function SkillSourceSyncControls({ automaticUpdates, refreshing, disabled
   onRefresh: () => void;
   onAutomaticUpdates: (enabled: boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return <div className="flex flex-wrap items-center gap-3">
     {showPreference && <label className="flex items-center gap-2 text-xs text-muted-foreground">
-      <ToggleSwitch checked={automaticUpdates} disabled={disabled} onCheckedChange={onAutomaticUpdates} aria-label="Automatic updates" />
-      Automatic updates
-    </label>}
+      <ToggleSwitch checked={automaticUpdates} disabled={disabled} onCheckedChange={onAutomaticUpdates} aria-label={uiT("messages.automaticUpdates_147b1b68c7")} />{uiT("messages.automaticUpdates_147b1b68c7")}</label>}
     <Button size="sm" variant="outline" disabled={disabled || refreshing} onClick={onRefresh}>
       <RefreshCw className={refreshing ? 'size-3.5 animate-spin motion-reduce:animate-none' : 'size-3.5'} />
-      {refreshing ? 'Refreshing…' : 'Refresh'}
+      {refreshing ? uiT("messages.refreshing_1c0def7be0") : uiT("common.refresh")}
     </Button>
   </div>;
 }

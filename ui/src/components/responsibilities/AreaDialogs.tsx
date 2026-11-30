@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useResolvedViewerId } from "@/hooks/useResolvedViewerId";
+import { useTranslation } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import { queryKeys } from "@/lib/queryKeys";
 
@@ -54,6 +55,7 @@ export function AddAreaDialog({
   companyId: string;
   onCreated?: (area: ResponsibilityArea) => void;
 }) {
+  const { t } = useTranslation();
   const refresh = useAreaMutationRefresh();
   const [title, setTitle] = useState("");
   const create = useMutation({
@@ -82,33 +84,30 @@ export function AddAreaDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Add an area</DialogTitle>
-            <DialogDescription>
-              What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no
-              deadline; the responsibilities you own sit under it.
-            </DialogDescription>
+            <DialogTitle>{t("messages.addResponsibilityAreaTitle")}</DialogTitle>
+            <DialogDescription>{t("messages.responsibilityAreaDescription")}</DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{t("common.name")}</span>
             <Input
               autoFocus
               value={title}
               maxLength={200}
-              placeholder="e.g. Fundraising"
+              placeholder={t("messages.responsibilityAreaExample")}
               onChange={(event) => setTitle(event.target.value)}
             />
           </label>
           {create.error ? (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t add the area. {describeError(create.error).body}
+              {t("messages.couldNotAddResponsibilityArea")} {describeError(create.error).body}
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!title.trim() || create.isPending}>
-              {create.isPending ? "Adding…" : "Add area"}
+              {create.isPending ? t("messages.addingResponsibilityItem") : t("messages.addResponsibilityArea")}
             </Button>
           </DialogFooter>
         </form>
@@ -117,7 +116,7 @@ export function AddAreaDialog({
   );
 }
 
-/** Rename an area. Areas are company-wide, so everyone sees the new name. */
+/** Rename an area on the owner's dashboard. */
 export function RenameAreaDialog({
   area,
   onOpenChange,
@@ -126,6 +125,7 @@ export function RenameAreaDialog({
   area: AreaRef | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const refresh = useAreaMutationRefresh();
   const [title, setTitle] = useState("");
   const rename = useMutation({
@@ -154,24 +154,24 @@ export function RenameAreaDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Rename area</DialogTitle>
-            <DialogDescription>Everyone in the company sees the new name.</DialogDescription>
+            <DialogTitle>{t("messages.renameResponsibilityArea")}</DialogTitle>
+            <DialogDescription>{t("messages.renameResponsibilityAreaDescription")}</DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{t("common.name")}</span>
             <Input autoFocus value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
           </label>
           {rename.error ? (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t rename the area. {describeError(rename.error).body}
+              {t("messages.couldNotRenameResponsibilityArea")} {describeError(rename.error).body}
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!title.trim() || unchanged || rename.isPending}>
-              {rename.isPending ? "Saving…" : "Save name"}
+              {rename.isPending ? t("messages.savingResponsibilityArea") : t("messages.saveResponsibilityAreaName")}
             </Button>
           </DialogFooter>
         </form>
@@ -194,6 +194,7 @@ export function ArchiveAreaDialog({
   ownedHere: number;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const refresh = useAreaMutationRefresh();
   const archive = useMutation({
     mutationFn: () => responsibilityAreasApi.update(area!.id, { status: "archived" }),
@@ -211,24 +212,21 @@ export function ArchiveAreaDialog({
     <AlertDialog open={area !== null} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Archive {area?.title}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("messages.archiveResponsibilityAreaQuestion", { title: area?.title ?? "" })}</AlertDialogTitle>
           <AlertDialogDescription>
-            It is archived for everyone in the company, and nothing new can be filed under it.
-            {ownedHere > 0
-              ? ` Your ${ownedHere === 1 ? "responsibility" : `${ownedHere} responsibilities`} in it stay${ownedHere === 1 ? "s" : ""} there until you move ${ownedHere === 1 ? "it" : "them"} to another area.`
-              : ""}{" "}
-            You can restore it later.
+            {t("messages.archiveResponsibilityAreaDescription")}{" "}
+            {ownedHere > 0 ? t("messages.archiveResponsibilityAreaExisting", { count: ownedHere }) : null}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {archive.error ? (
           <p role="alert" className="text-sm text-destructive">
-            Couldn’t archive the area. {describeError(archive.error).body}
+            {t("messages.couldNotArchiveResponsibilityArea")} {describeError(archive.error).body}
           </p>
         ) : null}
         <AlertDialogFooter className="items-center sm:justify-between">
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogCancel>{t("messages.keepResponsibilityArea")}</AlertDialogCancel>
           <Button disabled={archive.isPending} onClick={() => archive.mutate()}>
-            {archive.isPending ? "Archiving…" : "Archive area"}
+            {archive.isPending ? t("messages.archivingResponsibilityArea") : t("messages.archiveResponsibilityArea")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

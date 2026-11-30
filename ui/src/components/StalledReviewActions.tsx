@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, RotateCcw, Undo2 } from "lucide-react";
@@ -61,6 +63,7 @@ export function StalledReviewActions({
   presentation = "panel",
   className,
 }: StalledReviewActionsProps) {
+  const { t: uiT } = useUiTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [note, setNote] = useState("");
@@ -81,7 +84,7 @@ export function StalledReviewActions({
     },
     onError: (error) => {
       pushToast({
-        title: "Could not record the review decision",
+        title: "Could not record the review decision", titleKey: "messages.couldNotRecordThe_ac26aaecc6",
         body: error instanceof Error ? error.message : "Please try again.",
         tone: "error",
       });
@@ -163,13 +166,13 @@ export function StalledReviewActions({
           title={policyBadge.description}
         >
           <policyBadge.Icon aria-hidden />
-          <span className="min-w-0 truncate">{policyBadge.label}</span>
+          <span className="min-w-0 truncate">{localizedLabel(policyBadge)}</span>
         </Badge>
       ) : null}
       <Textarea
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder="Add a note — required to request changes, optional otherwise…"
+        placeholder={uiT("messages.addANoteRequired_80f4b2f51f")}
         className="min-h-16 text-sm"
         data-testid="stalled-review-note"
         disabled={pending}

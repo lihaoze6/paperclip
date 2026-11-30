@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { cloneElement, isValidElement, useState } from "react";
 import { CalendarRange } from "lucide-react";
 import {
@@ -26,6 +27,7 @@ interface DecisionDateChipsProps {
  * filter on the client. "Custom" opens a from/to range picker.
  */
 export function DecisionDateChips({ value, custom, onChange }: DecisionDateChipsProps) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -42,15 +44,13 @@ export function DecisionDateChips({ value, custom, onChange }: DecisionDateChips
               <CalendarRange className="h-3.5 w-3.5" />
               {value === "custom" && (custom.from || custom.to)
                 ? `${custom.from ?? "…"} → ${custom.to ?? "…"}`
-                : "Custom"}
+                : uiT("common.custom")}
             </button>
           </ChipButton>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto space-y-2 p-3">
           <div className="flex flex-col gap-1.5">
-            <label className="text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-              From
-            </label>
+            <label className="text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">{uiT("messages.from_2181976934")}</label>
             <input
               type="date"
               value={custom.from ?? ""}
@@ -60,9 +60,7 @@ export function DecisionDateChips({ value, custom, onChange }: DecisionDateChips
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-              To
-            </label>
+            <label className="text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">{uiT("messages.to_f4b06ef6d3")}</label>
             <input
               type="date"
               value={custom.to ?? ""}
@@ -80,9 +78,7 @@ export function DecisionDateChips({ value, custom, onChange }: DecisionDateChips
                 onChange("all", { from: null, to: null });
                 setOpen(false);
               }}
-            >
-              Clear
-            </Button>
+            >{uiT("common.clear")}</Button>
           </div>
         </PopoverContent>
       </Popover>

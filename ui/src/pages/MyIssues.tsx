@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { issuesApi } from "../api/issues";
@@ -16,12 +17,13 @@ import { useStreamlinedUiEnabled } from "../hooks/useStreamlinedUiEnabled";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
 
 export function MyIssues() {
+  const { t: uiT } = useUiTranslation();
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "My Tasks" }]);
+    setBreadcrumbs([{ label: "My Tasks", labelKey: "messages.myTasks_faf8735503" }]);
   }, [setBreadcrumbs]);
 
   const issuesQuery = useQuery({
@@ -37,8 +39,8 @@ export function MyIssues() {
       <EmptyState
         icon={ListTodo}
         message={streamlinedUiEnabled
-          ? "Select an organization to view your tasks."
-          : "Select a company to view your tasks."}
+          ? uiT("messages.selectAnOrganizationTo_bfb85604b2")
+          : uiT("messages.selectACompanyTo_f43365f9a8")}
       />
     );
   }
@@ -53,7 +55,7 @@ export function MyIssues() {
       <QueryErrorState
         size="page"
         error={issuesView.error}
-        action="load your tasks"
+        action={uiT("messages.loadYourTasks_2e4880ab8e")}
         onRetry={issuesView.retry}
         retrying={issuesView.isFetching}
       />
@@ -68,7 +70,7 @@ export function MyIssues() {
   return (
     <div className="space-y-4">
       {myIssues.length === 0 && (
-        <EmptyState icon={ListTodo} message="No tasks assigned to you." />
+        <EmptyState icon={ListTodo} message={uiT("messages.noTasksAssignedTo_1a9677b0bf")} />
       )}
 
       {myIssues.length > 0 && (

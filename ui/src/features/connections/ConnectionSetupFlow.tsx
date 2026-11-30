@@ -1,3 +1,6 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { connectionIntentsApi } from "@/api/connection-intents";
 import { useAwsRoleSetupStep } from "./useAwsRoleSetupStep";
 import { readOAuthWindowFailureDetails, readOAuthWindowOutcome } from "@/lib/oauthWindowOutcome";
@@ -609,6 +612,7 @@ export interface ConnectionSetupFlowProps {
  * here so a provider can never drift between entry points.
  */
 export function ConnectionSetupFlow(props: ConnectionSetupFlowProps = {}) {
+  const { t: uiT } = useUiTranslation();
   const [searchParams] = useSearchParams();
   const params = useParams<{ appKey?: string }>();
   const { selectedCompanyId } = useCompany();
@@ -639,17 +643,17 @@ export function ConnectionSetupFlow(props: ConnectionSetupFlowProps = {}) {
   const existingView = useQueryView(existing);
   const provider = source || existing.data?.config?.sourceTemplateKey;
   const method = searchParams.get("method") || existing.data?.config?.connectionMethodKey;
-  if (lookup && (existingView.kind === "loading" || existingView.kind === "reconnecting")) return <p className="p-6 text-sm text-muted-foreground">Loading connection…</p>;
-  if (lookup && existingView.kind === "error") return <div role="alert" className="space-y-3 p-6"><p>Could not load this connection. Your saved access and credentials have not changed.</p><Button variant="outline" onClick={() => void existing.refetch()}>Try again</Button></div>;
+  if (lookup && (existingView.kind === "loading" || existingView.kind === "reconnecting")) return <p className="p-6 text-sm text-muted-foreground">{uiT("common.loadingConnection")}</p>;
+  if (lookup && existingView.kind === "error") return <div role="alert" className="space-y-3 p-6"><p>{uiT("messages.couldNotLoadThis_090f249fd7")}</p><Button variant="outline" onClick={() => void existing.refetch()}>{uiT("common.tryAgain")}</Button></div>;
   if (gatedDefinitions.length) {
-    if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">Loading connection settings…</p>;
-    if (availability.failed) return <p role="alert" className="p-6 text-destructive text-sm">Could not load connector availability. Refresh to try again.</p>;
+    if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">{uiT("messages.loadingConnectionSettings_4613b00ad0")}</p>;
+    if (availability.failed) return <p role="alert" className="p-6 text-destructive text-sm">{uiT("messages.couldNotLoadConnector_e905977333")}</p>;
     const disabled = gatedDefinitions.find(app => !availability.enabled(app));
-    if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{disabled.name} is not available on this instance.</p>;
+    if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{disabled.name}{" "}{uiT("messages.isNotAvailableOn_8e6f52f45e")}</p>;
   }
   if (isMemoryConnectorId(provider) && !(existing.data && existing.data.status !== "draft" && existing.data.config?.sourceTemplateKey === provider)) {
-    if (!memory.loaded) return <p className="p-6 text-sm text-muted-foreground">Loading connection settings…</p>;
-    if (!memory.enabled) return <p role="status" className="p-6 text-sm text-muted-foreground">Enable memory connectors in Settings → Experimental to set up this connection.</p>;
+    if (!memory.loaded) return <p className="p-6 text-sm text-muted-foreground">{uiT("messages.loadingConnectionSettings_4613b00ad0")}</p>;
+    if (!memory.enabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{uiT("messages.enableMemoryConnectorsIn_87224619a7")}</p>;
   }
   if (!props.byoOnly && (props.credentialSource ?? "paperclip_vault") === "paperclip_vault"
     && isRemoteMcpConnectorId(provider) && (!method || isRemoteMcpConnectorMethod(provider, method))) {
@@ -682,6 +686,7 @@ function StandardConnectionSetupFlow({
   onCancel,
   renderCredentialStep,
 }: ConnectionSetupFlowProps = {}) {
+  const { t: uiT } = useUiTranslation();
   const workspaceSelectionRef = useRef<GoogleWorkspaceServiceSelection | null>(null);
   const [workspaceConsent, setWorkspaceConsent] = useState<(() => void) | null>(null);
   const [workspaceConnection, setWorkspaceConnection] = useState<ToolConnection | undefined>();
@@ -924,7 +929,7 @@ function StandardConnectionSetupFlow({
     const popup = oauthPopupRef.current;
     if (!popup || popup.closed) {
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t open the sign-in window. Open sign-in in a new tab to continue.");
+      setOAuthError("Workturn couldn’t open the sign-in window. Open sign-in in a new tab to continue.");
       onPhaseChange?.("needs_retry");
       return;
     }
@@ -966,7 +971,7 @@ function StandardConnectionSetupFlow({
       if (target.kind === "reauthentication") {
         const destination = oauthPopupRef.current;
         if (!destination || destination.closed || !start.handoff) {
-          throw new Error("Paperclip couldn’t preserve this sign-in while refreshing your account.");
+          throw new Error("Workturn couldn’t preserve this sign-in while refreshing your account.");
         }
         savePendingCloudHandoff(start.handoff.session, destination.sessionStorage);
         setOAuthPhase("starting");
@@ -1261,7 +1266,7 @@ function StandardConnectionSetupFlow({
     ),
   });
   const connectorEnrollmentView = useQueryView(connectorEnrollmentQuery);
-  const [connectorEnrollmentError, setConnectorEnrollmentError] = useState<string | null>(null);
+  const [connectorEnrollmentError, setConnectorEnrollmentError, renderConnectorEnrollmentErrorText] = useLocalizedTextState<string | null>(null);
   const closeEnrollmentPopup = useCallback(() => {
     oauthPopupRef.current?.close();
     oauthPopupRef.current = null;
@@ -1288,7 +1293,7 @@ function StandardConnectionSetupFlow({
       popup.location.assign(target.url);
       popup.focus();
     } else {
-      setConnectorEnrollmentError("Open authorization in a new tab to continue.");
+      setConnectorEnrollmentError.fromSource({ value: "Open authorization in a new tab to continue.", key: "messages.openAuthorizationInA_0b1a6c0c73" });
     }
   }, [host, closeEnrollmentPopup]);
   useEffect(() => {
@@ -1314,7 +1319,7 @@ function StandardConnectionSetupFlow({
     onSuccess: (status) => {
       if (!status.verificationUrl) {
         closeEnrollmentPopup();
-        setConnectorEnrollmentError("Paperclip Cloud did not return an enrollment link. Try again.");
+        setConnectorEnrollmentError.fromSource({ value: "Paperclip Cloud did not return an enrollment link. Try again.", key: "messages.paperclipCloudDidNot_1277bce79d" });
         return;
       }
       openConnectorEnrollment(status.verificationUrl);
@@ -1757,7 +1762,7 @@ function StandardConnectionSetupFlow({
         return;
       }
       pushToast({
-        title: "Couldn’t connect",
+        title: "Couldn’t connect", titleKey: "messages.couldnTConnect_be78c21add",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1933,7 +1938,7 @@ function StandardConnectionSetupFlow({
     if (automaticOAuth && directOAuthRetryingRef.current) return;
     if (automaticOAuth && (applicationsView.kind === "error" || connectionsView.kind === "error")) {
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t check for an existing connection. Try again.");
+      setOAuthError("Workturn couldn’t check for an existing connection. Try again.");
       setStep("key");
       return;
     }
@@ -2104,7 +2109,7 @@ function StandardConnectionSetupFlow({
       // rather than stranding them on a half-made connection.
       setAppStep("key");
       pushToast({
-        title: "Couldn’t finish setup",
+        title: "Couldn’t finish setup", titleKey: "messages.couldnTFinishSetup_a1a16659d6",
         body: describeError(error).body,
         tone: "error",
       });
@@ -2112,7 +2117,7 @@ function StandardConnectionSetupFlow({
   });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to connect apps.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_53e388f16d")}</div>;
   }
 
   if (
@@ -2121,10 +2126,8 @@ function StandardConnectionSetupFlow({
   ) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">Couldn’t load connection setup</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Paperclip couldn’t check the retained connection. The retained connection was not changed.
-        </p>
+        <h2 className="text-lg font-semibold text-foreground">{uiT("messages.couldnTLoadConnection_a1ed99c5ed")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.paperclipCouldnTCheck_f7640f54c6")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button
             type="button"
@@ -2138,12 +2141,8 @@ function StandardConnectionSetupFlow({
                 setOAuthPhase("entry");
               }
             }}
-          >
-            Try again
-          </Button>
-          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>
-            Back to apps
-          </Button>
+          >{uiT("common.tryAgain")}</Button>
+          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>{uiT("common.backToApps")}</Button>
         </div>
       </div>
     );
@@ -2156,7 +2155,7 @@ function StandardConnectionSetupFlow({
     && [connectionsView, applicationsView, galleryView].some((view) => view.kind === "reconnecting")
   ) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label={resumeConnectionId ? "Loading saved connection setup" : "Loading retained connection setup"}>
+      <div className="mx-auto max-w-xl space-y-4" aria-label={resumeConnectionId ? uiT("messages.loadingSavedConnectionSetup_ae9f068402") : uiT("messages.loadingRetainedConnectionSetup_1bb3dba617")}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2166,13 +2165,9 @@ function StandardConnectionSetupFlow({
   if (resumeConnectionId && connectionsQuery.isFetchedAfterMount && !resumeConnection) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This setup can’t be resumed</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The saved connection no longer exists or is not available to this organization.
-        </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <h2 className="text-lg font-semibold text-foreground">{uiT("messages.thisSetupCanT_a1cb9ef91a")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.theSavedConnectionNo_f28172ed74")}</p>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{uiT("common.backToApps")}</Button>
       </div>
     );
   }
@@ -2186,13 +2181,9 @@ function StandardConnectionSetupFlow({
   ) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This setup can’t be resumed</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This saved draft does not match the requested provider. The connection was not changed.
-        </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <h2 className="text-lg font-semibold text-foreground">{uiT("messages.thisSetupCanT_a1cb9ef91a")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.thisSavedDraftDoes_18d650d114")}</p>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{uiT("common.backToApps")}</Button>
       </div>
     );
   }
@@ -2205,15 +2196,13 @@ function StandardConnectionSetupFlow({
   ) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This connection can’t be reconnected</h2>
+        <h2 className="text-lg font-semibold text-foreground">{uiT("messages.thisConnectionCanT_68c04b0d88")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {!reconnectConnection
-            ? "The retained connection no longer exists or is not available to this organization."
-            : "This reconnect link does not match the retained connection's provider."}
+            ? uiT("messages.theRetainedConnectionNo_7adf54f968")
+            : uiT("messages.thisReconnectLinkDoes_b4ddbe5687")}
         </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{uiT("common.backToApps")}</Button>
       </div>
     );
   }
@@ -2221,17 +2210,11 @@ function StandardConnectionSetupFlow({
   if ((resumeConnectionId || reconnectConnectionId) && galleryView.kind === "error") {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">Couldn’t load connection setup</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Paperclip couldn’t load the provider details needed to restore this connection. The retained connection was not changed.
-        </p>
+        <h2 className="text-lg font-semibold text-foreground">{uiT("messages.couldnTLoadConnection_a1ed99c5ed")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.paperclipCouldnTLoad_e1168a0829")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button type="button" onClick={galleryView.retry} disabled={galleryView.isFetching}>
-            Try again
-          </Button>
-          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>
-            Back to apps
-          </Button>
+          <Button type="button" onClick={galleryView.retry} disabled={galleryView.isFetching}>{uiT("common.tryAgain")}</Button>
+          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>{uiT("common.backToApps")}</Button>
         </div>
       </div>
     );
@@ -2240,13 +2223,9 @@ function StandardConnectionSetupFlow({
   if (reconnectConnectionId && unavailableReconnectId === reconnectConnectionId) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This connection can’t be reconnected</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Paperclip no longer has a supported setup method for this retained connection. The retained connection was not changed.
-        </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <h2 className="text-lg font-semibold text-foreground">{uiT("messages.thisConnectionCanT_68c04b0d88")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.paperclipNoLongerHas_5cc17583bb")}</p>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{uiT("common.backToApps")}</Button>
       </div>
     );
   }
@@ -2258,7 +2237,7 @@ function StandardConnectionSetupFlow({
     || hydratedResumeConnectionId !== resumeConnection?.id
   )) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label="Loading saved connection setup">
+      <div className="mx-auto max-w-xl space-y-4" aria-label={uiT("messages.loadingSavedConnectionSetup_ae9f068402")}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2272,7 +2251,7 @@ function StandardConnectionSetupFlow({
     || Boolean(requestedAppKey && !entry)
   )) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label="Loading retained connection setup">
+      <div className="mx-auto max-w-xl space-y-4" aria-label={uiT("messages.loadingRetainedConnectionSetup_1bb3dba617")}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2283,12 +2262,9 @@ function StandardConnectionSetupFlow({
     return (
       <div className="max-w-5xl" data-testid="connection-existing-choice">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight">
-            Use an existing {requestedAppKey ? "connection" : "app connection"}
+          <h1 className="text-2xl font-bold tracking-tight">{uiT("messages.useAnExisting_8137847b65")}{" "}{requestedAppKey ? uiT("messages.connection_b38d9d168c") : uiT("messages.appConnection_c203e32b6b")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Reuse a connection without changing who already has access, or connect a new one.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.reuseAConnectionWithout_3a70163330")}</p>
         </div>
         <ConnectionChoiceList
           choices={existingConnections.map((connection) => ({
@@ -2311,9 +2287,9 @@ function StandardConnectionSetupFlow({
         ) : null}
         <div className="mt-5 flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setShowConnectionChoice(false)}>
-            {configuredConnection ? "Review connection setup" : "Connect new"}
+            {configuredConnection ? uiT("messages.reviewConnectionSetup_4d138cb110") : uiT("messages.connectNew_99ecd0a950")}
           </Button>
-          {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button> : null}
+          {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>{uiT("common.cancel")}</Button> : null}
         </div>
       </div>
     );
@@ -2537,7 +2513,7 @@ function StandardConnectionSetupFlow({
       oauthPopupRef.current?.close();
       oauthPopupRef.current = null;
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t check for an existing connection. Try again.");
+      setOAuthError("Workturn couldn’t check for an existing connection. Try again.");
     } finally {
       if (pendingOAuthLookupRef.current === lookup) {
         if (!isCurrentLookup()) {
@@ -2785,12 +2761,10 @@ function StandardConnectionSetupFlow({
               : `This instance is connected to Paperclip, but ${entry.name} sign-in is not currently available. Try again shortly or contact your instance administrator.`}
           </p>
           {customOAuthMethod ? (
-            <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>
-              Use your own {entry.name} OAuth app
-            </Button>
+            <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>{uiT("messages.useYourOwn_97b1133ed2")}{" "}{entry.name}{" "}{uiT("messages.oauthApp_691b416ab4")}</Button>
           ) : null}
           <div className="mt-6 flex items-center justify-between gap-3">
-            <Button type="button" variant="ghost" onClick={backToGallery}>Back</Button>
+            <Button type="button" variant="ghost" onClick={backToGallery}>{uiT("common.back")}</Button>
             <Button
               type="button"
               disabled={galleryQuery.isFetching || connectorEnrollmentQuery.isFetching}
@@ -2812,40 +2786,29 @@ function StandardConnectionSetupFlow({
                 <Cloud className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-foreground">
-                  Connect with Paperclip
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  You must connect this instance to Paperclip to connect to {entry.name} (you only need to do this once).
-                </p>
+                <h2 className="text-lg font-semibold text-foreground">{uiT("messages.connectWithPaperclip_eee43f4794")}</h2>
+                <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.youMustConnectThis_cc91fc503e")}{" "}{entry.name}{" "}{uiT("messages.youOnlyNeedTo_52c0dbb254")}</p>
               </div>
             </div>
 
             {customOAuthMethod ? (
-              <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>
-                Use your own {entry.name} OAuth app
-              </Button>
+              <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>{uiT("messages.useYourOwn_97b1133ed2")}{" "}{entry.name}{" "}{uiT("messages.oauthApp_691b416ab4")}</Button>
             ) : null}
 
             {connectorEnrollmentView.kind === "error" || connectorEnrollmentError ? (
               <InlineBanner tone="danger" className="mt-4">
-                {connectorEnrollmentError ?? "Paperclip couldn’t check Cloud registration. Try again."}
+                {renderConnectorEnrollmentErrorText(connectorEnrollmentError) ?? uiT("messages.paperclipCouldnTCheck_51b7095306")}
               </InlineBanner>
             ) : null}
 
             {enrollmentAuthorizationUrl ? (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Finish authorization in the opened window.{' '}
-                <a className="underline" href={enrollmentAuthorizationUrl} target="_blank" rel="noopener noreferrer">
-                  Open authorization in a new tab
-                </a>
+              <p className="mt-4 text-sm text-muted-foreground">{uiT("messages.finishAuthorizationInThe_3be1a9fe8c")}{' '}
+                <a className="underline" href={enrollmentAuthorizationUrl} target="_blank" rel="noopener noreferrer">{uiT("messages.openAuthorizationInA_7dfefeb1dd")}</a>
               </p>
             ) : null}
             {connectionDefaults}
             <div className="mt-6 flex items-center justify-between gap-3">
-              <Button type="button" variant="ghost" onClick={backToGallery}>
-                Back
-              </Button>
+              <Button type="button" variant="ghost" onClick={backToGallery}>{uiT("common.back")}</Button>
               <Button
                 type="button"
                 disabled={connectorEnrollmentQuery.isLoading || startConnectorEnrollment.isPending}
@@ -2860,8 +2823,8 @@ function StandardConnectionSetupFlow({
               >
                 {startConnectorEnrollment.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {connectorEnrollmentQuery.data?.status === "pending"
-                  ? "Continue"
-                  : "Connect with Paperclip"}
+                  ? uiT("messages.continue_31fbef1625")
+                  : uiT("messages.connectWithPaperclip_eee43f4794")}
               </Button>
             </div>
           </div>
@@ -2975,7 +2938,7 @@ function StandardConnectionSetupFlow({
           The Access step used to carry that wait; without it the connect screen
           has to show the wait itself rather than render nothing. */}
       {step === "key" && !entry && !linkUrl && !zapierSource && requestedAppKey && (
-        <div className="mx-auto max-w-xl" aria-busy="true" aria-label={`Loading ${requestedAppKey} setup`}>
+        <div className="mx-auto max-w-xl" aria-busy="true" aria-label={uiT("messages.loadingSetup_4ba0de8046", { value0: requestedAppKey })}>
           <Skeleton className="h-6 w-2/3 rounded-md" />
           <Skeleton className="mt-3 h-4 w-full rounded-md" />
           <Skeleton className="mt-8 h-11 w-40 rounded-md" />
@@ -3122,21 +3085,22 @@ export function OAuthConnectStateScreen({
   onBack: () => void;
   onCancel: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const serverName = entry?.name ?? identity?.name ?? "this server";
   const unverifiedHost = entry ? null : identity?.unverifiedHost ?? null;
   const status = phase === "entry"
     ? {
         title: resuming
           ? `Finish connecting ${serverName}`
-          : `Connect ${serverName} to Paperclip`,
+          : `Connect ${serverName} to Workturn`,
         body: resuming
           ? `Your connection is saved. Continue in ${serverName} to approve access; its identity and agent access will stay the same.`
-          : `Paperclip will open ${serverName} so you can choose a workspace and approve access.`,
+          : `Workturn will open ${serverName} so you can choose a workspace and approve access.`,
       }
     : phase === "starting"
       ? {
           title: "Preparing secure sign-in",
-          body: `Paperclip is creating a secure ${serverName} connection.`,
+          body: `Workturn is creating a secure ${serverName} connection.`,
         }
       : phase === "redirecting"
         ? {
@@ -3147,7 +3111,7 @@ export function OAuthConnectStateScreen({
           }
         : {
             title: `${serverName} couldn’t connect`,
-            body: error ?? "Paperclip couldn’t start secure sign-in. Try again.",
+            body: error ?? "Workturn couldn’t start secure sign-in. Try again.",
           };
 
   return (
@@ -3186,17 +3150,13 @@ export function OAuthConnectStateScreen({
           <div className="mt-4 flex flex-wrap gap-2">
             {recoveryActions.installationUrl ? (
               <Button type="button" variant="outline" asChild>
-                <a href={recoveryActions.installationUrl} target="_blank" rel="noreferrer">
-                  Install Paperclip on GitHub
-                  <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+                <a href={recoveryActions.installationUrl} target="_blank" rel="noreferrer">{uiT("messages.installPaperclipOnGithub_794c0c303f")}<ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                 </a>
               </Button>
             ) : null}
             {recoveryActions.managementUrl ? (
               <Button type="button" variant="ghost" asChild>
-                <a href={recoveryActions.managementUrl} target="_blank" rel="noreferrer">
-                  Manage repositories on GitHub
-                </a>
+                <a href={recoveryActions.managementUrl} target="_blank" rel="noreferrer">{uiT("messages.manageRepositoriesOnGithub_b9a2953825")}</a>
               </Button>
             ) : null}
           </div>
@@ -3206,16 +3166,16 @@ export function OAuthConnectStateScreen({
           {phase === "error" || phase === "entry" ? (
             <Button type="button" onClick={onRetry} disabled={!settingsValid || cancelling}>
               {phase === "entry"
-                ? resuming ? `Finish with ${serverName}` : `Continue to ${serverName}`
-                : "Try again"}
+                ? resuming ? uiT("messages.finishWith_fe2ff7ce60", { value0: serverName }) : uiT("messages.continueTo_e4398282ed", { value0: serverName })
+                : uiT("messages.tryAgain_d8b8392e2c")}
               {phase === "entry" ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
             </Button>
           ) : (
             <Button type="button" disabled>
-              {phase === "redirecting" ? `Opening ${serverName}…` : "Preparing…"}
+              {phase === "redirecting" ? uiT("messages.opening_5818f3dd44", { value0: serverName }) : uiT("messages.preparing_5d1fa38bcf")}
             </Button>
           )}
-          {authorizationUrl ? <Button variant="outline" asChild><a href={authorizationUrl} target="_blank" rel="noopener noreferrer" onClick={onOpenAuthorization}>Open sign-in in a new tab</a></Button> : null}
+          {authorizationUrl ? <Button variant="outline" asChild><a href={authorizationUrl} target="_blank" rel="noopener noreferrer" onClick={onOpenAuthorization}>{uiT("messages.openSignInIn_8748a4a207")}</a></Button> : null}
           <Button type="button" variant="ghost" onClick={onBack} disabled={cancelling}>Back</Button>
         </div>
       </div>
@@ -3239,6 +3199,7 @@ function ZapierConnectStep({
   onBack: () => void;
   onConnect: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const normalizedLink = normalizeAppLink(link);
   const zapierHostname = normalizedLink ? new URL(normalizedLink).hostname : "";
   const isZapierLink = zapierHostname === "zapier.com" || zapierHostname.endsWith(".zapier.com");
@@ -3246,7 +3207,7 @@ function ZapierConnectStep({
   return (
     <div className="mx-auto max-w-xl">
       <div>
-        <label className="text-sm font-medium text-foreground">Zapier MCP URL</label>
+        <label className="text-sm font-medium text-foreground">{uiT("messages.zapierMcpUrl_fc88a55abf")}</label>
         <Input
           type="password"
           autoComplete="off"
@@ -3261,19 +3222,17 @@ function ZapierConnectStep({
           autoFocus
         />
         {link.trim() && !isZapierLink && (
-          <p className="mt-2 text-xs text-destructive">Paste a valid Zapier URL to continue.</p>
+          <p className="mt-2 text-xs text-destructive">{uiT("messages.pasteAValidZapier_2ebd72767d")}</p>
         )}
       </div>
 
       {defaults}
 
       <div className="mt-6 flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} disabled={submitting}>
-          Back
-        </Button>
+        <Button variant="ghost" onClick={onBack} disabled={submitting}>{uiT("common.back")}</Button>
         <Button onClick={onConnect} disabled={submitting || !isZapierLink}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {submitting ? "Checking…" : "Check link"}
+          {submitting ? uiT("messages.checking_ec963ffc91") : uiT("messages.checkLink_d388c753ba")}
         </Button>
       </div>
     </div>
@@ -3310,13 +3269,14 @@ function GalleryStep({
   onPick: (entry: AppDefinition) => void;
   onUseLink: (link: string) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [search, setSearch] = useState("");
   const [linkInput, setLinkInput] = useState(initialLink);
   const linkInputEdited = useRef(false);
   useEffect(() => {
     if (!linkInputEdited.current) setLinkInput(initialLink);
   }, [initialLink]);
-  const [linkError, setLinkError] = useState<string | null>(null);
+  const [linkError, setLinkError, renderLinkErrorText] = useLocalizedTextState<string | null>(null);
   const linkSectionRef = useRef<HTMLDivElement>(null);
   const linkInputRef = useRef<HTMLInputElement>(null);
   const linkInputSelectedRef = useRef(false);
@@ -3341,7 +3301,7 @@ function GalleryStep({
   const continueWithLink = () => {
     const next = normalizeAppLink(linkInput);
     if (!next) {
-      setLinkError("Paste a full http or https link.");
+      setLinkError.fromSource({ value: "Paste a full http or https link.", key: "messages.pasteAFullHttp_d53b41cc42" });
       return;
     }
     setLinkError(null);
@@ -3364,23 +3324,19 @@ function GalleryStep({
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold tracking-tight">Connect through Vercel</h2>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Create and manage the provider connector in Vercel. Paperclip stores its reference and applies agent access, policy, approval, and audit controls here.
-              </p>
+              <h2 className="text-lg font-bold tracking-tight">{uiT("messages.connectThroughVercel_70d9459fc1")}</h2>
+              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{uiT("messages.createAndManageThe_18a6226d70")}</p>
             </div>
             {vercelConnectAvailability ? (
               <Button asChild variant="outline" size="sm" className="shrink-0">
-                <a href={vercelConnectAvailability.manageUrl} target="_blank" rel="noreferrer">
-                  Open Vercel Connect
-                  <ArrowUpRight className="ml-2 h-3.5 w-3.5" />
+                <a href={vercelConnectAvailability.manageUrl} target="_blank" rel="noreferrer">{uiT("messages.openVercelConnect_781aa333e3")}<ArrowUpRight className="ml-2 h-3.5 w-3.5" />
                 </a>
               </Button>
             ) : null}
           </div>
           {vercelConnectAvailability?.available === false ? (
             <InlineBanner tone="danger" compact className="mt-4">
-              {vercelConnectAvailability.reason ?? "Vercel Connect is unavailable on this instance."}
+              {vercelConnectAvailability.reason ?? uiT("messages.vercelConnectIsUnavailable_e4932f215a")}
             </InlineBanner>
           ) : null}
         </div>
@@ -3393,7 +3349,7 @@ function GalleryStep({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search apps…"
+              placeholder={uiT("messages.searchApps_f8fe15b7d9")}
               className="h-11 pl-9"
             />
           </div>
@@ -3431,12 +3387,12 @@ function GalleryStep({
                   <div className="mt-3 text-xs font-semibold text-foreground">
                     {unavailable ? (
                       <span className="text-muted-foreground">
-                        {app.availability?.reason ?? vercelConnectAvailability?.reason ?? "Unavailable on this instance."}
+                        {app.availability?.reason ?? vercelConnectAvailability?.reason ?? uiT("messages.unavailableOnThisInstance_4276fc090b")}
                       </span>
                     ) : oauthBlocked ? (
-                      <span className="text-muted-foreground">Unavailable</span>
+                      <span className="text-muted-foreground">{uiT("common.unavailable")}</span>
                     ) : (
-                      <span>Connect →</span>
+                      <span>{uiT("messages.connect_b75abfa6de")}</span>
                     )}
                   </div>
                 </button>
@@ -3445,7 +3401,7 @@ function GalleryStep({
           </div>
 
           {filtered.length === 0 && (
-            <div className="py-10 text-center text-sm text-muted-foreground">No apps match “{search}”.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">{uiT("messages.noAppsMatch_23a63c9d6c")}{search}”.</div>
           )}
         </>
       )}
@@ -3460,18 +3416,17 @@ function GalleryStep({
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Link2 className="h-4 w-4 text-muted-foreground" />
-            {zapierSource ? "Connect Zapier" : byo ? "Connect your own MCP server" : "Connect with a link"}
+            {zapierSource ? uiT("messages.connectZapier_f3322b552e") : byo ? uiT("messages.connectYourOwnMcp_abb2409de6") : uiT("messages.connectWithALink_cb018c13c4")}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {zapierSource
-              ? "Paste the complete MCP URL Zapier gives you, including its token."
+              ? uiT("messages.pasteTheCompleteMcp_17df3d77b3")
               : byo
-              ? "Paste your MCP server’s URL and every discovered tool will be available immediately."
-              : "Paste a setup link from an app that is not listed here."}
+              ? uiT("messages.pasteYourMcpServer_ff8a761d76")
+              : uiT("messages.pasteASetupLink_71f9faf2a9")}
           </p>
           {!zapierSource && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Any remote tool URL works here — including a local MCP server like{" "}
+            <p className="mt-1 text-xs text-muted-foreground">{uiT("messages.anyRemoteToolUrl_67d9c94964")}{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">http://127.0.0.1:8848/mcp</code>.
             </p>
           )}
@@ -3479,7 +3434,7 @@ function GalleryStep({
             <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2 text-sm">
                 <AppLogo name={matchedEntry.name} logoUrl={matchedEntry.branding.logoUrl} darkLogoUrl={matchedEntry.branding.darkLogoUrl} size={24} />
-                <span className="truncate">This looks like {matchedEntry.name}.</span>
+                <span className="truncate">{uiT("messages.thisLooksLike_e597923670")}{" "}{matchedEntry.name}.</span>
               </div>
               <Button
                 type="button"
@@ -3496,10 +3451,10 @@ function GalleryStep({
                 }}
               >
                 {matchedEntry.availability?.available === false
-                  ? "Not available"
+                  ? uiT("messages.notAvailable_67a926f700")
                   : matchedEntry.slug === "zapier"
-                    ? "Continue"
-                    : `Use ${matchedEntry.name}`}
+                    ? uiT("messages.continue_31fbef1625")
+                    : uiT("messages.use_58f72e4aa6", { value0: matchedEntry.name })}
               </Button>
             </div>
           )}
@@ -3511,7 +3466,7 @@ function GalleryStep({
               type={zapierSource || matchedEntry?.slug === "zapier" ? "password" : "url"}
               autoComplete="off"
               spellCheck={false}
-              aria-label="MCP server URL"
+              aria-label={uiT("common.mcpServerUrl")}
               value={linkInput}
               onChange={(e) => {
                 linkInputEdited.current = true;
@@ -3524,11 +3479,9 @@ function GalleryStep({
               placeholder={zapierSource ? "https://mcp.zapier.com/api/v1/connect?token=…" : "https://example.com/actions"}
               className="h-10"
             />
-            <Button type="button" variant="outline" onClick={continueWithLink}>
-              Continue
-            </Button>
+            <Button type="button" variant="outline" onClick={continueWithLink}>{uiT("common.continue")}</Button>
           </div>
-          {linkError && <div className="text-xs text-destructive">{linkError}</div>}
+          {linkError && <div className="text-xs text-destructive">{renderLinkErrorText(linkError)}</div>}
         </div>
       </div> : null}
 
@@ -3620,6 +3573,7 @@ function KeyStep({
   onBack: () => void;
   onConnect: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const methods = useMemo(
     () => connectionMethodsForCredentialSource(entry, credentialSource),
     [credentialSource, entry],
@@ -3645,7 +3599,7 @@ function KeyStep({
       return groups;
     }, new Map<string, {
       key: string;
-      label: string;
+      label: string; labelKey?: string;
       description: string;
       methods: ConnectionMethodDef[];
     }>()),
@@ -3722,7 +3676,7 @@ function KeyStep({
   const hasAlternateMethods = capabilityGroups.length > 1 || capabilityMethods.length > 1;
   const capabilitySelection = capabilityGroups.length > 1 ? (
     <div>
-      <label className="text-sm font-medium text-foreground">What should Paperclip be able to do?</label>
+      <label className="text-sm font-medium text-foreground">{uiT("messages.whatShouldPaperclipBe_ddb125208f")}</label>
       <RadioCardGroup
         ariaLabel={`Access level for ${entry.name}`}
         className="mt-2"
@@ -3739,7 +3693,7 @@ function KeyStep({
           description: group.description,
         }))}
       />
-      {!capabilityKey && <p className="mt-2 text-xs text-muted-foreground">Choose an access level to continue.</p>}
+      {!capabilityKey && <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.chooseAnAccessLevel_3d0a914ed8")}</p>}
     </div>
   ) : null;
   const managedOAuthMethod = capabilityMethods.find((candidate) =>
@@ -3761,14 +3715,14 @@ function KeyStep({
       disabled={submitting}
       onClick={() => onMethodChange(usingCustomOAuth ? managedOAuthMethod : customerOAuthMethod)}
     >
-      {usingCustomOAuth ? "Use Paperclip instead" : `Use your own ${isGoogleWorkspaceConnectorProfileId(managedOAuthMethod.connectorProfile ?? "") ? "Google" : entry.name} OAuth app`}
+      {usingCustomOAuth ? uiT("messages.usePaperclipInstead_81631a855b") : uiT("messages.useYourOwnOauth_ea91edda21", { value0: isGoogleWorkspaceConnectorProfileId(managedOAuthMethod.connectorProfile ?? "") ? "Google" : entry.name })}
     </Button>
   ) : capabilityMethods.length > 1 ? (
     // PAP-659 C1: the ranked default is already selected. This stays as the
     // way to pick something else, one disclosure away, rather than a question
     // the screen opens with.
     <div>
-      <label className="text-sm font-medium text-foreground">How do you want to connect?</label>
+      <label className="text-sm font-medium text-foreground">{uiT("messages.howDoYouWant_205070434f")}</label>
       <RadioCardGroup
         ariaLabel={`How to connect ${entry.name}`}
         className="mt-2"
@@ -3782,7 +3736,7 @@ function KeyStep({
           title: candidate.label ?? (candidate.auth === "oauth" ? `Sign in with ${entry.name}` : "Use an API key"),
         }))}
       />
-      {!method && <p className="mt-2 text-xs text-muted-foreground">Choose a connection method to continue.</p>}
+      {!method && <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.chooseAConnectionMethod_8fe10db8ed")}</p>}
     </div>
   ) : null;
   const hasAdvancedSettings = advancedConfigFields.length > 0
@@ -3829,7 +3783,7 @@ function KeyStep({
 
           {robotEmail ? (
             <div>
-              <label className="text-sm font-medium text-foreground">Share each sheet with this email</label>
+              <label className="text-sm font-medium text-foreground">{uiT("messages.shareEachSheetWith_0fc7de61d0")}</label>
               <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
                 <div
                   title={robotEmail}
@@ -3839,18 +3793,14 @@ function KeyStep({
                 </div>
                 <CopyValueButton value={robotEmail} ariaLabel="Copy sharing email" />
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                In Google Sheets, click Share and add this email as an Editor. Then paste the sheet links below.
-              </p>
+              <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.inGoogleSheetsClick_2bf80013d9")}</p>
             </div>
           ) : (
-            <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
-              Google Sheets is not available on this instance yet.
-            </div>
+            <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">{uiT("messages.googleSheetsIsNot_89db0f5f9f")}</div>
           )}
 
           <div>
-            <label className="text-sm font-medium text-foreground">Paste links to the sheets you shared</label>
+            <label className="text-sm font-medium text-foreground">{uiT("messages.pasteLinksToThe_602d523297")}</label>
             <Textarea
               value={googleSheetsLinks}
               onChange={(e) => onGoogleSheetsLinksChange(e.target.value)}
@@ -3859,8 +3809,8 @@ function KeyStep({
             />
             <div className="mt-2 text-xs text-muted-foreground">
               {parsed.ids.length > 0
-                ? `${parsed.ids.length} ${parsed.ids.length === 1 ? "sheet" : "sheets"} ready to connect.`
-                : "Paste one link per line. Both .../edit and .../edit#gid=... links work."}
+                ? uiT("messages.readyToConnect_190e0876e1", { value0: parsed.ids.length, value1: parsed.ids.length === 1 ? "sheet" : "sheets" })
+                : uiT("messages.pasteOneLinkPer_8698838c31")}
             </div>
             {googleSheetsError && <div className="mt-2 text-xs text-destructive">{googleSheetsError}</div>}
           </div>
@@ -3869,12 +3819,10 @@ function KeyStep({
         {defaults}
 
         <div className="mt-8 flex items-center justify-between">
-          <Button variant="ghost" onClick={onBack} disabled={submitting}>
-            Back
-          </Button>
+          <Button variant="ghost" onClick={onBack} disabled={submitting}>{uiT("common.back")}</Button>
           <Button onClick={onConnect} disabled={submitting || !canConnect}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {submitting ? "Checking…" : "Connect"}
+            {submitting ? uiT("messages.checking_ec963ffc91") : uiT("messages.connect_1a2303ede0")}
           </Button>
         </div>
       </div>
@@ -3895,16 +3843,14 @@ function KeyStep({
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
-          >
-            Review requirements
-            <ArrowUpRight className="h-3 w-3" />
+          >{uiT("messages.reviewRequirements_558904acdc")}<ArrowUpRight className="h-3 w-3" />
           </a>
         </div>
       ) : null}
 
       <div className="space-y-6">
         {managedAsana ? (
-          <p className="text-sm text-muted-foreground">Sign in with Asana to choose your workspace and connect it to Paperclip.</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.signInWithAsana_ce90e7b072")}</p>
         ) : null}
         {selfHostedGoogleClient ? (
           <InlineBanner tone="info">
@@ -3927,41 +3873,33 @@ function KeyStep({
         ) : null}
         {method?.capabilityProfile && (
           <p className="text-sm text-muted-foreground">
-            {method.capabilityProfile.label}: {method.capabilityProfile.description}
+            {localizedLabel(method.capabilityProfile)}: {method.capabilityProfile.description}
           </p>
         )}
         {usingVercel && vercelReview && vercelConnectAvailability ? (
           <div className="space-y-4 rounded-lg border border-border p-4">
             <div>
-              <div className="text-sm font-medium text-foreground">Create or attach the connector in Vercel</div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Paperclip does not copy Vercel’s setup forms. Finish connector setup there, then paste its UID below.
-              </p>
+              <div className="text-sm font-medium text-foreground">{uiT("messages.createOrAttachThe_edd8ec0520")}</div>
+              <p className="mt-1 text-xs text-muted-foreground">{uiT("messages.paperclipDoesNotCopy_71d1555a89")}</p>
               <a
                 href={vercelConnectAvailability.manageUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
-              >
-                Open Vercel Connect
-                <ArrowUpRight className="h-3 w-3" />
+              >{uiT("messages.openVercelConnect_781aa333e3")}<ArrowUpRight className="h-3 w-3" />
               </a>
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground" htmlFor="vercel-connect-connector">
-                Connector UID or ID
-              </label>
+              <label className="text-sm font-medium text-foreground" htmlFor="vercel-connect-connector">{uiT("messages.connectorUidOrId_d6b5267092")}</label>
               <Input
                 id="vercel-connect-connector"
                 value={vercelConnector}
                 onChange={(event) => onVercelConnectorChange(event.target.value)}
                 autoComplete="off"
-                placeholder="service/my-connector or scl_…"
+                placeholder={uiT("messages.serviceMyConnectorOr_e3dbcb3bdf")}
                 className="mt-2 h-11 font-mono"
               />
-              <p className="mt-2 text-xs text-muted-foreground">
-                Paperclip validates the connector and stores only its reference and redacted verification metadata.
-              </p>
+              <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.paperclipValidatesTheConnector_dcb1d31f08")}</p>
             </div>
           </div>
         ) : null}
@@ -4002,7 +3940,7 @@ function KeyStep({
 
 
         {!usingVercel && method?.auth === "oauth" && customerOAuthClientRequired ? (
-          <div id={customOAuthFieldsId} role="region" aria-label="Your OAuth app">
+          <div id={customOAuthFieldsId} role="region" aria-label={uiT("messages.yourOauthApp_756387898b")}>
             <OAuthClientFields
               entry={entry}
               method={method}
@@ -4040,9 +3978,7 @@ function KeyStep({
                   target="_blank"
                   rel="noreferrer"
                   className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
-                >
-                  Where do I find this?
-                  <ArrowUpRight className="h-3 w-3" />
+                >{uiT("messages.whereDoIFind_d06ff32b4b")}<ArrowUpRight className="h-3 w-3" />
                 </a>
               )}
             </div>
@@ -4054,18 +3990,16 @@ function KeyStep({
       {defaults}
 
       <div className="mt-8 flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} disabled={submitting}>
-          Back
-        </Button>
+        <Button variant="ghost" onClick={onBack} disabled={submitting}>{uiT("common.back")}</Button>
         <Button onClick={onConnect} disabled={submitting || !settingsValid || !hasMethodSelection || !allFilled || !oauthClientFilled || !vercelConnectorFilled || !configFilled || !configRequirementMet}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {submitting
-            ? "Checking…"
+            ? uiT("messages.checking_ec963ffc91")
             : usingVercel
-              ? method?.auth === "oauth" ? "Validate and continue" : "Validate and connect"
+              ? method?.auth === "oauth" ? uiT("messages.validateAndContinue_1c06d7201b") : uiT("messages.validateAndConnect_d0fe8bf38e")
               : method?.auth === "oauth"
-                ? entry.slug === "github" ? "Continue to GitHub" : "Continue to sign in"
-                : "Connect"}
+                ? entry.slug === "github" ? uiT("messages.continueToGithub_401c9d5938") : uiT("messages.continueToSignIn_d398cd0a26")
+                : uiT("messages.connect_1a2303ede0")}
         </Button>
       </div>
     </div>
@@ -4078,6 +4012,7 @@ function KeyStep({
  * has to say whether the clipboard actually took it.
  */
 function CopyValueButton({ value, ariaLabel }: { value: string; ariaLabel: string }) {
+  const { t: uiT } = useUiTranslation();
   const { copied, failed, copy } = useCopyAction();
   return (
     <Button
@@ -4088,7 +4023,7 @@ function CopyValueButton({ value, ariaLabel }: { value: string; ariaLabel: strin
       onClick={() => void copy(value)}
     >
       {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-      {copied ? "Copied" : failed ? "Copy failed" : "Copy"}
+      {copied ? uiT("messages.copied_8d525e5f15") : failed ? uiT("messages.copyFailed_5b50e7a693") : uiT("messages.copy_e21f935f11")}
     </Button>
   );
 }
@@ -4112,11 +4047,12 @@ function OAuthClientFields({
   onClientSecretChange: (next: string) => void;
   required: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-4 rounded-lg border border-border p-4">
       <div>
         <div className="text-sm font-medium text-foreground">
-          {required ? method.oauthClientSecretRequired ? "Your OAuth app" : `${entry.name} needs its own OAuth app` : "Use your own OAuth app"}
+          {required ? method.oauthClientSecretRequired ? uiT("messages.yourOauthApp_756387898b") : uiT("messages.needsItsOwnOauth_5975e42efa", { value0: entry.name }) : uiT("messages.useYourOwnOauth_38784bef89")}
         </div>
         {/*
           When these fields are required it is a provider limitation, not a step
@@ -4125,8 +4061,8 @@ function OAuthClientFields({
         */}
         <p className="mt-1 text-xs text-muted-foreground">
           {method.oauthClientSecretRequired ? method.guidanceMd : required
-            ? `${entry.name} does not let Paperclip register itself automatically, so this connector needs an OAuth app you create. Add the callback URL below in ${entry.name}, then paste the client details back here.`
-            : `Register Paperclip's callback URI in ${entry.name}, then enter the customer-owned client details.`}
+            ? uiT("messages.doesNotLetPaperclip_4da92927e3", { value0: entry.name, value1: entry.name })
+            : uiT("messages.registerPaperclipSCallback_271dae3a7a", { value0: entry.name })}
         </p>
         {required && !method.oauthClientSecretRequired && method.guidanceMd ? (
           <p className="mt-2 text-xs text-muted-foreground">{method.guidanceMd}</p>
@@ -4137,15 +4073,13 @@ function OAuthClientFields({
             target="_blank"
             rel="noreferrer"
             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
-          >
-            Open {entry.name} app settings
-            <ArrowUpRight className="h-3 w-3" />
+          >{uiT("common.open")}{" "}{entry.name}{" "}{uiT("messages.appSettings_beb470b89e")}<ArrowUpRight className="h-3 w-3" />
           </a>
         ) : null}
       </div>
       {callbackUrl ? (
         <div>
-          <label className="text-sm font-medium text-foreground">Paperclip callback URL</label>
+          <label className="text-sm font-medium text-foreground">{uiT("messages.paperclipCallbackUrl_a3488da065")}</label>
           <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
             <div
               title={callbackUrl}
@@ -4155,35 +4089,29 @@ function OAuthClientFields({
             </div>
             <CopyValueButton value={callbackUrl} ariaLabel="Copy callback URL" />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Add this exact URL to {entry.name} before continuing. It must match the authorization request.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.addThisExactUrl_d45c584062")}{" "}{entry.name}{" "}{uiT("messages.beforeContinuingItMust_43df32dd7b")}</p>
         </div>
       ) : null}
       <div>
-        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-id">
-          Client ID
-        </label>
+        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-id">{uiT("messages.clientId_8726db0139")}</label>
         <Input
           id="curated-oauth-client-id"
           value={clientId}
           onChange={(event) => onClientIdChange(event.target.value)}
           autoComplete="off"
-          placeholder={required ? "Required" : "Optional"}
+          placeholder={required ? uiT("messages.required_4850b174b7") : uiT("messages.optional_59be71333c")}
           className="mt-2 h-11 font-mono"
         />
       </div>
       <div>
-        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-secret">
-          Client secret
-        </label>
+        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-secret">{uiT("messages.clientSecret_4aded5faf1")}</label>
         <Input
           id="curated-oauth-client-secret"
           type="password"
           value={clientSecret}
           onChange={(event) => onClientSecretChange(event.target.value)}
           autoComplete="off"
-          placeholder={method.oauthClientSecretRequired ? "Required" : "Optional for public clients"}
+          placeholder={method.oauthClientSecretRequired ? uiT("messages.required_4850b174b7") : uiT("messages.optionalForPublicClients_444473bacd")}
           className="mt-2 h-11 font-mono"
         />
       </div>
@@ -4200,11 +4128,12 @@ function MethodConfigField({
   value: string | boolean | undefined;
   onChange: (value: string | boolean) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (field.type === "checkbox") {
     return (
       <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-4">
         <div>
-          <div className="text-sm font-medium text-foreground">{field.label}</div>
+          <div className="text-sm font-medium text-foreground">{localizedLabel(field)}</div>
           {field.helperMd && <div className="mt-1 text-xs text-muted-foreground">{field.helperMd}</div>}
         </div>
         <ToggleSwitch checked={value === true} onCheckedChange={onChange} />
@@ -4213,7 +4142,7 @@ function MethodConfigField({
   }
   return (
     <div>
-      <label className="text-sm font-medium text-foreground">{field.label}</label>
+      <label className="text-sm font-medium text-foreground">{localizedLabel(field)}</label>
       {field.type === "textarea" ? (
         <Textarea
           value={typeof value === "string" ? value : ""}
@@ -4227,20 +4156,20 @@ function MethodConfigField({
           onChange={(event) => onChange(event.target.value)}
           className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         >
-          <option value="" disabled>Select an option</option>
-          {(field.options ?? []).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          <option value="" disabled>{uiT("messages.selectAnOption_fb1cbc38fb")}</option>
+          {(field.options ?? []).map((option) => <option key={option.value} value={option.value}>{localizedLabel(option)}</option>)}
         </select>
       ) : (
         <Input
           value={typeof value === "string" ? value : ""}
           onChange={(event) => onChange(event.target.value)}
           placeholder={field.placeholder}
-          aria-label={field.label}
+          aria-label={localizedLabel(field)}
           maxLength={field.validation?.maxLength}
           className="mt-2 h-11"
         />
       )}
-      {field.required && (typeof value !== "string" || !value.trim()) && <p className="mt-2 text-xs text-muted-foreground">{field.label} is required.</p>}
+      {field.required && (typeof value !== "string" || !value.trim()) && <p className="mt-2 text-xs text-muted-foreground">{localizedLabel(field)}{" "}{uiT("messages.isRequired_8fbda96b30")}</p>}
       {field.helperMd && <p className="mt-2 text-xs text-muted-foreground">{field.helperMd}</p>}
     </div>
   );
@@ -4320,6 +4249,7 @@ export function AccessStepContent({
   onBack: () => void;
   onContinue: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   // "Only agents I choose" / "Just agents I pick" means agents this person may actually edit. When the server
   // has not told us, fall back to every live agent rather than an empty list —
   // an empty picker would read as "you have no agents".
@@ -4372,10 +4302,10 @@ export function AccessStepContent({
           <section className="p-6">
             <h2 className="text-sm font-semibold text-foreground">{identityHeading}</h2>
             {githubIdentity && grantKind === "agent" ? (
-              <p className="mt-2 text-sm text-muted-foreground">This agent uses this GitHub account for everyone’s work, instead of the person giving instructions.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.thisAgentUsesThis_a47d659993")}</p>
             ) : null}
             {identityLoading ? (
-              <div className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Loading connection identity">
+              <div className="mt-4 grid gap-2 sm:grid-cols-2" aria-label={uiT("messages.loadingConnectionIdentity_abd3332a91")}>
                 <Skeleton className="h-20 w-full rounded-md" />
                 <Skeleton className="h-20 w-full rounded-md" />
               </div>
@@ -4391,18 +4321,18 @@ export function AccessStepContent({
                 <div>
                   <div className="text-sm font-medium text-foreground">
                     {allowedGrantKinds[0] === "user"
-                      ? githubIdentity ? "My GitHub account" : "Just me"
+                      ? githubIdentity ? uiT("messages.myGithubAccount_d1f22b9c9c") : uiT("messages.justMe_3a4b4df869")
                       : allowedGrantKinds[0] === "agent"
-                        ? "A dedicated account for an agent"
-                        : githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"}
+                        ? uiT("messages.aDedicatedAccountFor_b683358291")
+                        : githubIdentity ? uiT("messages.sharedOrganizationGithubAccount_fc8ce43503") : uiT("messages.anyHumanInThe_e6b1c6693f")}
                   </div>
                   {githubIdentity ? (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {allowedGrantKinds[0] === "user"
-                        ? "Agents use it only for runs where you are the responsible person."
+                        ? uiT("messages.agentsUseItOnly_e8f48c17ed")
                         : allowedGrantKinds[0] === "agent"
-                          ? "That agent always uses this account, regardless of who starts the run."
-                          : "Eligible agents use one shared credential, regardless of who starts the run."}
+                          ? uiT("messages.thatAgentAlwaysUses_e70310b44f")
+                          : uiT("messages.eligibleAgentsUseOne_72580e0b15")}
                     </p>
                   ) : null}
                 </div>
@@ -4459,7 +4389,7 @@ export function AccessStepContent({
             ) : (
               // A connection with no credential has no identity to choose, so
               // asking would be a meaningless decision.
-              <p className="mt-4 text-sm text-muted-foreground">No identity required</p>
+              <p className="mt-4 text-sm text-muted-foreground">{uiT("messages.noIdentityRequired_d50f3993c8")}</p>
             )}
           </section>
 
@@ -4469,20 +4399,15 @@ export function AccessStepContent({
               <div className="mt-4 flex items-start gap-3 rounded-md border border-border bg-muted/40 p-4">
                 <UsersRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <div>
-                  <div className="text-sm font-medium text-foreground">Existing agent access stays the same</div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Reconnecting replaces the credential without changing which agents can use it.
-                  </p>
+                  <div className="text-sm font-medium text-foreground">{uiT("messages.existingAgentAccessStays_b525e39e1e")}</div>
+                  <p className="mt-1 text-xs text-muted-foreground">{uiT("messages.reconnectingReplacesTheCredential_ba90e66aae")}</p>
                 </div>
               </div>
             ) : lockedAgentId ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                This task grants access only to <span className="font-medium text-foreground">{lockedAgentName}</span>.
-                Existing connection access is left unchanged.
-              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.thisTaskGrantsAccess_cde76f6ff4")}{" "}<span className="font-medium text-foreground">{lockedAgentName}</span>{uiT("messages.existingConnectionAccessIs_c598e5793a")}</p>
             ) : (
               grantKind === "agent" ? (
-                <p className="mt-2 text-sm text-muted-foreground">Choose exactly one agent. This identity cannot be shared with other agents.</p>
+                <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.chooseExactlyOneAgent_ed7b069795")}</p>
               ) : <RadioCardGroup
                 ariaLabel={agentAccessLabel}
                 className="mt-4 sm:grid-cols-2"
@@ -4530,7 +4455,7 @@ export function AccessStepContent({
                     grantKind === "agent" && next.size > 1 ? new Set([[...next].at(-1)!]) : next,
                   )}
                   loading={agentsLoading}
-                  emptyMessage="You cannot edit any agents yet."
+                  emptyMessage={uiT("messages.youCannotEditAny_1fe1416997")}
                   showSelectionPreview={false}
                 />
               </div>
@@ -4542,9 +4467,7 @@ export function AccessStepContent({
       {/* Mobile stacks actions full-width with the primary action first in
           reading order; desktop keeps Back on the left. */}
       {hideFooter ? null : <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="ghost" className="w-full sm:w-auto" onClick={onBack} disabled={pending}>
-          Back
-        </Button>
+        <Button variant="ghost" className="w-full sm:w-auto" onClick={onBack} disabled={pending}>{uiT("common.back")}</Button>
         <Button
           className="w-full sm:w-auto"
           onClick={onContinue}
@@ -4632,6 +4555,7 @@ export function ConnectionAccessDefaults({
   forceOpen?: boolean;
   disabled?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const expanded = open || forceOpen;
   return (
@@ -4643,9 +4567,7 @@ export function ConnectionAccessDefaults({
           variant="link"
           className="h-auto p-0 text-xs font-semibold underline underline-offset-2"
           disabled={disabled}
-        >
-          Change
-        </Button></CollapsibleTrigger>
+        >{uiT("messages.change_c0bf75bd78")}</Button></CollapsibleTrigger>
       </div>
       {(notice ?? []).map((reason) => (
         <p key={reason} className="mt-2 text-xs text-muted-foreground">{reason}</p>
@@ -4728,7 +4650,7 @@ export function ConnectionSetupCompletionScreen({
   logoUrl?: string | null;
   darkLogoUrl?: string | null;
   /** Identity / Available to / Actions, as three lines rather than badges. */
-  summary: Array<{ label: string; value: string }>;
+  summary: Array<{ label: string; labelKey?: string; value: string }>;
   /**
    * The same sentence the connect screen printed above its primary action, so
    * the reach that was granted is stated twice on the happy path (PAP-659 C0).
@@ -4738,6 +4660,7 @@ export function ConnectionSetupCompletionScreen({
   onChangeDefault?: () => void;
   onDone: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="mx-auto max-w-md py-10 text-center">
       <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-emerald-500 bg-emerald-500/10">
@@ -4745,7 +4668,7 @@ export function ConnectionSetupCompletionScreen({
       </div>
       <div className="mt-6 flex items-center justify-center gap-2">
         <AppLogo name={appName} logoUrl={logoUrl} darkLogoUrl={darkLogoUrl} size={28} />
-        <h2 className="text-2xl font-bold tracking-tight">{appName} is ready.</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{appName}{" "}{uiT("messages.isReady_17f5581890")}</h2>
       </div>
       {statedDefault ? (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -4763,15 +4686,13 @@ export function ConnectionSetupCompletionScreen({
       <dl className="mx-auto mt-6 max-w-xs space-y-1 text-left">
         {summary.map((line) => (
           <div key={line.label} className="flex items-baseline justify-between gap-4">
-            <dt className="text-xs font-medium text-muted-foreground">{line.label}</dt>
+            <dt className="text-xs font-medium text-muted-foreground">{localizedLabel(line)}</dt>
             <dd className="text-sm text-foreground">{line.value}</dd>
           </div>
         ))}
       </dl>
       <div className="mt-8">
-        <Button size="lg" className="px-10" onClick={onDone}>
-          View connection
-        </Button>
+        <Button size="lg" className="px-10" onClick={onDone}>{uiT("messages.viewConnection_191bc5c516")}</Button>
       </div>
     </div>
   );

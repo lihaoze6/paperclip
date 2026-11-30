@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import { Lock, type LucideIcon } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -65,6 +67,7 @@ export function AgentSkillRow({
   badge,
   accessory,
 }: AgentSkillRowProps) {
+  const { t: uiT } = useUiTranslation();
   const readOnly = variant === "readonly";
   const SourceIcon = data.sourceMeta?.icon;
 
@@ -87,7 +90,7 @@ export function AgentSkillRow({
         {data.sourceMeta && SourceIcon ? (
           <p className="mt-0.5 flex min-w-0 items-center gap-1 text-(length:--text-nano) text-muted-foreground/80">
             <SourceIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{data.sourceMeta.label}</span>
+            <span className="truncate">{localizedLabel(data.sourceMeta)}</span>
           </p>
         ) : null}
         {readOnly && data.originLabel ? (
@@ -120,7 +123,7 @@ export function AgentSkillRow({
   );
 
   const trailing = readOnly ? (
-    <Lock className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-label="Read-only" />
+    <Lock className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-label={uiT("common.readonly")} />
   ) : (
     (() => {
       const toggle = (

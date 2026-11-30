@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Network, Monitor } from "lucide-react";
@@ -82,6 +83,8 @@ export function AiProviderSetup({
   hideProviderHeading = false,
   submitLabel,
   reconnect,
+  allowedProtocols,
+  onCompleteDetails,
   onCancel,
   onComplete,
 }: {
@@ -96,11 +99,15 @@ export function AiProviderSetup({
   hideProviderHeading?: boolean;
   submitLabel?: string;
   reconnect?: AiManagedConnectionSummary;
+  /** Onboarding limits the first agent to the two compatible relay protocols. */
+  allowedProtocols?: readonly AiProviderRouting["protocol"][];
+  onCompleteDetails?: (details: { protocol: AiProviderRouting["protocol"] }) => void;
   onCancel: () => void;
   onComplete: (
     binding: Exclude<AiConnectionBinding, { mode: "responsible_user" }>,
   ) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [provider, setProvider] = useState<ProviderChoice | undefined>(
     reconnect
       ? reconnect.routing?.kind === "gateway" ||
@@ -116,8 +123,12 @@ export function AiProviderSetup({
   const [ownershipChoice, setOwnership] = useState<"personal" | "shared">();
   const [allAgentsChoice, setAllAgents] = useState<boolean>();
   const [agentIds, setAgentIds] = useState(new Set(agentId ? [agentId] : []));
+  const requestedProtocol = reconnect?.routing?.protocol ?? initialProtocol ?? "responses";
+  const initialConnectionProtocol = allowedProtocols && !allowedProtocols.includes(requestedProtocol)
+    ? allowedProtocols[0] ?? requestedProtocol
+    : requestedProtocol;
   const [protocol, setProtocol] = useState<AiProviderRouting["protocol"]>(
-    reconnect?.routing?.protocol ?? initialProtocol ?? "responses",
+    initialConnectionProtocol,
   );
   const [auth, setAuth] = useState<AiProviderRouting["auth"]>(
     reconnect?.routing?.auth ?? "bearer",
@@ -174,6 +185,7 @@ export function AiProviderSetup({
   }) => {
     void client.invalidateQueries({ queryKey: ["ai-connections", companyId] });
     void client.invalidateQueries({ queryKey: ["tools"] });
+    onCompleteDetails?.({ protocol });
     onComplete({
       provider: nativeProvider,
       method: result.method ?? "api_key",
@@ -249,18 +261,13 @@ export function AiProviderSetup({
     />
   );
   const modelSettings = (
-    <label className="block space-y-2 text-xs text-muted-foreground">
-      Model IDs (comma separated)
-      <Input
-        aria-label="Model IDs"
+    <label className="block space-y-2 text-xs text-muted-foreground">{uiT("messages.modelIdsCommaSeparated_404afefffe")}<Input
+        aria-label={uiT("messages.modelIds_ce297ebe7f")}
         value={models}
         onChange={(e) => setModels(e.target.value)}
         disabled={Boolean(reconnect)}
       />
-      <span className="block">
-        Use the provider’s model ID or your gateway’s alias. You can
-        also enter one on the agent.
-      </span>
+      <span className="block">{uiT("messages.useTheProviderS_d87f92ae28")}</span>
     </label>
   );
   const accessDefaults = !reconnect ? (
@@ -283,8 +290,8 @@ export function AiProviderSetup({
     />
   ) : undefined;
   const cancel = () => reconnect || initialProvider ? onCancel() : setStep("provider");
-  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">Loading connection permissions…</p>;
-  if (!reconnect && accountsView.kind === "error") return <QueryErrorState error={accounts.error} action="load connection permissions" onRetry={accountsView.retry} retrying={accountsView.isFetching} />;
+  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">{uiT("messages.loadingConnectionPermissions_26163f3029")}</p>;
+  if (!reconnect && accountsView.kind === "error") return <QueryErrorState error={accounts.error} action={uiT("messages.loadConnectionPermissions_193c06b544")} onRetry={accountsView.retry} retrying={accountsView.isFetching} />;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6" onSubmit={(event) => event.stopPropagation()}>
       {!(step === "provider" && hideProviderHeading) && (
@@ -296,15 +303,13 @@ export function AiProviderSetup({
           </h2>
         </div>
       )}
-      {agentsView.kind === "error" && <QueryErrorState size="inline" error={agents.error} action="load agents" onRetry={agentsView.retry} retrying={agentsView.isFetching} />}
+      {agentsView.kind === "error" && <QueryErrorState size="inline" error={agents.error} action={uiT("messages.loadAgents_e4bcee34d7")} onRetry={agentsView.retry} retrying={agentsView.isFetching} />}
       {step === "provider" ? (
         <>
           {advancedOnly ? choices(true) : <>
           {choices(false)}
           <details>
-            <summary className="cursor-pointer text-sm text-muted-foreground">
-              Advanced providers
-            </summary>
+            <summary className="cursor-pointer text-sm text-muted-foreground">{uiT("messages.advancedProviders_2eafb29b25")}</summary>
             <div className="pt-4">{choices(true)}</div>
           </details>
           </>}
@@ -342,10 +347,8 @@ export function AiProviderSetup({
         >
           {(provider === "gateway" || provider === "local") && (
             <>
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                Provider URL
-                <Input
-                  aria-label="Provider URL"
+              <label className="block space-y-2 text-xs text-muted-foreground">{uiT("messages.providerUrl_c3e446ef62")}<Input
+                  aria-label={uiT("messages.providerUrl_c3e446ef62")}
                   placeholder={
                     provider === "local"
                       ? "http://localhost:11434/v1"
@@ -356,29 +359,27 @@ export function AiProviderSetup({
                   disabled={Boolean(reconnect)}
                 />
               </label>
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                API format
-                <Select
+              <label className="block space-y-2 text-xs text-muted-foreground">{uiT("common.apiFormat")}<Select
                   value={protocol}
                   onValueChange={(v) => {
                     setProtocol(v as typeof protocol);
                     if (v !== "messages" && auth === "api_key")
                       setAuth("bearer");
                   }}
-                  disabled={Boolean(reconnect) || Boolean(initialProtocol)}
+                  disabled={Boolean(reconnect) || (Boolean(initialProtocol) && !allowedProtocols)}
                 >
                   <SelectTrigger aria-label="API format" className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className={ANALYTICS_MASK_CLASS}>
                     <SelectItem value="responses">
-                      OpenAI Responses · Codex
+                      {uiT("messages.openaiResponsesCodex_d0086ddd98")}
                     </SelectItem>
-                    <SelectItem value="messages">
-                      Anthropic Messages · Claude
+                    <SelectItem value="messages" disabled={Boolean(allowedProtocols && !allowedProtocols.includes("messages"))}>
+                      {uiT("messages.anthropicMessagesClaude_136a636bf5")}
                     </SelectItem>
-                    <SelectItem value="chat">
-                      Chat Completions · OpenCode, Hermes
+                    <SelectItem value="chat" disabled={Boolean(allowedProtocols && !allowedProtocols.includes("chat"))}>
+                      {uiT("messages.chatCompletionsOpencodeHermes_cd5ff3940b")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -386,20 +387,19 @@ export function AiProviderSetup({
             </>
           )}
           {provider === "bedrock" && (
-            <label className="block space-y-2 text-xs text-muted-foreground">
-              AWS region
-              <Input
-                aria-label="AWS region"
+            <label className="block space-y-2 text-xs text-muted-foreground">{uiT("common.awsRegion")}<Input
+                aria-label={uiT("common.awsRegion")}
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 disabled={Boolean(reconnect)}
               />
             </label>
           )}
+          {allowedProtocols && !allowedProtocols.includes(protocol) ? (
+            <p role="alert" className="text-sm text-destructive">{uiT("messages.protocolUnavailableInOnboarding", { defaultValue: "This API protocol is unavailable because its adapter is disabled." })}</p>
+          ) : null}
           {provider !== "openrouter" && (
-            <label className="block space-y-2 text-xs text-muted-foreground">
-              Authentication
-              <Select
+            <label className="block space-y-2 text-xs text-muted-foreground">{uiT("common.authentication")}<Select
                 value={auth}
                 onValueChange={(v) => setAuth(v as typeof auth)}
                 disabled={Boolean(reconnect)}
@@ -410,17 +410,15 @@ export function AiProviderSetup({
                 <SelectContent className={ANALYTICS_MASK_CLASS}>
                   <SelectItem value="bearer">
                     {provider === "bedrock"
-                      ? "Bedrock API key"
-                      : "Bearer token"}
+                      ? uiT("messages.bedrockApiKey_52f1fd4be2")
+                      : uiT("messages.bearerToken_b22ac30e61")}
                   </SelectItem>
                   {provider !== "bedrock" && (
                     <>
                       {protocol === "messages" && (
-                        <SelectItem value="api_key">
-                          API key · x-api-key
-                        </SelectItem>
+                        <SelectItem value="api_key">{uiT("messages.apiKeyXApi_89e130f289")}</SelectItem>
                       )}
-                      <SelectItem value="none">No authentication</SelectItem>
+                      <SelectItem value="none">{uiT("messages.noAuthentication_cf205c3335")}</SelectItem>
                     </>
                   )}
                 </SelectContent>
@@ -429,10 +427,8 @@ export function AiProviderSetup({
           )}
           {
             auth !== "none" && (
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                API key
-                <Input
-                  aria-label="API key"
+              <label className="block space-y-2 text-xs text-muted-foreground">{uiT("common.apiKey")}<Input
+                  aria-label={uiT("common.apiKey")}
                   type="password"
                   autoComplete="new-password"
                   value={apiKey}
@@ -441,15 +437,12 @@ export function AiProviderSetup({
               </label>
             )
           }
-          {reconnect && <details><summary className="cursor-pointer text-sm text-muted-foreground">Model settings</summary>{modelSettings}</details>}
-          <p className="text-xs text-muted-foreground">
-            Test the connection with your chosen model in the agent’s execution
-            environment after connecting.
-          </p>
+          {reconnect && <details><summary className="cursor-pointer text-sm text-muted-foreground">{uiT("messages.modelSettings_d2179a7c44")}</summary>{modelSettings}</details>}
+          <p className="text-xs text-muted-foreground">{uiT("messages.testTheConnectionWith_2a242450aa")}</p>
           {save.error && (
             <p role="alert" className="text-sm text-destructive">
               {save.error instanceof Error && save.error.name === "ZodError"
-                ? "Check the URL, API format, and authentication fields."
+                ? uiT("messages.checkTheUrlApi_ea521bb8f2")
                 : describeError(save.error).body}
             </p>
           )}
@@ -460,22 +453,21 @@ export function AiProviderSetup({
               variant="ghost"
               onClick={cancel}
               disabled={save.isPending}
-            >
-              Back
-            </Button>
+            >{uiT("common.back")}</Button>
             <Button
               type="submit"
               disabled={
                 save.isPending || accounts.isPending || accountsView.kind === "reconnecting" || accountsView.kind === "error" ||
+                (allowedProtocols && !allowedProtocols.includes(protocol)) ||
                 (!reconnect && ownership === "shared" && !allAgents && agentIds.size === 0) ||
                 (auth !== "none" && !apiKey.trim())
               }
             >
               {save.isPending
-                ? submitLabel ? "Saving…" : "Connecting…"
+                ? submitLabel ? uiT("common.saving_23e392") : uiT("common.connecting_72021e")
                 : reconnect
-                  ? "Reconnect"
-                  : submitLabel ?? "Connect"}
+                  ? uiT("common.reconnect")
+                  : submitLabel ?? uiT("common.connect")}
             </Button>
           </div>
         </form>

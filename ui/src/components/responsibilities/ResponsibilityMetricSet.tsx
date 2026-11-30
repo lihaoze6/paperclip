@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { MetricBarChart, MetricLineChart, MetricRing } from "./MetricCharts";
 import { MetricMeter } from "./MetricGlance";
 import { StaleFlag } from "./ResponsibilityHealthBadge";
+import { t as translate, useTranslation } from "@/i18n";
 
 /** The label over a set nobody chose yet. */
 export const STARTER_METRICS_LABEL = "Starter metrics from your work so far";
@@ -43,10 +44,10 @@ export function useResponsibilityMetrics(responsibilityId: string, enabled = tru
 
 /** When the newest reading was taken, in words. */
 export function describeMetricReadLine(metric: Pick<ResponsibilityMetricView, "starter" | "latest" | "period">, now: Date): string {
-  if (metric.starter === "tasks_finished") return "Counted from the work, week by week";
-  if (metric.starter && metric.starter !== "bar_metric") return "Counted from the work just now";
-  if (!metric.latest) return "No readings yet";
-  return `Read ${describeReadingAge(metric.latest.recordedAt, now)}`;
+  if (metric.starter === "tasks_finished") return translate("messages.countedFromTheWorkWeekByWeek_312aa700d0");
+  if (metric.starter && metric.starter !== "bar_metric") return translate("messages.countedFromTheWorkJustNow_a9c651b7f8");
+  if (!metric.latest) return translate("messages.noReadingsYet_63864efb50");
+  return translate("messages.readWhen_2b2c14c18a", { when: describeReadingAge(metric.latest.recordedAt, now) });
 }
 
 /** The big value and what it aims for. The primary reads through the bar's own words ("9 of 20"). */
@@ -77,7 +78,7 @@ function MetricForm({ metric, primary }: { metric: ResponsibilityMetricView; pri
       // A number shows the bar's own meter toward its target; a percent shows its ring beside the value.
       if (metric.role !== "primary" || !primary || metric.display === "percent") return null;
       const reading = describeMetricReading(primary);
-      return <MetricMeter reading={reading} health={metric.health ?? "not_measured"} label={`${metric.title}, toward its bar`} />;
+      return <MetricMeter reading={reading} health={metric.health ?? "not_measured"} label={translate("messages.valueTowardItsBar_e926edbdfb", { value: metric.title })} />;
     }
   }
 }
@@ -134,6 +135,7 @@ export function MetricTile({
   menu?: ReactNode;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const titleId = useId();
   const descriptionId = useId();
   const [explained, setExplained] = useState(false);
@@ -189,7 +191,7 @@ export function MetricTile({
               aria-expanded={explained}
               aria-controls={descriptionId}
               aria-label={`How “${metric.title}” is measured`}
-              title="How it is measured"
+              title={t("messages.howItIsMeasured_1e7b0e8545")}
               onClick={() => setExplained((value) => !value)}
             >
               <Info aria-hidden="true" />
@@ -202,7 +204,7 @@ export function MetricTile({
               variant="ghost"
               className="text-muted-foreground"
               aria-label={`Remove “${metric.title}”`}
-              title="Remove this metric"
+              title={t("messages.removeThisMetric_39115a08cf")}
               onClick={onRemove}
             >
               <X aria-hidden="true" />
@@ -227,8 +229,8 @@ export function MetricTile({
 /** "Chosen with Ada" or "Set by hand": who picked a chosen set. */
 function chosenByLine(set: MetricSet, agentsById: ReadonlyMap<string, Agent>): string | null {
   if (set.source !== "chosen" || !set.chosenBy) return null;
-  if (set.chosenBy.agentId) return `Chosen with ${agentsById.get(set.chosenBy.agentId)?.name ?? "an agent"}`;
-  if (set.chosenBy.userId) return "Set by hand";
+  if (set.chosenBy.agentId) return translate("messages.chosenWithAgent_60452c1eab", { agent: agentsById.get(set.chosenBy.agentId)?.name ?? translate("messages.anAgent_ea6a03636c") });
+  if (set.chosenBy.userId) return translate("messages.setByHand_3e967b0a89");
   return null;
 }
 
@@ -257,12 +259,13 @@ export function ResponsibilityMetricSetView({
   onRemove?: (metric: ResponsibilityMetricView) => void;
   footer?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const label = set.source === "starter" ? STARTER_METRICS_LABEL : chosenByLine(set, agentsById);
   return (
-    <section aria-label="Metrics" className="flex flex-col gap-3" data-metric-set={set.source}>
+    <section aria-label={t("messages.metrics_a58da793c7")} className="flex flex-col gap-3" data-metric-set={set.source}>
       {label ? <p className="text-xs text-muted-foreground" data-metric-set-label="">{label}</p> : null}
       {set.metrics.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No metrics yet.</p>
+        <p className="text-sm text-muted-foreground">{t("messages.noMetricsYet_01104486d0")}</p>
       ) : (
         <div
           className={cn(
@@ -312,6 +315,7 @@ export function ResponsibilityMetrics({
   editable: boolean;
   fallback: ReactNode;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const query = useResponsibilityMetrics(responsibilityId);
   const [removing, setRemoving] = useState<ResponsibilityMetricView | null>(null);
@@ -340,19 +344,16 @@ export function ResponsibilityMetrics({
       <AlertDialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove “{removing?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It stops showing on this responsibility, and agents stop recording it. Its readings are kept. To choose other
-              metrics, talk the bar through with an agent.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("messages.removeTitle_bb46ae4492", { title: removing?.title ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("messages.itStopsShowingOnThisResponsibilityAndAgentsStopRecordingItItsReadingsAreKeptToChooseOtherMetricsTalkTheBarThroughWithAnAgent_62f58be7d0")}</AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t remove it. {describeError(remove.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{t("messages.couldnTRemoveIt_2883242324")} {describeError(remove.error).body}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{t("messages.keepResponsibilityArea")}</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending || !removing} onClick={() => removing && remove.mutate(removing)}>
-              {remove.isPending ? "Removing…" : "Remove metric"}
+              {remove.isPending ? t("messages.removing_d4b09919ec") : t("messages.removeMetric_2af713e44c")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

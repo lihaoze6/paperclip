@@ -7,6 +7,8 @@ import { useSidebar } from "../context/SidebarContext";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { TruncatedText } from "./TruncatedText";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 interface SidebarNavItemProps {
   to: string;
@@ -61,6 +63,7 @@ export function SidebarNavItem({
   liveAccessory,
   linkHandlers,
 }: SidebarNavItemProps) {
+  const { t: uiT } = useWorkturnTranslation();
   const { isMobile, setSidebarOpen } = useSidebar();
   const hasBadge = badge != null && badge > 0;
   const hasLive = liveCount != null && liveCount > 0;
@@ -122,7 +125,7 @@ export function SidebarNavItem({
                 <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-blue-600 dark:bg-blue-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600 dark:bg-blue-400" />
               </span>
-              <span className="text-(length:--text-micro) font-medium text-blue-600 dark:text-blue-400">{liveCount} live</span>
+              <span className="text-(length:--text-micro) font-medium text-blue-600 dark:text-blue-400">{liveCount}{" "}{uiT("messages.live_247610f4de")}</span>
             </>
           )}
         </span>

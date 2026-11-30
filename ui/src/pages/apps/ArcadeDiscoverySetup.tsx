@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { describeError } from "@/api/errors";
@@ -12,6 +13,7 @@ import type { ToolConnection } from "@paperclipai/shared";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 export function ArcadeDiscoverySetup({ connection, onClose }: { connection: ToolConnection; onClose: () => void }) {
+  const { t: uiT } = useUiTranslation();
   const [apiKey, setApiKey] = useState("");
   const [userId, setUserId] = useState("");
   const queries = useQueryClient();
@@ -23,21 +25,21 @@ export function ArcadeDiscoverySetup({ connection, onClose }: { connection: Tool
     onSuccess: onClose,
   });
   return <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
-    <DialogHeader><DialogTitle>Sync Arcade accounts</DialogTitle>
+    <DialogHeader><DialogTitle>{uiT("messages.syncArcadeAccounts_23ac5c9377")}</DialogTitle>
       <DialogDescription>See apps available through <span className={ANALYTICS_MASK_CLASS}>“{connection.name}”</span>. Your gateway works without account sync.</DialogDescription>
     </DialogHeader>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-      <div className="space-y-2"><Label htmlFor="arcade-discovery-key">Project API key</Label>
-        <p className="text-xs text-muted-foreground">Create a key in <a className="underline" href="https://app.arcade.dev" target="_blank" rel="noopener noreferrer">Arcade</a> for the same project as this gateway. The key is stored securely and used only for account sync.</p>
+      <div className="space-y-2"><Label htmlFor="arcade-discovery-key">{uiT("messages.projectApiKey_6bfda6e1d6")}</Label>
+        <p className="text-xs text-muted-foreground">{uiT("messages.createAKeyIn_4aaf49fcd2")}{" "}<a className="underline" href="https://app.arcade.dev" target="_blank" rel="noopener noreferrer">{uiT("messages.arcade_df79c0f30f")}</a>{" "}{uiT("messages.forTheSameProject_807cb762b7")}</p>
         <Input id="arcade-discovery-key" type="password" autoComplete="off" required value={apiKey} onChange={event => setApiKey(event.target.value)} />
       </div>
-      <div className="space-y-2"><Label htmlFor="arcade-discovery-user">Arcade user ID</Label>
-        <p className="text-xs text-muted-foreground">Use the end-user ID configured for this gateway’s sign-in. This may differ from your email address.</p>
+      <div className="space-y-2"><Label htmlFor="arcade-discovery-user">{uiT("messages.arcadeUserId_d06ee405ce")}</Label>
+        <p className="text-xs text-muted-foreground">{uiT("messages.useTheEndUser_40f288af06")}</p>
         <Input id="arcade-discovery-user" autoComplete="off" required value={userId} onChange={event => setUserId(event.target.value)} />
       </div>
       {save.error ? <p role="alert" className="text-sm text-destructive">{describeError(save.error).body}</p> : null}
-      <DialogFooter className="sm:justify-between"><Button type="button" variant="ghost" disabled={save.isPending} onClick={onClose}>Cancel</Button>
-        <Button type="submit" disabled={!settled || save.isPending || !apiKey.trim() || !userId.trim()}>{save.isPending ? "Saving…" : "Save and sync"}</Button>
+      <DialogFooter className="sm:justify-between"><Button type="button" variant="ghost" disabled={save.isPending} onClick={onClose}>{uiT("common.cancel")}</Button>
+        <Button type="submit" disabled={!settled || save.isPending || !apiKey.trim() || !userId.trim()}>{save.isPending ? uiT("common.saving_23e392") : uiT("messages.saveAndSync_61cc3801ba")}</Button>
       </DialogFooter>
     </form>
   </DialogContent></Dialog>;

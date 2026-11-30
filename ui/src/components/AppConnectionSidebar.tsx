@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { ChevronLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { aiConnectionRouterPluginKey, aiConnectionRouterSlug, humanizeConnectionDisplayName } from "@paperclipai/shared";
@@ -27,6 +29,8 @@ import { SidebarNavItem } from "./SidebarNavItem";
 import { MobileContextualNav } from "./MobileContextualNav";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 type AppDetailSidebarProps =
   | { kind: "connection"; connectionId: string }
@@ -106,6 +110,7 @@ function useAppDetailNavigation(props: AppDetailSidebarProps) {
 }
 
 export function AppDetailSidebar(props: AppDetailSidebarProps) {
+  const { t: uiT } = useWorkturnTranslation();
   const { isMobile, setSidebarOpen } = useSidebar();
   const { appName, brandKey, logoEntry, applicationsPending, visibleTabs } = useAppDetailNavigation(props);
 
@@ -120,7 +125,7 @@ export function AppDetailSidebar(props: AppDetailSidebarProps) {
           className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
         >
           <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">All connectors</span>
+          <span className="truncate">{uiT("messages.allConnectors_d83250185d")}</span>
         </Link>
         <div className="flex min-w-0 items-center gap-2 px-2 py-1">
           <AppLogo

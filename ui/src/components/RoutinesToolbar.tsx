@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUpDown, Check, Columns3, Filter, Layers, Plus } from "lucide-react";
 import { Link } from "@/lib/router";
+import { useTranslation } from "@/i18n";
 import { defaultRoutineView, routineColumns, routineFilterKeys, type RoutineColumn, type RoutineFilterKey, type RoutineViewState, type RoutineGroupBy, type RoutineSortField, type RoutineSortDir } from "@/lib/routine-list-view";
 import { ToolbarSearch } from "./ToolbarSearch";
 import { FilterGroup, FilterRow } from "./CollectionFilterOptions";
@@ -29,13 +30,14 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
   columns?: RoutineColumn[];
   onColumnsChange?: (columns: RoutineColumn[]) => void;
 }) {
+  const { t } = useTranslation();
   const [optionQueries, setOptionQueries] = useState<Record<string, string>>({});
   const activeFilters = routineFilterKeys.reduce((count, key) => count + filters[key].length, 0);
-  return <FlyoutAppearanceProvider appearance="refreshed"><div data-canonical-toolbar="routines" role="toolbar" aria-label="Routines controls" className="design-page-toolbar">
-    <Button variant="outline" className="design-toolbar-button" data-toolbar-primary onClick={onCreateRoutine}><Plus aria-hidden />New routine</Button>
+  return <FlyoutAppearanceProvider appearance="refreshed"><div data-canonical-toolbar="routines" role="toolbar" aria-label={t("messages.routinesControls_67bdfdc982")} className="design-page-toolbar">
+    <Button variant="outline" className="design-toolbar-button" data-toolbar-primary onClick={onCreateRoutine}><Plus aria-hidden />{t("common.newRoutine")}</Button>
     <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
       {showListControls ? <>
-      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search routines" placeholder="Search routines…" />
+      <ToolbarSearch query={query} onQueryChange={onQueryChange} label={t("messages.searchRoutines_57d0f61ea7")} placeholder={t("messages.searchRoutines_8058299293")} clearLabel={t("common.clearSearch")} />
       <Popover>
         <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title="Sort" aria-label="Sort routines"><ArrowUpDown aria-hidden /></Button></PopoverTrigger>
         <PopoverContent align="end" className="w-44 p-0">
@@ -82,7 +84,7 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
         </DropdownMenuContent>
       </DropdownMenu>
       </> : null}
-      {tasksHref ? <Button variant="outline" className="design-toolbar-button" asChild><Link to={tasksHref}>View all tasks</Link></Button> : null}
+      {tasksHref ? <Button variant="outline" className="design-toolbar-button" asChild><Link to={tasksHref}>{t("common.viewRoutineExecutionTasks")}</Link></Button> : null}
     </div>
   </div></FlyoutAppearanceProvider>;
 }

@@ -2,15 +2,15 @@ import { readIssueSortParams, type IssueSort, type IssueSortField } from "./issu
 
 /** Ordered columns and token references shared by the proposed header and rows. */
 export const taskListColumns = [
-  { id: "task", label: "Task", width: "var(--task-list-column-task)" },
-  { id: "taskId", label: "Task ID", width: "var(--task-list-column-task-id)" },
-  { id: "createdBy", label: "Created by", width: "var(--task-list-column-created-by)" },
-  { id: "assignee", label: "Assignee", width: "var(--task-list-column-assignee)" },
-  { id: "project", label: "Project", width: "var(--task-list-column-project)" },
-  { id: "parentTask", label: "Parent Task", width: "var(--task-list-column-parent)" },
-  { id: "tags", label: "Tags", width: "var(--task-list-column-tags)" },
-  { id: "worktree", label: "Worktree", width: "var(--task-list-column-worktree)" },
-  { id: "lastUpdated", label: "Last updated", width: "var(--task-list-column-updated)" },
+  { id: "task", label: "Task", labelKey: "common.task", width: "var(--task-list-column-task)" },
+  { id: "taskId", label: "Task ID", labelKey: "messages.taskId_3e0cce3aac", width: "var(--task-list-column-task-id)" },
+  { id: "createdBy", label: "Created by", labelKey: "common.createdBy", width: "var(--task-list-column-created-by)" },
+  { id: "assignee", label: "Assignee", labelKey: "common.assignee", width: "var(--task-list-column-assignee)" },
+  { id: "project", label: "Project", labelKey: "common.project", width: "var(--task-list-column-project)" },
+  { id: "parentTask", label: "Parent Task", labelKey: "messages.parentTask_64d8f3c2e5", width: "var(--task-list-column-parent)" },
+  { id: "tags", label: "Tags", labelKey: "common.tags", width: "var(--task-list-column-tags)" },
+  { id: "worktree", label: "Worktree", labelKey: "messages.worktree_c893ba3003", width: "var(--task-list-column-worktree)" },
+  { id: "lastUpdated", label: "Last updated", labelKey: "common.lastUpdated", width: "var(--task-list-column-updated)" },
 ] as const;
 
 export type TaskListColumnId = (typeof taskListColumns)[number]["id"];

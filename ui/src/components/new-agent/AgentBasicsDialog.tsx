@@ -1,3 +1,7 @@
+import { createUuid } from "@/lib/uuid";
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useCompany } from "@/context/CompanyContext";
 import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@paperclipai/adapter-utils";
 import { useAgentAppearanceDraft } from "@/hooks/useAgentAppearanceDraft";
@@ -59,17 +63,18 @@ export function AgentBasicsDialog({
   setupAgentId?: string;
   onInvite?: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const id = useId();
   const { selectedCompanyId: companyId } = useCompany();
   const cache = useQueryClient();
   const appearanceDraft = useAgentAppearanceDraft(`${companyId}:new-agent`);
-  const setupId = useRef(setupAgentId ?? crypto.randomUUID());
+  const setupId = useRef(setupAgentId ?? createUuid());
   const saved = useRef<Agent | null>(null);
   const busy = useRef(false);
   const active = useRef(true);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError, renderSaveErrorText] = useLocalizedTextState<string | null>(null);
   const cloud = Boolean(useCloudInstance());
   const harnessPolicy = useCloudHarnessPolicy();
   const experimental = useQuery({
@@ -172,7 +177,7 @@ export function AgentBasicsDialog({
       else onContinue({ name: agent.name, adapterType: nextAdapter, runnerProvider: nextProvider,
         runner: nextRunner, setupAgentId: agent.id });
     } catch (cause) {
-      if (active.current) setSaveError(cause instanceof Error ? cause.message : "Could not save agent setup.");
+      if (active.current) setSaveError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not save agent setup.", key: "messages.couldNotSaveAgent_1c159892ad" }));
     } finally {
       busy.current = false;
       if (active.current) setSaving(false);
@@ -193,19 +198,15 @@ export function AgentBasicsDialog({
       >
         <div
           className="flex items-center gap-2 px-6 py-5 text-xs text-muted-foreground"
-          aria-label="New agent progress"
+          aria-label={uiT("messages.newAgentProgress_260193aa8a")}
         >
           <span
             className={cn(step === "name" && "font-medium text-foreground")}
-          >
-            1. Name
-          </span>
+          >{uiT("messages.name_6dce9cbb76")}</span>
           <ChevronRight className="size-3" />
           <span
             className={cn(step === "adapter" && "font-medium text-foreground")}
-          >
-            2. Adapter
-          </span>
+          >{uiT("messages.adapter_f692efe7c2")}</span>
         </div>
         <form
           className="flex min-h-0 flex-col"
@@ -220,27 +221,25 @@ export function AgentBasicsDialog({
               <div className="space-y-2">
                 <DialogTitle className="text-3xl font-semibold tracking-tight">
                   {step === "name"
-                    ? "Meet your next agent"
-                    : "Choose an adapter"}
+                    ? uiT("messages.meetYourNextAgent_945b95776e")
+                    : uiT("messages.chooseAnAdapter_ea43ab7d46")}
                 </DialogTitle>
                 <DialogDescription className="text-base">
                   {step === "name"
-                    ? "Start with a name. Make them your own."
-                    : `How should ${name.trim()} work?`}
+                    ? uiT("messages.startWithAName_8d8fc9f233")
+                    : uiT("messages.howShouldWork_aa51cc431e", { value0: name.trim() })}
                 </DialogDescription>
               </div>
             </div>
             {step === "name" ? (
               <div className="space-y-2">
-                <label htmlFor={id} className="text-sm font-medium">
-                  Agent name
-                </label>
+                <label htmlFor={id} className="text-sm font-medium">{uiT("common.agentName")}</label>
                 <Input
                   id={id}
                   autoFocus
                   disabled={saving}
                   maxLength={100}
-                  placeholder="e.g. Darnold"
+                  placeholder={uiT("messages.eGDarnold_4c64e4feed")}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   className="h-12 text-base"
@@ -251,24 +250,20 @@ export function AgentBasicsDialog({
                     variant="link"
                     className="px-0 text-muted-foreground"
                     onClick={onInvite}
-                  >
-                    Invite an external agent
-                  </Button>
+                  >{uiT("messages.inviteAnExternalAgent_0c21d4548b")}</Button>
                 )}
               </div>
             ) : (
               <fieldset className="space-y-4">
-                <legend className="sr-only">Adapter</legend>
+                <legend className="sr-only">{uiT("common.adapter")}</legend>
                 {adaptersView.kind === "loading" || adaptersView.kind === "reconnecting" ? (
-                  <p role="status" className="text-sm text-muted-foreground">
-                    Loading adapters…
-                  </p>
+                  <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingAdapters_89e30959db")}</p>
                 ) : null}
                 {adaptersView.kind === "error" ? (
                   <QueryErrorState
                     size="inline"
                     error={adaptersView.error}
-                    action="load the adapter list"
+                    action={uiT("messages.loadTheAdapterList_f03c862ffd")}
                     onRetry={adaptersView.retry}
                     retrying={adaptersView.isFetching}
                   />
@@ -300,10 +295,10 @@ export function AgentBasicsDialog({
                         >
                           <AdapterMark type={adapter.type} />
                           <span className="text-sm font-medium">
-                            {display.label}
+                            {localizedLabel(display)}
                           </span>
                           {adapter.type === "antigravity_runtime" && !antigravityQualified && (
-                            <span className="text-xs text-muted-foreground">{antigravityCandidate ? "Candidate" : "Not available yet"}</span>
+                            <span className="text-xs text-muted-foreground">{antigravityCandidate ? uiT("messages.candidate_b2452d1eba") : uiT("messages.notAvailableYet_787406ddea")}</span>
                           )}
                           {adapterType === adapter.type && (
                             <Check className="absolute right-2 top-2 size-3.5" />
@@ -316,7 +311,7 @@ export function AgentBasicsDialog({
               </fieldset>
             )}
           </div>
-          {saveError && <p role="alert" className="px-6 pb-4 text-sm text-destructive">{saveError}</p>}
+          {saveError && <p role="alert" className="px-6 pb-4 text-sm text-destructive">{renderSaveErrorText(saveError)}</p>}
           <div className="flex justify-between gap-4 border-t border-border px-6 py-4">
             <Button
               type="button"
@@ -325,19 +320,17 @@ export function AgentBasicsDialog({
               onClick={() => (step === "name" ? onClose() : setStep("name"))}
             >
               {step === "name" ? (
-                "Cancel"
+                uiT("common.cancel")
               ) : (
                 <>
-                  <ArrowLeft className="size-4" />
-                  Back
-                </>
+                  <ArrowLeft className="size-4" />{uiT("common.back")}</>
               )}
             </Button>
             <Button
               type="submit"
               disabled={saving || !name.trim() || (step === "adapter" && !validAdapter)}
             >
-              {saving ? "Saving…" : step === "name" ? "Choose adapter" : "Configure agent"}
+              {saving ? uiT("common.saving_23e392") : step === "name" ? uiT("messages.chooseAdapter_83a3d0a902") : uiT("messages.configureAgent_14c603bd68")}
               <ArrowRight className="size-4" />
             </Button>
           </div>

@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { PopoverTitle, PopoverDescription } from "@/components/ui/popover";
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const SECRET_NAME_RE = /^[a-z][a-z0-9_]*$/;
 
@@ -46,11 +49,12 @@ export function SecretPopoverForm({
   onSelectExisting,
   onRotateExisting,
 }: SecretPopoverFormProps) {
+  const { t: uiT } = useUiTranslation();
   const [name, setName] = useState(initialName);
   const [value, setValue] = useState(initialValue);
   const [reveal, setReveal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [selectedAmbiguousId, setSelectedAmbiguousId] = useState<string | null>(null);
 
@@ -125,7 +129,7 @@ export function SecretPopoverForm({
     try {
       await onSubmit(trimmedName, value);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Failed to create secret");
+      setError.fromSource((submitError instanceof Error ? { value: submitError.message } : { value: "Failed to create secret", key: "messages.failedToCreateSecret_c91d73b6f4" }));
       setSubmitting(false);
     }
   }
@@ -162,22 +166,20 @@ export function SecretPopoverForm({
       <div className="space-y-1">
         <PopoverTitle className="text-sm font-medium">{heading}</PopoverTitle>
         {mode === "store" ? (
-          <PopoverDescription className="text-(length:--text-micro) text-muted-foreground">
-            Moves the typed value into an encrypted organization secret and binds{" "}
-            <span className="font-mono">{initialName || "this variable"}</span> to it.
-          </PopoverDescription>
+          <PopoverDescription className="text-(length:--text-micro) text-muted-foreground">{uiT("messages.movesTheTypedValue_f4cbdedc73")}{" "}
+            <span className="font-mono">{initialName || uiT("messages.thisVariable_7ab1059a5f")}</span>{" "}{uiT("messages.toIt_661b490be7")}</PopoverDescription>
         ) : null}
       </div>
 
       <label className="block space-y-1">
-        <span className="text-(length:--text-micro) font-medium text-muted-foreground">Name</span>
+        <span className="text-(length:--text-micro) font-medium text-muted-foreground">{uiT("common.name")}</span>
         <input
           className={cn(fieldClass, nameError && "border-destructive focus-visible:ring-destructive/40")}
           value={name}
           autoFocus
           spellCheck={false}
           placeholder="secret_name"
-          aria-label="Secret name"
+          aria-label={uiT("messages.secretName_5cdf573b89")}
           aria-invalid={nameError ? true : undefined}
           onChange={(event) => {
             setName(event.target.value);
@@ -274,7 +276,7 @@ export function SecretPopoverForm({
       ) : null}
 
       <label className="block space-y-1">
-        <span className="text-(length:--text-micro) font-medium text-muted-foreground">Value</span>
+        <span className="text-(length:--text-micro) font-medium text-muted-foreground">{uiT("common.value")}</span>
         <div className="relative">
           <input
             className={cn(fieldClass, "pr-8", ANALYTICS_NO_CAPTURE_CLASS, valueError && "border-destructive focus-visible:ring-destructive/40")}
@@ -282,15 +284,15 @@ export function SecretPopoverForm({
             value={value}
             readOnly={mode === "store"}
             spellCheck={false}
-            placeholder={mode === "create" ? "value" : undefined}
-            aria-label="Secret value"
+            placeholder={mode === "create" ? uiT("messages.value_cd42404d52") : undefined}
+            aria-label={uiT("messages.secretValue_6ef47d9880")}
             aria-invalid={valueError ? true : undefined}
             onChange={mode === "create" ? (event) => setValue(event.target.value) : undefined}
           />
           <button
             type="button"
             className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
-            aria-label={reveal ? "Hide value" : "Show value"}
+            aria-label={reveal ? uiT("messages.hideValue_381d9c1845") : uiT("messages.showValue_fad206e22e")}
             onClick={() => setReveal((prev) => !prev)}
           >
             {reveal ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -299,12 +301,10 @@ export function SecretPopoverForm({
         {valueError ? <span className="block text-(length:--text-micro) text-destructive">{valueError}</span> : null}
       </label>
 
-      {error ? <p className="text-(length:--text-micro) text-destructive">{error}</p> : null}
+      {error ? <p className="text-(length:--text-micro) text-destructive">{renderErrorText(error)}</p> : null}
 
       <div className="flex items-center justify-end gap-2 pt-0.5">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>
-          Cancel
-        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>{uiT("common.cancel")}</Button>
         <Button type="button" size="sm" onClick={() => void handleSubmit()} disabled={!canSubmit}>
           {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           {ctaLabel}

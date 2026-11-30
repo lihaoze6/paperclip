@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { nextCronFires, parseCronExpression } from "../lib/cron-fires";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 export type SchedulePreset = "every_minute" | "every_hour" | "every_day" | "weekdays" | "weekly" | "monthly" | "custom";
 
@@ -206,6 +209,7 @@ export function ScheduleEditor({
   /** Extra control placed after the time controls, such as a time zone picker. */
   trailing?: ReactNode;
 }) {
+  const { t: uiT } = useUiTranslation();
   const parsed = useMemo(() => parseCronToPreset(value), [value]);
   const [preset, setPreset] = useState<SchedulePreset>(parsed.preset);
   const [hour, setHour] = useState(parsed.hour);
@@ -254,12 +258,12 @@ export function ScheduleEditor({
     <div className={inline ? "flex flex-wrap items-center gap-2" : "space-y-3"}>
       <Select value={preset} onValueChange={(v) => handlePresetChange(v as SchedulePreset)}>
         <SelectTrigger className={inline ? "w-36" : "w-full"} aria-label="Schedule frequency">
-          <SelectValue placeholder="Choose frequency..." />
+          <SelectValue placeholder={uiT("messages.chooseFrequency_554798442c")} />
         </SelectTrigger>
         <SelectContent>
           {PRESETS.map((p) => (
             <SelectItem key={p.value} value={p.value}>
-              {p.label}
+              {localizedLabel(p)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -283,20 +287,18 @@ export function ScheduleEditor({
               }
             }}
             placeholder="0 10 * * *"
-            aria-label="Cron expression"
+            aria-label={uiT("messages.cronExpression_9e6e7de6b9")}
             aria-invalid={!customValidation.valid}
             className="font-mono text-sm"
           />
-          <p className="text-xs text-muted-foreground">
-            Five fields: minute hour day-of-month month day-of-week
-          </p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.fiveFieldsMinuteHour_7abb912add")}</p>
           <p
             className={customValidation.valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"}
             aria-live="polite"
           >
             {customValidation.message}
             {customValidation.valid && customValidation.nextFires.length > 0
-              ? ` Next: ${customValidation.nextFires.map((fire) => fire.toLocaleString()).join(", ")}.`
+              ? (" " + uiT("messages.next_240dbba93c", { value0: customValidation.nextFires.map((fire) => fire.toLocaleString()).join(", ") }))
               : null}
           </p>
         </div>
@@ -304,7 +306,7 @@ export function ScheduleEditor({
         <div className={inline ? "contents" : "flex flex-wrap items-center gap-2"}>
           {preset !== "every_minute" && preset !== "every_hour" && (
             <>
-              <span className="text-sm text-muted-foreground">at</span>
+              <span className="text-sm text-muted-foreground">{uiT("messages.at_b1d6b91b67")}</span>
               <Select
                 value={hour}
                 onValueChange={(h) => {
@@ -318,7 +320,7 @@ export function ScheduleEditor({
                 <SelectContent>
                   {HOURS.map((h) => (
                     <SelectItem key={h.value} value={h.value}>
-                      {h.label}
+                      {localizedLabel(h)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -337,7 +339,7 @@ export function ScheduleEditor({
                 <SelectContent>
                   {MINUTES.map((m) => (
                     <SelectItem key={m.value} value={m.value}>
-                      {m.label}
+                      {localizedLabel(m)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -347,7 +349,7 @@ export function ScheduleEditor({
 
           {preset === "every_hour" && (
             <>
-              <span className="text-sm text-muted-foreground">at minute</span>
+              <span className="text-sm text-muted-foreground">{uiT("messages.atMinute_5f2ed72dfc")}</span>
               <Select
                 value={minute}
                 onValueChange={(m) => {
@@ -361,7 +363,7 @@ export function ScheduleEditor({
                 <SelectContent>
                   {MINUTES.map((m) => (
                     <SelectItem key={m.value} value={m.value}>
-                      :{m.label}
+                      :{localizedLabel(m)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -371,7 +373,7 @@ export function ScheduleEditor({
 
           {preset === "weekly" && (
             <>
-              <span className="text-sm text-muted-foreground">on</span>
+              <span className="text-sm text-muted-foreground">{uiT("messages.on_b8d31e8527")}</span>
               <div className="flex gap-1">
                 {DAYS_OF_WEEK.map((d) => (
                   <Button
@@ -386,7 +388,7 @@ export function ScheduleEditor({
                       emitChange(preset, hour, minute, d.value, dayOfMonth, customCron);
                     }}
                   >
-                    {d.label}
+                    {localizedLabel(d)}
                   </Button>
                 ))}
               </div>
@@ -395,7 +397,7 @@ export function ScheduleEditor({
 
           {preset === "monthly" && (
             <>
-              <span className="text-sm text-muted-foreground">on day</span>
+              <span className="text-sm text-muted-foreground">{uiT("messages.onDay_ada1fca3e7")}</span>
               <Select
                 value={dayOfMonth}
                 onValueChange={(dom) => {
@@ -409,7 +411,7 @@ export function ScheduleEditor({
                 <SelectContent>
                   {DAYS_OF_MONTH.map((d) => (
                     <SelectItem key={d.value} value={d.value}>
-                      {d.label}
+                      {localizedLabel(d)}
                     </SelectItem>
                   ))}
                 </SelectContent>

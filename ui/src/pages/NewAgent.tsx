@@ -6,8 +6,8 @@ export function NewAgent() {
   const { setBreadcrumbs } = useBreadcrumbs();
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Agents", href: "/agents" },
-      { label: "New agent" },
+      { label: "Agents", labelKey: "common.agents", href: "/agents" },
+      { label: "New agent", labelKey: "common.newAgent" },
     ]);
   }, [setBreadcrumbs]);
   return <NewAgentSetup />;

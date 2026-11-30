@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useId } from "react";
 import { Plus, UserRound } from "lucide-react";
 import {
@@ -18,6 +19,8 @@ import type { AiConnectionPickerProps } from "./AiConnectionPicker";
 import type { AiConnectionSummary } from "./model";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 function ConnectionLabel({ connection, label, wrap = false }: { connection: AiConnectionSummary; label?: string; wrap?: boolean }) {
   return (
@@ -45,6 +48,7 @@ export function AiConnectionSelect({
   model,
   onUseHarnessAuth,
 }: AiConnectionPickerProps & { adapterType: string; model?: string; onUseHarnessAuth?: () => void }) {
+  const { t: uiT } = useWorkturnTranslation();
   const selectId = useId();
   const personal = personalAiDefault(connections, requirement, currentUserId);
   const selected =
@@ -108,9 +112,7 @@ export function AiConnectionSelect({
   };
   return (
     <div className="space-y-2">
-      <label className="text-xs text-muted-foreground" htmlFor={selectId}>
-        Connection
-      </label>
+      <label className="text-xs text-muted-foreground" htmlFor={selectId}>{uiT("common.connection")}</label>
       <Select
         value={
           value?.mode === "responsible_user"
@@ -123,13 +125,13 @@ export function AiConnectionSelect({
         <SelectTrigger id={selectId} aria-label="Connection" title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
           <SelectValue
             placeholder={
-              loading ? "Loading connections…" : "Choose a connection"
+              loading ? uiT("messages.loadingConnections_8aa3f43527") : uiT("messages.chooseAConnection_5d554ff71e")
             }
           >
             {selected
-              ? <ConnectionLabel connection={selected} label={value?.mode === "responsible_user" ? "Responsible user’s default" : undefined} />
+              ? <ConnectionLabel connection={selected} label={value?.mode === "responsible_user" ? uiT("messages.responsibleUserSDefault_0519da8752") : undefined} />
               : value?.mode === "responsible_user"
-                ? "Responsible user’s default"
+                ? uiT("messages.responsibleUserSDefault_0519da8752")
                 : value ? "Unavailable connection" : onUseHarnessAuth ? "Use harness sign-in" : undefined}
           </SelectValue>
         </SelectTrigger>
@@ -157,22 +159,18 @@ export function AiConnectionSelect({
             </SelectItem>
           )}
           <SelectItem value="connect">
-            <span className="flex size-5 shrink-0 items-center justify-center"><Plus className="size-4" /></span>
-            Connect an account…
-          </SelectItem>
+            <span className="flex size-5 shrink-0 items-center justify-center"><Plus className="size-4" /></span>{uiT("messages.connectAnAccount_2205fcc959")}</SelectItem>
         </SelectContent>
       </Select>
       {!readOnly && onReconnect && !loading && !error && (
-        <Button type="button" variant="outline" onClick={onReconnect}>Reconnect account</Button>
+        <Button type="button" variant="outline" onClick={onReconnect}>{uiT("messages.reconnectAccount_8e44ffb1e3")}</Button>
       )}
       {error && (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
-          <Button type="button" variant="outline" onClick={onRetry}>
-            Retry connections
-          </Button>
+          <Button type="button" variant="outline" onClick={onRetry}>{uiT("messages.retryConnections_4048d2fff8")}</Button>
         </div>
       )}
       {value?.mode === "responsible_user" && !personal && !loading && !error ? (
@@ -182,14 +180,9 @@ export function AiConnectionSelect({
           {readOnly ? " Connect an account or choose another connection." : " or choose another connection."}
         </p>
       ) : unavailable ? (
-        <p role="alert" className="text-sm text-destructive">
-          This connection is unavailable. Choose another connection.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{uiT("messages.thisConnectionIsUnavailable_eb56b2cca8")}</p>
       ) : incompatible ? (
-        <p role="alert" className="text-sm text-destructive">
-          This connection does not support the selected harness. Choose a
-          compatible connection.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{uiT("messages.thisConnectionDoesNot_b535ef480c")}</p>
       ) : selected && aiConnectionProblem(selected) ? (
         <p role="alert" className="text-sm text-destructive">
           {aiConnectionProblem(selected)}

@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { healthApi } from "@/api/health";
 import { aiConnectionsApi } from "@/api/ai-connections";
 import { useLocalAiLogin } from "../ai-connections/useLocalAiLogin";
@@ -27,6 +29,8 @@ import { FooterNav } from "../onboarding/FooterNav";
 import { MAKE_ROOM, CARD_ENTER } from "../onboarding/onboarding-motion";
 import { buildFixedClaudeOAuthBinding } from "../environment-variables-editor/model";
 import type { EnvBinding } from "@paperclipai/shared";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 export type ProviderConnection = {
   env: Record<string, EnvBinding>;
@@ -75,6 +79,7 @@ export function AgentProviderConnection({
     onComplete: (result: { connectionId: string; grantId: string; method: "subscription" | "api_key" }) => void;
   };
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const needsHealth = localEnvironment || adapterType === "antigravity_runtime";
   const health = useQuery({ queryKey: queryKeys.health, queryFn: healthApi.get, enabled: needsHealth });
   // Read health through the shared view: a transient failure keeps the saved
@@ -119,7 +124,7 @@ export function AgentProviderConnection({
   const phaseBeforeSubmit = useRef<"ready" | "waiting">("ready");
   const [apiKey, setApiKey] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
   const [storedConnection, setStoredConnection] =
     useState<ProviderConnection | null>(null);
   const provider = adapterType === "antigravity_runtime" ? "Antigravity" : adapterType === "claude_local" ? "Claude" : adapterType === "grok_local" ? "Grok" : "OpenAI";
@@ -241,17 +246,11 @@ export function AgentProviderConnection({
       if (run !== epoch.current) return;
       if (connected) onConnected(connection);
       else
-        setError(
-          "The provider did not respond. Check the connection and try again.",
-        );
+        setError.fromSource({ value: "The provider did not respond. Check the connection and try again.", key: "messages.theProviderDidNot_524f25a65f" });
     } catch (cause) {
       if (run !== epoch.current) return;
       if (managedAccount) setApiKey("");
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Could not connect to the provider.",
-      );
+      setError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not connect to the provider.", key: "messages.couldNotConnectTo_5fd5eb22df" }));
     } finally {
       if (run === epoch.current) setBusy(false);
     }
@@ -287,7 +286,7 @@ export function AgentProviderConnection({
   return (
     <div className="min-w-0 max-w-full">
       <ModelSourceTiles
-        label={advancedConnection ? "Connection type" : "Connect your model provider"}
+        label={advancedConnection ? uiT("common.connectionType") : uiT("messages.connectYourModelProvider_763f7fb688")}
         sources={advancedConnection ? [
           { id: "subscription", label: provider, icon: <AdapterMark type={adapterType} />, credentialMode: "subscription" },
           { id: "api", label: provider, icon: <AdapterMark type={adapterType} />, credentialMode: "api" },
@@ -326,8 +325,8 @@ export function AgentProviderConnection({
       </> : <>
       {!opened && savedKeys.options.length > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">
-          {savedKeys.options.length} saved API{" "}
-          {savedKeys.options.length === 1 ? "key available" : "keys available"}.
+          {savedKeys.options.length}{" "}{uiT("messages.savedApi_b9bbaf3bef")}{" "}
+          {savedKeys.options.length === 1 ? uiT("messages.keyAvailable_39a65ba3f1") : uiT("messages.keysAvailable_2f10610528")}.
         </p>
       )}
       {method === "subscription" &&
@@ -374,14 +373,14 @@ export function AgentProviderConnection({
                 />
                 {!selectedKey && (
                   <OnboardingCardField
-                    label="API key"
+                    label={uiT("common.apiKey")}
                     masked
                     autoFocus
                     value={apiKey}
                     placeholder={
                       storedConnection
-                        ? "Key entered. Retry the connection."
-                        : "Enter API key here"
+                        ? uiT("messages.keyEnteredRetryThe_43912a0d7b")
+                        : uiT("messages.enterApiKeyHere_c80c3ac979")
                     }
                     onChange={(value) => {
                       onDraftChanged?.();
@@ -418,7 +417,7 @@ export function AgentProviderConnection({
                 }}
                 onConnected={(sessionId) => {
                   if (managedAccount) {
-                    if (!sessionId) { setError("The login did not return a saved connection. Try again."); return; }
+                    if (!sessionId) { setError.fromSource({ value: "The login did not return a saved connection. Try again.", key: "messages.theLoginDidNot_35407fca61" }); return; }
                     const run = epoch.current;
                     setLoginPhase("connecting");
                     void aiConnectionsApi.loginResult(companyId, sessionId).then((result) => {
@@ -426,7 +425,7 @@ export function AgentProviderConnection({
                     }).catch(() => {
                       if (run !== epoch.current) return;
                       setLoginPhase("ready");
-                      setError("Could not retrieve the saved connection. Go back and retry.");
+                      setError.fromSource({ value: "Could not retrieve the saved connection. Go back and retry.", key: "messages.couldNotRetrieveThe_f016b92c55" });
                     });
                     return;
                   }
@@ -445,27 +444,25 @@ export function AgentProviderConnection({
             ) : (
               <p className="text-sm text-muted-foreground">
                 {storedLogin.data
-                  ? "Use your saved Claude subscription for this agent."
+                  ? uiT("messages.useYourSavedClaude_bb2c110688")
                   : canLogin
-                    ? "Use the existing provider connection for this environment."
-                    : "This environment does not support browser sign-in. Choose a sign-in environment or connect with an API key."}
+                    ? uiT("messages.useTheExistingProvider_c910c4a898")
+                    : uiT("messages.thisEnvironmentDoesNot_b62e1e2f4b")}
               </p>
             )}
           </div>
         )}
       </motion.div>
       {!managedAccount && method === "subscription" && storedLoginView.kind === "error" && (
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not check your saved Claude subscription. Try again.
-        </p>
+        <p role="alert" className="mt-4 text-sm text-destructive">{uiT("messages.couldNotCheckYour_c8c6c2beb4")}</p>
       )}
       {error && (
         <p role="alert" className="mt-4 text-sm text-destructive">
-          {testError ?? error}
+          {testError ?? renderErrorText(error)}
         </p>
       )}
       {needsHealth && healthView.kind === "error" && (
-        <p role="alert" className="mt-4 text-sm text-destructive">Could not prepare sign-in. Reload this page to try again.</p>
+        <p role="alert" className="mt-4 text-sm text-destructive">{uiT("messages.couldNotPrepareSign_f89460cd30")}</p>
       )}
       <FooterNav
         onBack={() => {

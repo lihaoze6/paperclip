@@ -78,6 +78,11 @@ import {
   type ProviderConnection,
 } from "./AgentProviderConnection";
 import { adapterCuratesModelOrder } from "../../lib/model-utils";
+import { createUuid } from "@/lib/uuid";
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const controlClass = nativeSelectClassName;
 const nativeSetupHarnesses: Record<string, string> = {
@@ -88,6 +93,7 @@ const blocking = (result: AdapterEnvironmentTestResult) =>
   result.checks.some((check) => check.code === ADAPTER_AUTH_MISSING_CHECK_CODE);
 
 export function NewAgentSetup() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -95,9 +101,7 @@ export function NewAgentSetup() {
   const harnessPolicy = useCloudHarnessPolicy();
   if (!selectedCompanyId)
     return (
-      <p className="text-sm text-muted-foreground">
-        Select an organization to create an agent.
-      </p>
+      <p className="text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_28b980d233")}</p>
     );
   if ((!cloud || harnessPolicy.isCloudRunnerProviderAllowed("muse")) && (params.get("adapterType") === "muse" || params.get("runnerProvider") === "muse")) return <ExternalAgentInviteDialog companyId={selectedCompanyId} initialPreset="muse" initialMuseName={params.get("name") ?? ""} onClose={() => navigate("/agents/all")} onBack={() => navigate("/agents/all")} />;
   return (
@@ -134,6 +138,7 @@ function Setup({
   createdAgentId: string | null;
   setupAgentId: string | null;
 }) {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const cache = useQueryClient();
   const { openNewIssue } = useDialogActions();
@@ -198,7 +203,7 @@ function Setup({
   const [repository, setRepository] = useState("");
   const [branch, setBranch] = useState("");
   const [createdInSession, setCreated] = useState<Agent | null>(null);
-  const setupId = useRef(setupAgentId ?? crypto.randomUUID());
+  const setupId = useRef(setupAgentId ?? createUuid());
   if (setupAgentId) setupId.current = setupAgentId;
   const creating = useRef(false);
   const restored = useRef<string | null>(null);
@@ -237,9 +242,9 @@ function Setup({
   const [result, setResult] = useState<AdapterEnvironmentTestResult | null>(
     null,
   );
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
   const [environmentSaving, setEnvironmentSaving] = useState(false);
-  const [environmentSaveError, setEnvironmentSaveError] = useState<string | null>(null);
+  const [environmentSaveError, setEnvironmentSaveError, renderEnvironmentSaveErrorText] = useLocalizedTextState<string | null>(null);
   const generation = useRef(0);
   const qualificationTransition = useRef<{ run: number; companyId: string; environmentId: string | null; runner: AgentRunner } | null>(null);
   const savingRef = useRef(false);
@@ -618,7 +623,7 @@ function Setup({
       setCreated(agent);
       cache.setQueryData(queryKeys.agents.detail(agent.id), agent);
       void cache.invalidateQueries({ queryKey: queryKeys.agents.list(companyId) });
-    }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not create the agent."))
+    }).catch(cause => setError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not create the agent.", key: "messages.couldNotCreateThe_31a0a736b9" })))
       .finally(() => { creating.current = false; });
   }, [name, adapterType, companyId, connectionSettingsReady, creationAttempt, createdAgentId, setupAgentId, savedAgent.isError, created, pendingAntigravity]);
 
@@ -703,7 +708,7 @@ function Setup({
     savingRef.current = true;
     setSaving(true);
     try { await saveDraft(connection, true); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save agent setup."); }
+    catch (cause) { setError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not save agent setup.", key: "messages.couldNotSaveAgent_1c159892ad" })); }
     finally { savingRef.current = false; setSaving(false); }
   }
 
@@ -713,7 +718,7 @@ function Setup({
     setEnvironmentSaving(true);
     setEnvironmentSaveError(null);
     try { await saveDraft(connection, false, undefined, selected); }
-    catch (cause) { setEnvironmentSaveError(cause instanceof Error ? cause.message : "Could not save the environment."); }
+    catch (cause) { setEnvironmentSaveError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not save the environment.", key: "messages.couldNotSaveThe_80c1c44a7b" })); }
     finally { setEnvironmentSaving(false); }
   }
 
@@ -873,11 +878,11 @@ function Setup({
         className="text-sm text-muted-foreground"
       >
         {savedAgent.error
-          ? "Could not load the created agent. Return to Agents to view it."
-          : "Loading your agent…"}
+          ? uiT("messages.couldNotLoadThe_07abe0b11e")
+          : uiT("messages.loadingYourAgent_48046357d4")}
       </p>
     );
-  if (resumeSavedChoice) return <p role="status" className="text-sm text-muted-foreground">Loading your agent setup…</p>;
+  if (resumeSavedChoice) return <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingYourAgentSetup_0fddbaffa5")}</p>;
   if (choosingAdapter || !name || !adapterType || (created?.metadata?.setupAdapterPending === true && !unreleasedAntigravity))
     return (
       <AgentBasicsDialog
@@ -901,8 +906,8 @@ function Setup({
     <Button onClick={() => setChoosingAdapter(true)}>Change adapter</Button>
   </div>;
   if (!created && connectionSettingsReady && !pendingAntigravity) return <div className="space-y-4">
-    <p role={error ? "alert" : "status"}>{error ?? "Creating your agent…"}</p>
-    {error && <Button onClick={() => setCreationAttempt(value => value + 1)}>Retry</Button>}
+    <p role={error ? "alert" : "status"}>{renderErrorText(error) ?? uiT("messages.creatingYourAgent_f9cb256797")}</p>
+    {error && <Button onClick={() => setCreationAttempt(value => value + 1)}>{uiT("common.retry")}</Button>}
   </div>;
   const steps = [
     ...(connectionAdapter ? ["connect" as const] : []),
@@ -961,13 +966,13 @@ function Setup({
             <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <AdapterMark type={brandType} />
-              <span>{getAdapterDisplay(brandType).label}</span>
+              <span>{localizedLabel(getAdapterDisplay(brandType))}</span>
               {isRunner && !isDot && (
                 <span>
                   ·{" "}
                   {runnerProvider === "codex"
-                    ? "Native app server runner"
-                    : "Paperclip Runner"}
+                    ? uiT("messages.nativeAppServerRunner_6254c5e603")
+                    : uiT("messages.paperclipRunner_aacfc564be")}
                 </span>
               )}
             </div>
@@ -978,7 +983,7 @@ function Setup({
             {environmentError}
           </p>
         )}
-        {preparingComputer && <p role="status" className="text-sm text-muted-foreground">Preparing your agent computer…</p>}
+        {preparingComputer && <p role="status" className="text-sm text-muted-foreground">{uiT("messages.preparingYourAgentComputer_9d62a64ecf")}</p>}
         {created?.lifecycleError && <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">{created.lifecycleError}</p>
           <Button disabled={busy} onClick={() => {
@@ -987,42 +992,35 @@ function Setup({
               await cache.cancelQueries({ queryKey: queryKeys.agents.detail(agent.id) });
               setCreated(agent);
               cache.setQueryData(queryKeys.agents.detail(agent.id), agent);
-            }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not retry computer preparation."))
+            }).catch(cause => setError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not retry computer preparation.", key: "messages.couldNotRetryComputer_85c419e2ec" })))
               .finally(() => setEnvironmentSaving(false));
-          }}>Retry preparation</Button>
+          }}>{uiT("messages.retryPreparation_e42e093a3e")}</Button>
         </div>}
         {setupError && (
           <QueryErrorState
             size="inline"
             error={setupError}
-            action="load agent setup data"
+            action={uiT("messages.loadAgentSetupData_d270d2db21")}
             onRetry={setupRetry}
           />
         )}
         {pendingAntigravity && configurationAvailable && (
           <div className="space-y-2">
-            <p role="status" className="text-sm text-muted-foreground">
-              Google Antigravity is not available yet. You can connect your Google account and review settings. This agent cannot finish setup or run tasks yet. Model and connection settings are not saved to this agent yet.
-            </p>
-            {created && <Button variant="link" className="px-0" onClick={() => setChoosingAdapter(true)}>Change adapter</Button>}
+            <p role="status" className="text-sm text-muted-foreground">{uiT("messages.googleAntigravityIsNot_0c6af11d95")}</p>
+            {created && <Button variant="link" className="px-0" onClick={() => setChoosingAdapter(true)}>{uiT("messages.changeAdapter_0d84fc0029")}</Button>}
           </div>
         )}
-        {antigravityCandidate && <p role="status" className="text-sm text-muted-foreground">Google Antigravity candidate is enabled for testing on this instance.</p>}
+        {antigravityCandidate && <p role="status" className="text-sm text-muted-foreground">{uiT("messages.googleAntigravityCandidateIs_0e5ede9998")}</p>}
         {adapterInventory.data && !configurationAvailable && (
-          <p role="alert" className="text-sm text-destructive">
-            This adapter is unavailable. Choose an enabled adapter.
-          </p>
+          <p role="alert" className="text-sm text-destructive">{uiT("messages.thisAdapterIsUnavailable_36fcb6b4de")}</p>
         )}
         {!nativeCursorCloud && (managedOnly || forced.forced) &&
           !envs.isPending &&
           !environmentId && (
-            <p role="alert" className="text-sm text-destructive">
-              No managed environment is available. Configure an environment
-              before continuing.
-            </p>
+            <p role="alert" className="text-sm text-destructive">{uiT("messages.noManagedEnvironmentIs_3dcfbcb90a")}</p>
           )}
         <div className="flex flex-col gap-8 md:flex-row">
-          <nav aria-label="Agent setup steps" className="shrink-0 md:w-44">
+          <nav aria-label={uiT("messages.agentSetupSteps_1f28c3a913")} className="shrink-0 md:w-44">
             <ol className="flex flex-wrap gap-2 md:flex-col">
               {steps.map((step, index) => (
                 <li key={step}>
@@ -1063,7 +1061,7 @@ function Setup({
                   <OnboardingCard className="mx-auto">
                     <div className="mb-8">
                       <OnboardingHeading
-                        title="Connect a model"
+                        title={uiT("messages.connectAModel_87bdaaf8ac")}
                         center
                       />
                     </div>
@@ -1126,9 +1124,9 @@ function Setup({
                           setConnection(next);
                           setRuntimeAiBinding(undefined);
                           setScreen("runtime");
-                        }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not save agent setup."));
+                        }).catch(cause => setError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "Could not save agent setup.", key: "messages.couldNotSaveAgent_1c159892ad" })));
                       }}
-                    /></fieldset> : <p role="status" className="text-sm text-muted-foreground">Loading connection settings…</p>}
+                    /></fieldset> : <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingConnectionSettings_4613b00ad0")}</p>}
                   </OnboardingCard>
                 ) : screen === "saved" && created ? (
                   <div className="space-y-6">
@@ -1136,30 +1134,30 @@ function Setup({
                       <h2 className="flex items-center gap-3 text-lg font-semibold">
                         <Check className="size-5" />
                         {created.status === "pending_approval"
-                          ? "Agent submitted for approval"
-                          : isDot ? "Your Dot agent has been created"
-                            : finishingSetup ? "Finishing agent setup" : runtimeReady ? "Your agent is ready" : "Your agent is paused"}
+                          ? uiT("messages.agentSubmittedForApproval_9357fe1665")
+                          : isDot ? uiT("messages.yourDotAgentHas_2b64e542da")
+                            : finishingSetup ? uiT("messages.finishingAgentSetup_4c48019a5e") : runtimeReady ? uiT("messages.yourAgentIsReady_bf213d4f14") : uiT("messages.yourAgentIsPaused_418f91068a")}
                       </h2>
                       <dl className="grid grid-cols-2 gap-4 text-sm">
-                        <dt className="text-muted-foreground">Adapter</dt>
-                        <dd>{getAdapterDisplay(isDot ? "openai_dot" : adapterType).label}</dd>
+                        <dt className="text-muted-foreground">{uiT("common.adapter")}</dt>
+                        <dd>{localizedLabel(getAdapterDisplay(isDot ? "openai_dot" : adapterType))}</dd>
                         {showModel && (
                           <>
-                            <dt className="text-muted-foreground">Model</dt>
+                            <dt className="text-muted-foreground">{uiT("common.model")}</dt>
                             <dd className="break-all">
                               {String(confirmationModel)}
                             </dd>
                           </>
                         )}
-                        <dt className="text-muted-foreground">Environment</dt>
+                        <dt className="text-muted-foreground">{uiT("common.environment")}</dt>
                         <dd>{environmentLabel}</dd>
                       </dl>
                       <p className="text-sm text-muted-foreground">
                         {created.status === "pending_approval"
-                          ? "An organization administrator must approve this agent before it can work."
-                          : isDot ? "Pair your Dot and test event delivery in configuration before assigning work."
-                            : finishingSetup ? "Paperclip is preparing and verifying your agent. You can assign a task when it is ready."
-                              : runtimeReady ? "Assign a task when you’re ready for this agent to work." : "Review the agent’s status in configuration before assigning work."}
+                          ? uiT("messages.anOrganizationAdministratorMust_77d7c0fff4")
+                          : isDot ? uiT("messages.pairYourDotAnd_8909236066")
+                            : finishingSetup ? uiT("messages.paperclipIsPreparingAnd_acea527b15")
+                              : runtimeReady ? uiT("messages.assignATaskWhen_adbf2c5769") : uiT("messages.reviewTheAgentS_c07db7aa30")}
                       </p>
                     </div>
                     <div className="flex flex-wrap justify-between gap-3">
@@ -1168,7 +1166,7 @@ function Setup({
                         onClick={() => navigate(isDot ? "/agents/all" : `${agentUrl(created)}/runtime`)}
                       >
                         <Settings2 className="size-4" />
-                        {isDot ? "Back to Agents" : "Edit configuration"}
+                        {isDot ? uiT("messages.backToAgents_28a2018a40") : uiT("messages.editConfiguration_3076810095")}
                       </Button>
                       <Button
                         disabled={created.status === "pending_approval" || (!isDot && !runtimeReady)}
@@ -1177,7 +1175,7 @@ function Setup({
                           : void assignFirstTask()
                         }
                       >
-                        {isDot ? "Pair Dot" : `Assign ${created.name} a Task`}
+                        {isDot ? uiT("messages.pairDot_af8427964b") : uiT("messages.assignATask_d665d838a5", { value0: created.name })}
                         <ArrowRight className="size-4" />
                       </Button>
                     </div>
@@ -1190,14 +1188,12 @@ function Setup({
                       void finish();
                     }}
                   >
-                    <h2 className="text-xl font-semibold">
-                      Configure your agent
-                    </h2>
+                    <h2 className="text-xl font-semibold">{uiT("messages.configureYourAgent_be9ca645b7")}</h2>
                     <fieldset disabled={busy} className="space-y-8">
                       <section className="space-y-5">
                         {isDot && <>
-                          <p className="text-sm text-muted-foreground">Create this agent, then copy its pairing prompt to your Dot.</p>
-                          <ToggleField label="Allow externally billed provider" hint="Dot does not report token usage or cost. Paperclip cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
+                          <p className="text-sm text-muted-foreground">{uiT("messages.createThisAgentThen_c21f9a6d81")}</p>
+                          <ToggleField label={uiT("common.allowExternallyBilledProvider")} hint="Dot does not report token usage or cost. Workturn cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
                             checked={allowUnmeteredProvider} onChange={value => { setAllowUnmeteredProvider(value); resetTest(); }} />
                         </>}
                         {!connectionAdapter && aiProviderForAdapter(brandType) && (
@@ -1207,7 +1203,7 @@ function Setup({
                               if (accountCatalogAvailable && hashKey([aiBinding ?? null]) === hashKey([binding ?? null])) void refreshAccountModels();
                             }} />
                         )}
-                        {(connectionModels ? connectionModels.error : models.error) && <p role="alert" className="text-sm text-destructive">Could not load models. Retry or enter a model ID manually.</p>}
+                        {(connectionModels ? connectionModels.error : models.error) && <p role="alert" className="text-sm text-destructive">{uiT("messages.couldNotLoadModels_c8cad4cf31")}</p>}
                         {((showModel && !usingKimiApi) ||
                           efforts.length > 0) && (
                           <div className="grid items-start gap-5 sm:grid-cols-2">
@@ -1251,18 +1247,18 @@ function Setup({
                               />
                             )}
                             {efforts.length > 0 && (
-                              <Field label="Thinking effort">
-                                {brandType === "codex_local" ? <SelectPopover aria-label="Thinking effort" value={effort}
+                              <Field label={uiT("common.thinkingEffort")}>
+                                {brandType === "codex_local" ? <SelectPopover aria-label={uiT("common.thinkingEffort")} value={effort}
                                   onValueChange={value => { setEffort(value); resetTest(); }}
                                   options={[{ value: "", label: "Auto" }, ...efforts.map(value => ({ value, label: value }))]} /> : <NativeSelect
-                                  aria-label="Thinking effort"
+                                  aria-label={uiT("common.thinkingEffort")}
                                   value={effort}
                                   onChange={(event) => {
                                     setEffort(event.target.value);
                                     resetTest();
                                   }}
                                 >
-                                  <option value="">Auto</option>
+                                  <option value="">{uiT("common.auto")}</option>
                                   {efforts.map((value) => (
                                     <option key={value} value={value}>
                                       {value}
@@ -1281,9 +1277,9 @@ function Setup({
                         {hasCredentialField && !aiBinding && (
                           <div className="grid gap-5 sm:grid-cols-2">
                             {chooseProvider && (
-                              <Field label="API key provider">
+                              <Field label={uiT("messages.apiKeyProvider_d8551dcfa9")}>
                                 <select
-                                  aria-label="API key provider"
+                                  aria-label={uiT("messages.apiKeyProvider_d8551dcfa9")}
                                   className={controlClass}
                                   value={provider}
                                   onChange={(event) => {
@@ -1334,13 +1330,13 @@ function Setup({
                                     }}
                                     placeholder={
                                       selectedBinding
-                                        ? "Using saved key"
+                                        ? uiT("messages.usingSavedKey_57220904ac")
                                         : (isKimi || [
                                               "cursor_cloud",
                                               "hermes_gateway",
                                             ].includes(adapterType))
-                                          ? "Required"
-                                          : "Optional if already configured"
+                                          ? uiT("common.required")
+                                          : uiT("messages.optionalIfAlreadyConfigured_74f784d771")
                                     }
                                   />
                                   {adapterType === "cursor_cloud" && (
@@ -1349,9 +1345,7 @@ function Setup({
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="shrink-0 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                                    >
-                                      get api key
-                                    </a>
+                                    >{uiT("messages.getApiKey_b2384483ca")}</a>
                                   )}
                                 </div>
                               </Field>
@@ -1362,7 +1356,7 @@ function Setup({
                                   chooseProvider ? "sm:col-span-2" : undefined
                                 }
                               >
-                                <Field label="Or use an organization secret">
+                                <Field label={uiT("messages.orUseAnOrganization_961df787a0")}>
                                   <SecretPicker
                                     secretId={
                                       selectedBinding &&
@@ -1386,18 +1380,15 @@ function Setup({
                                 </Field>
                               </div>
                             )}
-                            <p className="text-xs text-muted-foreground sm:col-span-2">
-                              New keys are saved as organization secrets when
-                              you finish setup.
-                              {isKimi && " Use a Kimi Code API key for this runner."}
-                              {multiProvider && ` Use a ${provider}/model ID.`}
+                            <p className="text-xs text-muted-foreground sm:col-span-2">{uiT("messages.newKeysAreSaved_ff961302d9")}{isKimi && (" " + uiT("messages.useAKimiCode_83327238ea"))}
+                              {multiProvider && (" " + uiT("messages.useAModelId_02defd23a3", { value0: provider }))}
                             </p>
                           </div>
                         )}
                         {adapterType === "hermes_gateway" && (
-                          <Field label="Hermes API base URL">
+                          <Field label={uiT("messages.hermesApiBaseUrl_ccec8cd458")}>
                             <Input
-                              aria-label="Hermes API base URL"
+                              aria-label={uiT("messages.hermesApiBaseUrl_ccec8cd458")}
                               value={gatewayUrl}
                               onChange={(event) => {
                                 setGatewayUrl(event.target.value);
@@ -1409,20 +1400,20 @@ function Setup({
                         )}
                         {usingKimiApi && (
                           <div className="grid gap-5 sm:grid-cols-2">
-                            <Field label="Kimi API model name">
+                            <Field label={uiT("messages.kimiApiModelName_d880c2be9c")}>
                               <Input
-                                aria-label="Kimi API model name"
+                                aria-label={uiT("messages.kimiApiModelName_d880c2be9c")}
                                 value={kimiModel}
                                 onChange={(event) => {
                                   setKimiModel(event.target.value);
                                   resetTest();
                                 }}
-                                placeholder="kimi-for-coding"
+                                placeholder={uiT("messages.kimiForCoding_a856fb3d08")}
                               />
                             </Field>
-                            <Field label="Kimi API protocol">
+                            <Field label={uiT("messages.kimiApiProtocol_2fd46541e5")}>
                               <select
-                                aria-label="Kimi API protocol"
+                                aria-label={uiT("messages.kimiApiProtocol_2fd46541e5")}
                                 className={controlClass}
                                 value={kimiProtocol}
                                 onChange={(event) => {
@@ -1438,28 +1429,28 @@ function Setup({
                               </select>
                             </Field>
                             <Field
-                              label="Kimi API base URL"
+                              label={uiT("messages.kimiApiBaseUrl_b46e77c4df")}
                               hint="Optional override for your provider endpoint."
                             >
                               <Input
-                                aria-label="Kimi API base URL"
+                                aria-label={uiT("messages.kimiApiBaseUrl_b46e77c4df")}
                                 value={kimiBaseUrl}
                                 onChange={(event) => {
                                   setKimiBaseUrl(event.target.value);
                                   resetTest();
                                 }}
-                                placeholder="Provider default"
+                                placeholder={uiT("messages.providerDefault_352a25678f")}
                               />
                             </Field>
                           </div>
                         )}
                         {adapterType === "cursor_cloud" && (
                           <>
-                          {nativeCursorCloud && <p className="text-sm text-muted-foreground">Experimental. Cursor hosts this agent’s execution environment. A Paperclip computer is not required. Cursor manages cloud command permissions; the effective model is not acknowledged.</p>}
+                          {nativeCursorCloud && <p className="text-sm text-muted-foreground">{uiT("messages.experimentalCursorHostsThis_4c3a3833e5")}</p>}
                           <div className="grid gap-5 sm:grid-cols-2">
-                            <Field label="GitHub repository">
+                            <Field label={uiT("messages.githubRepository_505554929d")}>
                               <Input
-                                aria-label="GitHub repository"
+                                aria-label={uiT("messages.githubRepository_505554929d")}
                                 value={repository}
                                 onChange={(event) => {
                                   setRepository(event.target.value);
@@ -1468,10 +1459,10 @@ function Setup({
                                 placeholder="https://github.com/your-org/repo"
                               />
                             </Field>
-                            <Field label="Branch">
+                            <Field label={uiT("common.branch")}>
                               <Input
-                                aria-label="Branch"
-                                placeholder="Repository default"
+                                aria-label={uiT("common.branch")}
+                                placeholder={uiT("messages.repositoryDefault_e88cba3b99")}
                                 value={branch}
                                 onChange={(event) => {
                                   setBranch(event.target.value);
@@ -1485,9 +1476,9 @@ function Setup({
                       </section>
                       {adapterType !== "hermes_gateway" && adapterType !== "cursor_cloud" && (
                         <section className="space-y-5">
-                          <h3 className="text-sm font-semibold">Environment</h3>
+                          <h3 className="text-sm font-semibold">{uiT("common.environment")}</h3>
                           <select
-                            aria-label="Environment"
+                            aria-label={uiT("common.environment")}
                             className={controlClass}
                             value={environmentOverride}
                             disabled={forced.forced}
@@ -1495,8 +1486,7 @@ function Setup({
                               void changeEnvironment(event.target.value);
                             }}
                           >
-                            <option value="">
-                              Default: {environmentLabel}
+                            <option value="">{uiT("messages.default_d1f6d9e71b")}{" "}{environmentLabel}
                             </option>
                             {(envs.data ?? [])
                               .filter((env) => env.status === "active" && (!managedOnly || env.driver !== "local"))
@@ -1520,14 +1510,14 @@ function Setup({
                     />
                     {error && testState !== "fail" && (
                       <p role="alert" className="text-sm text-destructive">
-                        {error}
+                        {renderErrorText(error)}
                       </p>
                     )}
-                    {environmentSaveError && <p role="alert" className="text-sm text-destructive">{environmentSaveError}</p>}
-                    {environmentSaveError && !environmentSelectionSaved && <Button disabled={busy} onClick={() => void changeEnvironment()}>Retry saving environment</Button>}
+                    {environmentSaveError && <p role="alert" className="text-sm text-destructive">{renderEnvironmentSaveErrorText(environmentSaveError)}</p>}
+                    {environmentSaveError && !environmentSelectionSaved && <Button disabled={busy} onClick={() => void changeEnvironment()}>{uiT("messages.retrySavingEnvironment_971a3b0fcf")}</Button>}
                     <div className="flex justify-between border-t border-border py-5">
                       <div className="flex items-center gap-3">
-                        <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveAndExit()}>{pendingAntigravity ? "Back to agents" : "Save & exit"}</Button>
+                        <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveAndExit()}>{pendingAntigravity ? uiT("messages.backToAgents_7da2164b26") : uiT("common.saveExit")}</Button>
                       {connectionAdapter ? (
                         <Button
                           type="button"
@@ -1535,9 +1525,7 @@ function Setup({
                           disabled={busy}
                           onClick={editConnection}
                         >
-                          <ArrowLeft className="size-4" />
-                          Connection
-                        </Button>
+                          <ArrowLeft className="size-4" />{uiT("common.connection")}</Button>
                       ) : (
                         null
                       )}
@@ -1546,9 +1534,7 @@ function Setup({
                         type="button"
                         disabled={!ready || busy}
                         onClick={() => setScreen("connect")}
-                      >
-                        Connect model
-                        <ArrowRight className="size-4" />
+                      >{uiT("messages.connectModel_855d6df28d")}<ArrowRight className="size-4" />
                       </Button> : <Button
                         type="submit"
                         disabled={
@@ -1559,7 +1545,7 @@ function Setup({
                           Boolean(connectionAdapter && !connection)
                         }
                       >
-                        {saving ? "Saving…" : "Finish setup"}
+                        {saving ? uiT("common.saving_23e392") : uiT("messages.finishSetup_bc01ae77f3")}
                         <Check className="size-4" />
                       </Button>}
                     </div>

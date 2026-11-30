@@ -38,6 +38,7 @@ import { useResolvedViewerId } from "@/hooks/useResolvedViewerId";
 import { useCompany } from "@/context/CompanyContext";
 import { Link, useNavigate, useParams } from "@/lib/router";
 import { queryKeys } from "@/lib/queryKeys";
+import { useTranslation } from "@/i18n";
 import {
   RESPONSIBILITY_PAGE_DEFAULT_VIEW,
   RESPONSIBILITY_PAGE_VIEW_OPTIONS,
@@ -95,6 +96,7 @@ function useResponsibilityPage(responsibility: ResponsibilityDetailData, company
 }
 
 function ResponsibilityView({ responsibility, companyId }: { responsibility: ResponsibilityDetailData; companyId: string }) {
+  const { t } = useTranslation();
   const page = useResponsibilityPage(responsibility, companyId);
   const { update, remove, unlink, relink, removed, navigate } = page;
   const [newTask, setNewTask] = useState<NewTaskLaunch | null>(null);
@@ -147,9 +149,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       {removed ? (
         <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>Removed “{removed.label}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.</span>
-          <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>
-            Undo
-          </Button>
+          <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>{t("messages.undo_a8283ade31")}</Button>
         </div>
       ) : null}
       {unlink.error ? (
@@ -186,9 +186,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <div className="flex flex-col gap-3">
         {visiting ? (
           <div className="mx-auto flex w-full max-w-5xl justify-end">
-            <Button variant="ghost" onClick={leave} data-responsibility-back="">
-              Back
-            </Button>
+            <Button variant="ghost" onClick={leave} data-responsibility-back="">{t("messages.back_76900f1bfd")}</Button>
           </div>
         ) : null}
         {view === "scorecard" ? (
@@ -220,21 +218,20 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {responsibility.title}?</AlertDialogTitle>
+            <AlertDialogTitle>{t("messages.deleteTitle_cd120bf945", { title: responsibility.title })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it
-              stay. To stop owning it but keep its history, let it go instead.
+              {t("messages.thisRemovesTheResponsibilityItsBarAndItsNumberTheProjectsTasksAndRoutinesFiledUnderItStayToStopOwningItButKeepItsHistoryLetItGoInstead_fc399d1436")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t delete it. {describeError(remove.error).body}
+              {t("messages.couldnTDeleteItError_dbfd735739", { error: describeError(remove.error).body })}
             </p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{t("messages.keepIt_fdce5da2ce")}</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              {remove.isPending ? "Deleting…" : "Delete responsibility"}
+              {remove.isPending ? t("messages.deleting_43b5894c3e") : t("messages.deleteResponsibility_6438ca256b")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -245,6 +242,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
 
 /** One responsibility: loads it and hands it to the page layout. */
 export function ResponsibilityDetail() {
+  const { t } = useTranslation();
   const { responsibilityId } = useParams<{ responsibilityId: string }>();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
@@ -273,10 +271,10 @@ export function ResponsibilityDetail() {
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-          <h1 className="text-xl font-semibold text-foreground">This responsibility is not available</h1>
-          <p className="text-sm text-muted-foreground">It may have been deleted, or it belongs to someone else.</p>
+          <h1 className="text-xl font-semibold text-foreground">{t("messages.thisResponsibilityIsNotAvailable_a9b71dc7ea")}</h1>
+          <p className="text-sm text-muted-foreground">{t("messages.itMayHaveBeenDeletedOrItBelongsToSomeoneElse_10699e5aba")}</p>
           <Button asChild variant="outline">
-            <Link to="/responsibilities">Back to the dashboard</Link>
+            <Link to="/responsibilities">{t("messages.backToTheDashboard_898d877022")}</Link>
           </Button>
         </div>
       }
@@ -286,9 +284,9 @@ export function ResponsibilityDetail() {
           <ResponsibilityView responsibility={responsibility} companyId={selectedCompanyId} />
         ) : (
           <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-            <h1 className="text-xl font-semibold text-foreground">This responsibility belongs to another organization</h1>
+            <h1 className="text-xl font-semibold text-foreground">{t("messages.thisResponsibilityBelongsToAnotherOrganization_d61b4d9950")}</h1>
             <Button asChild variant="outline">
-              <Link to="/responsibilities">Back to the dashboard</Link>
+              <Link to="/responsibilities">{t("messages.backToTheDashboard_898d877022")}</Link>
             </Button>
           </div>
         )

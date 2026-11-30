@@ -59,7 +59,7 @@ export function useRetryNowMutation(
     },
     onError: (error) => {
       pushToast({
-        title: "Couldn't retry now",
+        title: "Couldn't retry now", titleKey: "messages.couldnTRetryNow_7452a71d0f",
         body: readErrorMessage(error),
         tone: "error",
       });

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { isPatchFile } from "@/lib/patch";
 import { PatchLines } from "@/components/PatchLines";
 import { useState, type ReactNode } from "react";
@@ -140,6 +141,7 @@ interface DiffProps {
   filesChanged?: number | null;
 }
 function Diff({ additions, deletions, filesChanged }: DiffProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="flex flex-wrap gap-2 font-mono text-xs">
       {additions != null && (
@@ -154,7 +156,7 @@ function Diff({ additions, deletions, filesChanged }: DiffProps) {
       )}
       {filesChanged != null && (
         <span className="text-muted-foreground">
-          {filesChanged} {filesChanged === 1 ? "file" : "files"}
+          {filesChanged} {filesChanged === 1 ? uiT("messages.file_3b9c358f36") : uiT("messages.files_3d7db37d08")}
         </span>
       )}
     </div>
@@ -188,6 +190,7 @@ const stateLabel = {
 };
 
 export function PullRequestCard(props: PullRequestCardProps) {
+  const { t: uiT } = useUiTranslation();
   const {
     number,
     repository,
@@ -216,7 +219,7 @@ export function PullRequestCard(props: PullRequestCardProps) {
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <GitPullRequest className="size-4" /> Pull request{" "}
+            <GitPullRequest className="size-4" />{" "}{uiT("messages.pullRequest_f3dba6629c")}{" "}
             {number != null && <span className="font-mono">#{number}</span>}
           </span>
           <Badge
@@ -260,14 +263,13 @@ export function PullRequestCard(props: PullRequestCardProps) {
           <p className="text-xs leading-relaxed">{reviewSummary}</p>
         )}
         {evidenceSource && (
-          <p className="text-xs text-muted-foreground">
-            Source: {evidenceSource}
+          <p className="text-xs text-muted-foreground">{uiT("messages.source_c707ee4ecc")}{" "}{evidenceSource}
           </p>
         )}
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={url}>Open pull request</SourceLink>}
+        action={<SourceLink url={url}>{uiT("messages.openPullRequest_439996522e")}</SourceLink>}
       />
     </Card>
   );
@@ -280,11 +282,12 @@ export interface CommitCardProps extends ArtifactIdentity, DiffProps {
   url: string;
 }
 export function CommitCard(props: CommitCardProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Card>
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <GitCommitHorizontal className="size-4" /> Commit{" "}
+          <GitCommitHorizontal className="size-4" />{" "}{uiT("common.commit")}{" "}
           <code title={props.sha}>{props.sha.slice(0, 8)}</code>
         </span>
         <Identity {...props} />
@@ -301,13 +304,14 @@ export function CommitCard(props: CommitCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>View commit</SourceLink>}
+        action={<SourceLink url={props.url}>{uiT("messages.viewCommit_83b2eddb41")}</SourceLink>}
       />
     </Card>
   );
 }
 
 function Markdown({ body, preview = false }: { body: string; preview?: boolean }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className={cn("flex flex-col gap-3 text-sm leading-relaxed", ANALYTICS_MASK_CLASS)}>
       <ReactMarkdown
@@ -353,7 +357,7 @@ function Markdown({ body, preview = false }: { body: string; preview?: boolean }
                 rel="noreferrer"
                 className="underline underline-offset-4"
               >
-                {alt || "Open image"}
+                {alt || uiT("messages.openImage_1b5fe59610")}
               </a>
             ) : (
               <span>{alt}</span>
@@ -387,6 +391,7 @@ export interface DocumentCardProps extends ArtifactIdentity {
   actions?: ReactNode;
 }
 export function DocumentCard(props: DocumentCardProps) {
+  const { t: uiT } = useUiTranslation();
   const patch = props.patch ?? isPatchFile(props.filename);
   const content = (body: string, preview = false) => patch
     ? <pre className={cn(ANALYTICS_MASK_CLASS, preview
@@ -405,8 +410,8 @@ export function DocumentCard(props: DocumentCardProps) {
       )}
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <FileText className="size-4" /> {patch ? "Patch" : "Markdown"}
-          {props.revision != null && ` · revision ${props.revision}`}
+          <FileText className="size-4" /> {patch ? uiT("messages.patch_7e345470de") : "Markdown"}
+          {props.revision != null && (" " + uiT("messages.revision_59d21c250e", { value0: props.revision }))}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -425,13 +430,13 @@ export function DocumentCard(props: DocumentCardProps) {
                 aria-expanded={props.expanded}
                 onClick={props.onOpen}
               >
-                {props.expanded ? "Close document" : "Read document"}
+                {props.expanded ? uiT("messages.closeDocument_9e0dfdc1e5") : uiT("messages.readDocument_a6be85ca28")}
               </Button>
             ) : (
               <Viewer
                 title={props.title}
                 description={props.filename}
-                action="Read document"
+                action={uiT("messages.readDocument_a6be85ca28")}
               >
                 {content(props.body)}
               </Viewer>
@@ -452,6 +457,7 @@ export interface DataCardProps extends ArtifactIdentity {
   actions?: ReactNode;
 }
 function DataTable({ columns, rows }: Pick<DataCardProps, "columns" | "rows">) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="overflow-x-auto">
       <table className={cn("w-full text-left text-xs", ANALYTICS_MASK_CLASS)}>
@@ -480,12 +486,13 @@ function DataTable({ columns, rows }: Pick<DataCardProps, "columns" | "rows">) {
         </tbody>
       </table>
       {rows.length === 0 && (
-        <p className="p-4 text-xs text-muted-foreground">No rows</p>
+        <p className="p-4 text-xs text-muted-foreground">{uiT("messages.noRows_1a715b4b93")}</p>
       )}
     </div>
   );
 }
 export function DataCard(props: DataCardProps) {
+  const { t: uiT } = useUiTranslation();
   const csv = [props.columns, ...props.rows]
     .map((row) =>
       row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
@@ -498,10 +505,10 @@ export function DataCard(props: DataCardProps) {
       </div>
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Table2 className="size-4" /> CSV · {props.truncated ? "First " : ""}
-          {props.rows.length} {props.rows.length === 1 ? "row" : "rows"} ·{" "}
+          <Table2 className="size-4" />{" "}{uiT("messages.csv_81887af63a")}{" "}{props.truncated ? (uiT("messages.first_a151ceb171") + " ") : ""}
+          {props.rows.length} {props.rows.length === 1 ? uiT("messages.row_634768dae1") : uiT("messages.rows_bc51e9e65d")} ·{" "}
           {props.columns.length}{" "}
-          {props.columns.length === 1 ? "column" : "columns"}
+          {props.columns.length === 1 ? uiT("messages.column_881d5fb600") : uiT("messages.columns_0e624a1a13")}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -516,7 +523,7 @@ export function DataCard(props: DataCardProps) {
             <Viewer
               title={props.title}
               description={props.filename}
-              action="View data"
+              action={uiT("misc.viewData")}
             >
               <DataTable {...props} />
               <Button asChild variant="outline" size="sm" className="w-fit">
@@ -526,9 +533,7 @@ export function DataCard(props: DataCardProps) {
                     artifactUrl(props.downloadUrl) ||
                     `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`
                   }
-                >
-                  Download CSV
-                </a>
+                >{uiT("messages.downloadCsv_a4023b8902")}</a>
               </Button>
             </Viewer>
           </div>
@@ -539,6 +544,7 @@ export function DataCard(props: DataCardProps) {
 }
 
 function ImageContent({ src, alt }: { src: string; alt: string }) {
+  const { t: uiT } = useUiTranslation();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return src && failedUrl !== src ? (
     <img
@@ -551,7 +557,7 @@ function ImageContent({ src, alt }: { src: string; alt: string }) {
   ) : (
     <div className="flex aspect-video flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageIcon className="size-8" />
-      <span className="text-xs">No preview available</span>
+      <span className="text-xs">{uiT("messages.noPreviewAvailable_e5c083cf41")}</span>
     </div>
   );
 }
@@ -565,6 +571,7 @@ export interface ImageCardProps extends ArtifactIdentity {
   onOpen?: () => void;
 }
 export function ImageCard(props: ImageCardProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Card>
       <div className="border-b border-border bg-muted/20">
@@ -572,8 +579,7 @@ export function ImageCard(props: ImageCardProps) {
       </div>
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ImageIcon className="size-4" /> Image
-          {props.width && props.height
+          <ImageIcon className="size-4" />{" "}{uiT("common.image")}{props.width && props.height
             ? ` · ${props.width} × ${props.height}`
             : ""}
         </span>
@@ -589,16 +595,14 @@ export function ImageCard(props: ImageCardProps) {
             <Button
               size="sm"
               variant="outline"
-              aria-label={`View image: ${props.title}`}
+              aria-label={uiT("messages.viewImage_08ad21f773", { value0: props.title })}
               onClick={props.onOpen}
-            >
-              View image
-            </Button>
+            >{uiT("messages.viewImage_5bb55a4bb4")}</Button>
           ) : (
             <Viewer
               title={props.title}
               description={props.filename}
-              action="View image"
+              action={uiT("messages.viewImage_5bb55a4bb4")}
             >
               <ImageContent src={props.imageUrl} alt={props.alt} />
             </Viewer>
@@ -617,6 +621,7 @@ export interface VideoCardProps extends ArtifactIdentity {
   onOpen?: () => void;
 }
 export function VideoCard(props: VideoCardProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Card>
       <video
@@ -630,8 +635,7 @@ export function VideoCard(props: VideoCardProps) {
       />
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Film className="size-4" /> Video
-          {props.duration && ` · ${props.duration}`}
+          <Film className="size-4" />{" "}{uiT("common.video")}{props.duration && ` · ${props.duration}`}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -645,13 +649,11 @@ export function VideoCard(props: VideoCardProps) {
             <Button
               size="sm"
               variant="outline"
-              aria-label={`Open video: ${props.title}`}
+              aria-label={uiT("messages.openVideo_91b9dbb8ed", { value0: props.title })}
               onClick={props.onOpen}
-            >
-              Open video
-            </Button>
+            >{uiT("messages.openVideo_6ac7b387e4")}</Button>
           ) : (
-            <SourceLink url={props.videoUrl}>Open video</SourceLink>
+            <SourceLink url={props.videoUrl}>{uiT("messages.openVideo_6ac7b387e4")}</SourceLink>
           )
         }
       />
@@ -665,6 +667,7 @@ export interface LinkPreviewCardProps extends ArtifactIdentity {
   imageAlt: string;
 }
 export function LinkPreviewCard(props: LinkPreviewCardProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Card>
       {props.imageUrl && (
@@ -674,8 +677,7 @@ export function LinkPreviewCard(props: LinkPreviewCardProps) {
       )}
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Globe className="size-4" /> Link preview
-        </span>
+          <Globe className="size-4" />{" "}{uiT("messages.linkPreview_165e9250b5")}</span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
           {props.url}
@@ -683,7 +685,7 @@ export function LinkPreviewCard(props: LinkPreviewCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>Open link</SourceLink>}
+        action={<SourceLink url={props.url}>{uiT("messages.openLink_aab63f85c7")}</SourceLink>}
       />
     </Card>
   );
@@ -699,12 +701,12 @@ export interface FileCardProps extends ArtifactIdentity {
   actions?: ReactNode;
 }
 export function FileCard(props: FileCardProps) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Card>
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <File className="size-4" /> File
-          {props.fileSize && ` · ${props.fileSize}`}
+          <File className="size-4" />{" "}{uiT("common.file")}{props.fileSize && ` · ${props.fileSize}`}
         </span>
         <Identity {...props} />
         <div className="flex flex-col gap-1">
@@ -733,7 +735,7 @@ export function FileCard(props: FileCardProps) {
           <div className="flex flex-wrap items-center gap-2">
             {props.actions}
             {props.openUrl && (
-              <SourceLink url={props.openUrl}>Open file</SourceLink>
+              <SourceLink url={props.openUrl}>{uiT("common.openFile")}</SourceLink>
             )}
             {artifactUrl(props.downloadUrl) ? (
               <Button asChild size="sm" variant="outline">
@@ -742,9 +744,7 @@ export function FileCard(props: FileCardProps) {
                 </a>
               </Button>
             ) : (
-              <Button size="sm" variant="outline" disabled>
-                Download unavailable
-              </Button>
+              <Button size="sm" variant="outline" disabled>{uiT("messages.downloadUnavailable_2f180e4901")}</Button>
             )}
           </div>
         }

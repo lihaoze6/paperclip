@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type Ref, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, Terminal, X } from "lucide-react";
@@ -78,6 +79,7 @@ export function AgentSetupPrompt({
   onCopied,
   agent,
 }: AgentSetupPromptProps) {
+  const { t: uiT } = useUiTranslation();
   const agents = agent ? [agent] : defaultAgents;
   const recipient = agent ? `your ${agent.name}` : "your agent";
   const id = useId();
@@ -202,7 +204,7 @@ export function AgentSetupPrompt({
             {status === "copied" ? <Check className="agent-setup-check size-4" /> : <Terminal className="size-4 text-muted-foreground" />}
             <span className="relative min-w-0">
               <span className={status === "copied" ? "invisible" : undefined}>{label}</span>
-              {status === "copied" && <span className="agent-setup-confirmation absolute inset-0 flex items-center">Copied!</span>}
+              {status === "copied" && <span className="agent-setup-confirmation absolute inset-0 flex items-center">{uiT("common.copied_ea61bc")}</span>}
             </span>
             <span className="agent-setup-trigger-logos" data-single={Boolean(agent)}><AgentLogos agents={agents} ref={triggerLogos} hidden={open || Boolean(flight)} /></span>
           </Button>
@@ -229,7 +231,7 @@ export function AgentSetupPrompt({
               <h2 id={`${id}-title`} className="text-sm font-semibold">{title}</h2>
               <p id={`${id}-description`} className="text-sm leading-relaxed text-muted-foreground">{description}</p>
             </div>
-            <Button type="button" variant="ghost" size="icon-xs" aria-label="Close agent setup" onClick={() => changeOpen(false)}>
+            <Button type="button" variant="ghost" size="icon-xs" aria-label={uiT("messages.closeAgentSetup_96b349bdd3")} onClick={() => changeOpen(false)}>
               <X className="size-3.5" />
             </Button>
           </div>
@@ -238,7 +240,7 @@ export function AgentSetupPrompt({
             <div className="agent-setup-preview-logos absolute right-3 top-0 z-10"><AgentLogos agents={agents} ref={previewLogos} hidden={Boolean(flight)} /></div>
             {status === "failed" ? (
               <Textarea
-                aria-label="Setup prompt"
+                aria-label={uiT("messages.setupPrompt_c7b9bbe5f0")}
                 readOnly
                 value={prompt}
                 onFocus={(event) => event.currentTarget.select()}
@@ -251,7 +253,7 @@ export function AgentSetupPrompt({
 
           <div className="flex flex-col gap-2">
             {status === "failed" && (
-              <p role="alert" className="text-xs text-destructive">Could not copy automatically. Select and copy the prompt above, or try again.</p>
+              <p role="alert" className="text-xs text-destructive">{uiT("messages.couldNotCopyAutomatically_4753d6ff79")}</p>
             )}
             <Button
               ref={copyButton}
@@ -263,15 +265,15 @@ export function AgentSetupPrompt({
               onClick={() => { if (prompt.trim()) void copyPrompt(); }}
             >
               {status === "copied" ? <Check className="agent-setup-check size-4" /> : <Copy className="size-4" />}
-              {status === "copied" ? "Copied to clipboard" : status === "copying" ? "Copying…" : status === "failed" ? "Try copying again" : "Copy prompt"}
+              {status === "copied" ? uiT("messages.copiedToClipboard_d37078fe6a") : status === "copying" ? uiT("messages.copying_d250fad8b1") : status === "failed" ? uiT("messages.tryCopyingAgain_7bb12640bd") : uiT("messages.copyPrompt_ffc64b8bb8")}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              {status === "copied" ? `Ready to paste into ${recipient}.` : agent ? `Give this prompt to ${recipient}.` : "Works with Codex, ChatGPT, Claude, and more."}
+              {status === "copied" ? uiT("messages.readyToPasteInto_e2eee53119", { value0: recipient }) : agent ? uiT("messages.giveThisPromptTo_7511f92024", { value0: recipient }) : uiT("messages.worksWithCodexChatgpt_e41014b6d7")}
             </p>
           </div>
         </PopoverContent>
       </Popover>
-      <span role="status" className="sr-only">{status === "copied" ? `Setup prompt copied. Ready to paste into ${recipient}.` : ""}</span>
+      <span role="status" className="sr-only">{status === "copied" ? uiT("messages.setupPromptCopiedReady_138b1721e8", { value0: recipient }) : ""}</span>
       {flight && createPortal(
         <span ref={flyingLogos} className="agent-setup-flight-layer" aria-hidden="true">
           {agents.map((agent, index) => (

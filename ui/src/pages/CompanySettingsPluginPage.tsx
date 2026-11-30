@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo } from "react";
 import { useParams } from "@/lib/router";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
@@ -7,6 +8,7 @@ import { PluginSlotMount, usePluginSlots } from "@/plugins/slots";
 import { NotFoundPage } from "./NotFound";
 
 export function CompanySettingsPluginPage() {
+  const { t: uiT } = useUiTranslation();
   const params = useParams<{
     companyPrefix?: string;
     settingsRoutePath?: string;
@@ -42,7 +44,7 @@ export function CompanySettingsPluginPage() {
   useEffect(() => {
     if (!pageSlot) return;
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
+      { label: "Settings", labelKey: "common.settings", href: "/company/settings" },
       { label: pageSlot.displayName },
     ]);
   }, [pageSlot, setBreadcrumbs]);
@@ -51,23 +53,21 @@ export function CompanySettingsPluginPage() {
     if (hasInvalidCompanyPrefix) {
       return <NotFoundPage scope="invalid_company_prefix" requestedPrefix={routeCompanyPrefix} />;
     }
-    return <div className="text-sm text-muted-foreground">Select an organization to view this page.</div>;
+    return <div className="text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_5a2b723efe")}</div>;
   }
 
   if (!settingsRoutePath || isLoading) {
-    return <div className="text-sm text-muted-foreground">Loading...</div>;
+    return <div className="text-sm text-muted-foreground">{uiT("common.loading_47d2a5")}</div>;
   }
 
   // Only a real failure reaches here; an outage keeps `isLoading` true above.
   if (errorMessage) {
-    return <QueryErrorState error={error} action="load plugin extensions" onRetry={retry} className="max-w-xl" />;
+    return <QueryErrorState error={error} action={uiT("messages.loadPluginExtensions_3029e659ed")} onRetry={retry} className="max-w-xl" />;
   }
 
   if (pageSlots.length > 1) {
     return (
-      <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-        Multiple plugins declare the company settings route <code>{settingsRoutePath}</code>. Disable one plugin or change its route.
-      </div>
+      <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{uiT("messages.multiplePluginsDeclareThe_4c42bbcabd")}{" "}<code>{settingsRoutePath}</code>{uiT("messages.disableOnePluginOr_c820459583")}</div>
     );
   }
 

@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { completedActivitySummary } from "./completed-activity-summary";
 import {
@@ -247,6 +249,7 @@ function ActivityRowContent({
   active: boolean;
   taskLabel?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const row = presentation(item, active, taskLabel);
   const shimmer = useTaskChatShimmer(item.id);
   if (!row) return null;
@@ -281,7 +284,7 @@ function ActivityRowContent({
             row.running && shimmer && item.kind === "thinking" && "shimmer-text",
           )}
         >
-          {row.label}
+          {localizedLabel(row)}
         </span> : null}
         {row.target ? (
           <span
@@ -314,8 +317,7 @@ function ActivityRowContent({
                 exitCode === 0 ? "bg-muted text-muted-foreground" : "bg-destructive/10 text-destructive",
               )}
               data-tool-exit-code={exitCode}
-            >
-              exit {exitCode}
+            >{uiT("messages.exit_e596899f11")}{" "}{exitCode}
             </span>
           ) : null}
           {durationMs != null ? (
@@ -405,6 +407,7 @@ function ActivityDetails({ item }: { item: Activity }) {
 }
 
 function ActivityDetailsBody({ item }: { item: Activity }) {
+  const { t: uiT } = useUiTranslation();
   if (item.kind === "thinking")
     return <TaskChatReasoningSummary text={item.lines.join("\n")} streaming={Boolean(item.streaming)} />;
   if (item.kind === "usage") return <TaskChatUsageReadout item={item} />;
@@ -413,7 +416,7 @@ function ActivityDetailsBody({ item }: { item: Activity }) {
   if (item.kind === "marker")
     return (
       <p className="whitespace-pre-wrap break-words">
-        {item.detail ?? item.label}
+        {item.detail ?? localizedLabel(item)}
       </p>
     );
   if (item.diff?.lines?.length)
@@ -426,13 +429,13 @@ function ActivityDetailsBody({ item }: { item: Activity }) {
       {item.target ? (
         <p className="break-all font-mono">{item.target}</p>
       ) : null}
-      {item.blockedReason ? <p className="text-destructive">Blocked: {item.blockedReason}</p> : null}
+      {item.blockedReason ? <p className="text-destructive">{uiT("common.blocked_3e75b4")}{" "}{item.blockedReason}</p> : null}
       {item.detail ? (
         <pre className={cn("whitespace-pre-wrap break-words font-mono", ANALYTICS_MASK_CLASS)}>
           {item.detail}
         </pre>
       ) : null}
-      {item.decision ? <p>Permission {item.decision}</p> : null}
+      {item.decision ? <p>{uiT("common.permission")}{" "}{item.decision}</p> : null}
       {item.diff ? (
         <p className="break-all font-mono">
           {item.diff.path} · +{item.diff.added} −{item.diff.removed}
@@ -546,6 +549,7 @@ function readRunPreview(items: ToolActivity[]): string {
 }
 
 function ReadRunActivity({ items }: { items: ToolActivity[] }) {
+  const { t: uiT } = useUiTranslation();
   const id = `runner-reads:${items[0]!.id}`;
   const [open, setOpen] = useTaskChatExpansion(id, false);
   const listId = useId();
@@ -563,14 +567,14 @@ function ReadRunActivity({ items }: { items: ToolActivity[] }) {
             <BookOpen className="size-3.5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
-            <span className="shrink-0 text-xs">Read {items.length} files</span>
+            <span className="shrink-0 text-xs">{uiT("common.read")}{" "}{items.length}{" "}{uiT("messages.files_3d7db37d08")}</span>
             <span className="truncate font-mono text-xs text-muted-foreground">{readRunPreview(items)}</span>
           </span>
         </span>
         <ChevronRight className={cn("size-3.5 shrink-0", open && "rotate-90")} aria-hidden="true" />
       </button>
       {open ? (
-        <ol id={listId} className="ml-2.5 flex min-w-0 flex-col border-l border-border pl-2" aria-label="Files read">
+        <ol id={listId} className="ml-2.5 flex min-w-0 flex-col border-l border-border pl-2" aria-label={uiT("messages.filesRead_83480f5656")}>
           {items.map((item) => (
             <ExpandedActivity key={item.id} item={item} active={false} />
           ))}
@@ -588,6 +592,7 @@ export function TaskChatRunnerActivityGroup({
   item: TaskChatActivityPhaseItem;
   defaultExpanded?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [expanded, setExpanded] = useTaskChatExpansion(
     item.id,
     defaultExpanded,
@@ -645,7 +650,7 @@ export function TaskChatRunnerActivityGroup({
                   <SummaryIcon className="size-3.5" aria-hidden="true" />
                 </span>
                 <span className="truncate" title={summary.fullLabel}>
-                  {summary.label}
+                  {localizedLabel(summary)}
                 </span>
               </span>
             ) : expanded ? (
@@ -677,7 +682,7 @@ export function TaskChatRunnerActivityGroup({
             <ol
               id={historyId}
               className="flex min-w-0 flex-col gap-1"
-              aria-label="Activity history"
+              aria-label={uiT("messages.activityHistory_e46875181b")}
               data-testid="task-chat-runner-activity-list"
             >
               {foldReadRuns(activities).map((row) =>

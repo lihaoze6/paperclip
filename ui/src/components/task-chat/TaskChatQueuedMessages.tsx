@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
@@ -123,6 +125,7 @@ function SortableQueuedMessage({
   onDiscard: () => void;
   onCancelAutoSteer: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const immutableResponse = entry.source?.kind === "interaction";
   const body = queuedMessageLabel(entry);
   const images = extractImageRefs(body).filter(image =>
@@ -217,9 +220,9 @@ function SortableQueuedMessage({
         <button
           type="button"
           onClick={onInterrupt}
-          aria-label={!queue.targetRunId ? "Send queued messages" : undefined}
+          aria-label={!queue.targetRunId ? uiT("messages.sendQueuedMessages_c5433dc3ec") : undefined}
           disabled={busy || !queue.queueId || !onInterrupt}
-          title={queue.targetRunId ? "Interrupt the active turn and send queued messages" : "Send queued messages now"}
+          title={queue.targetRunId ? uiT("messages.interruptTheActiveTurn_1f9a3486a9") : uiT("messages.sendQueuedMessagesNow_2c78b046f4")}
           className="flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
           data-testid={`task-chat-queued-interrupt-${entry.comment.id}`}
         >
@@ -228,7 +231,7 @@ function SortableQueuedMessage({
           ) : (
             <CornerDownRight className="h-3.5 w-3.5" aria-hidden />
           )}
-          {queue.targetRunId ? "Interrupt" : "Send"}
+          {queue.targetRunId ? uiT("messages.interrupt_b625231412") : uiT("common.send")}
         </button>
       ) : (
         <button
@@ -243,17 +246,15 @@ function SortableQueuedMessage({
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
           ) : (
             <CornerDownRight className="h-3.5 w-3.5" aria-hidden />
-          )}
-          Steer
-        </button>
+          )}{uiT("messages.steer_1cf39ed452")}</button>
       ))}
 
       <button
         type="button"
         onClick={onDiscard}
         disabled={busy || !entry.canDiscard}
-        title="Discard queued message"
-        aria-label={`Discard queued message: ${label}`}
+        title={uiT("messages.discardQueuedMessage_eb289c4f1a")}
+        aria-label={uiT("messages.discardQueuedMessage_f271897217", { value0: label })}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
         data-testid={`task-chat-queued-discard-${entry.comment.id}`}
       >
@@ -269,8 +270,8 @@ function SortableQueuedMessage({
           <button
             type="button"
             disabled={queueMutationDisabled || immutableResponse}
-            title="Queued message actions"
-            aria-label={`Queued message actions: ${label}`}
+            title={uiT("messages.queuedMessageActions_85ac386e5d")}
+            aria-label={uiT("messages.queuedMessageActions_ccb17ae12e", { value0: label })}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
           >
             <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -278,9 +279,7 @@ function SortableQueuedMessage({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuItem disabled={!entry.canEdit} onSelect={onEdit}>
-            <Pencil className="h-4 w-4" aria-hidden />
-            Edit message
-          </DropdownMenuItem>
+            <Pencil className="h-4 w-4" aria-hidden />{uiT("messages.editMessage_9757ccd5ef")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu> : null}
     </div>
@@ -298,6 +297,7 @@ export function TaskChatQueuedMessages({
   editingCommentId = null,
   autoSteerDelayMs = null,
 }: TaskChatQueuedMessagesProps) {
+  const { t: uiT } = useUiTranslation();
   const [entries, setEntries] = useState(queue.entries);
   // Automatic steering: Cancel keeps a message queued for this view; each
   // message revision gets at most one automatic attempt, so a failure falls
@@ -318,7 +318,7 @@ export function TaskChatQueuedMessages({
   } | null>(null);
   const [reordering, setReordering] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [visibleError, setVisibleError] = useState<string | null>(null);
+  const [visibleError, setVisibleError, renderVisibleErrorText] = useLocalizedTextState<string | null>(null);
   const [deferredStatus, setDeferredStatus] = useState<{ queueId: string | null; message: string } | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -432,11 +432,7 @@ export function TaskChatQueuedMessages({
     } catch (error) {
       setEntries(previous);
       setAnnouncement("");
-      setVisibleError(
-        queueActionErrorCode(error) === "queued_comment_revision_conflict"
-          ? "The queue changed in another session. Its latest order has been restored."
-          : "Couldn’t reorder. Previous order restored.",
-      );
+      setVisibleError.fromSource((queueActionErrorCode(error) === "queued_comment_revision_conflict" ? { value: "The queue changed in another session. Its latest order has been restored.", key: "messages.theQueueChangedIn_dc2fae5c5e" } : { value: "Couldn’t reorder. Previous order restored.", key: "messages.couldnTReorderPrevious_8b8908fdbf" }));
     } finally {
       setReordering(false);
     }
@@ -508,17 +504,7 @@ export function TaskChatQueuedMessages({
       }
       setAnnouncement("");
       const code = queueActionErrorCode(error);
-      setVisibleError(
-        code === "queued_comment_already_dispatching"
-          ? "Too late to discard: this message is already being sent."
-          : action === "steer"
-            ? "Couldn’t steer. Message is still queued."
-            : action === "interrupt"
-              ? queue.targetRunId ? "Couldn’t interrupt. Message is still queued." : "Couldn’t send. Message is still queued."
-              : code === "queued_comment_revision_conflict"
-                ? "The queue changed in another session. Review it and try again."
-                : "Couldn’t discard. Message is still queued.",
-      );
+      setVisibleError.fromSource((code === "queued_comment_already_dispatching" ? { value: "Too late to discard: this message is already being sent.", key: "messages.tooLateToDiscard_495a60cc7d" } : (action === "steer" ? { value: "Couldn’t steer. Message is still queued.", key: "messages.couldnTSteerMessage_f8014ae731" } : (action === "interrupt" ? (queue.targetRunId ? { value: "Couldn’t interrupt. Message is still queued.", key: "messages.couldnTInterruptMessage_bf9ade60c6" } : { value: "Couldn’t send. Message is still queued.", key: "messages.couldnTSendMessage_ac4afc9ba1" }) : (code === "queued_comment_revision_conflict" ? { value: "The queue changed in another session. Review it and try again.", key: "messages.theQueueChangedIn_b96fc4b110" } : { value: "Couldn’t discard. Message is still queued.", key: "messages.couldnTDiscardMessage_dc0c014dbb" })))));
     } finally {
       setPending(null);
     }
@@ -536,7 +522,7 @@ export function TaskChatQueuedMessages({
   return (
     <TaskChatComposerBar
       data-testid="task-chat-queued-messages"
-      aria-label="Queued messages"
+      aria-label={uiT("messages.queuedMessages_f8e64a3795")}
     >
       <DndContext
         sensors={sensors}
@@ -590,7 +576,7 @@ export function TaskChatQueuedMessages({
           aria-live="polite"
           className="border-t border-destructive/20 bg-destructive/5 px-3 py-1.5 text-xs text-destructive"
         >
-          {visibleError}
+          {renderVisibleErrorText(visibleError)}
         </div>
       ) : null}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

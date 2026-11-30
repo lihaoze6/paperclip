@@ -18,6 +18,17 @@ describe("locale validation", () => {
     }
   });
 
+  it("uses Workturn branding while preserving official product names", () => {
+    expect(en.common.welcomeToPaperclip).toBe("Welcome to Workturn");
+    expect(localeMessages["zh-CN"].common.welcomeToPaperclip).toBe("欢迎使用 Workturn");
+    expect(en.account.documentationDescription).toBe("Open Paperclip docs in a new tab.");
+    expect(localeMessages["zh-CN"].account.documentationDescription).toBe("在新标签页打开 Paperclip 文档。");
+    expect(en.messages.paperclipRunner_aacfc564be).toBe("Paperclip Runner");
+    expect(en.messages.getPaperclipEe_601f5e6e4a).toBe("Get Paperclip EE.");
+    expect(en.messages.paperclipReview_7ab1d8245e).toBe("Paperclip Review");
+    expect(localeMessages["zh-CN"].messages.paperclipReview_7ab1d8245e).toBe("Paperclip 审查");
+  });
+
   it("rejects missing and extra nested keys", () => {
     expect(
       validateLocaleMessages({

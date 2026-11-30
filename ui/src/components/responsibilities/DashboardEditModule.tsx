@@ -23,6 +23,7 @@ import {
 import { Link, useNavigate } from "@/lib/router";
 import { formatDateTime } from "@/lib/utils";
 import { DashboardChangesCard } from "./DashboardChangesCard";
+import { useTranslation } from "@/i18n";
 
 /**
  * The Dashboard's edit module, in the Outline v2 view (experimental
@@ -119,7 +120,8 @@ export function DashboardVersionList({
   restoringId: string | null;
   onRestore: (versionId: string) => void;
 }) {
-  if (list.versions.length === 0) return <p className="text-sm text-muted-foreground">No versions yet.</p>;
+  const { t } = useTranslation();
+  if (list.versions.length === 0) return <p className="text-sm text-muted-foreground">{t("messages.noVersionsYet_c2dba10649")}</p>;
   const agentName = (id: string) => agentsById.get(id)?.name;
   return (
     <ul className="flex flex-col divide-y divide-border" data-dashboard-versions="">
@@ -166,6 +168,7 @@ function VersionsDialog({
   agentsById: ReadonlyMap<string, Agent>;
   restore: ReturnType<typeof useDashboardConversation>["restore"];
 }) {
+  const { t } = useTranslation();
   const query = useQuery({
     queryKey: queryKeys.responsibilities.dashboardVersions(companyId, ownerUserId),
     queryFn: () => responsibilityDashboardApi.versions(companyId, ownerUserId),
@@ -178,8 +181,8 @@ function VersionsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Previous versions</DialogTitle>
-          <DialogDescription className="sr-only">Saved versions of your dashboard, newest first.</DialogDescription>
+          <DialogTitle>{t("messages.previousVersions_9951a89899")}</DialogTitle>
+          <DialogDescription className="sr-only">{t("messages.savedVersionsOfYourDashboardNewestFirst_75d186d04b")}</DialogDescription>
         </DialogHeader>
         {versions.kind === "error" ? (
           <QueryErrorState error={versions.error} size="inline" action="load the versions" onRetry={versions.retry} retrying={versions.isFetching} />
@@ -227,6 +230,7 @@ export function DashboardEditModuleView({
   onAddArea: () => void;
   onOpenVersions: () => void;
 }) {
+  const { t } = useTranslation();
   const nameOf = (agentId: string | null | undefined) => (agentId ? agentsById.get(agentId)?.name : undefined);
   const proposal = state?.proposal ?? null;
   const talking = !proposal && state?.state === "discussing" && state.conversation ? state.conversation : null;
@@ -236,9 +240,7 @@ export function DashboardEditModuleView({
   const talkingWith = nameOf(talking?.agentId) ?? "an agent";
   const latest = state?.latestChange ?? null;
   const conversationLink = talking ? (
-    <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-      Open the conversation
-    </Link>
+    <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">{t("messages.openTheConversation_938751c5ba")}</Link>
   ) : null;
   const error = startError ? (
     <p role="alert" className="text-sm text-destructive">Couldn’t start it. {describeError(startError).body}</p>
@@ -256,10 +258,8 @@ export function DashboardEditModuleView({
     return (
       <Card elevation="low" className="gap-4 px-5 py-5" data-dashboard-module="create">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold text-foreground">Create your custom dashboard</h2>
-          <p className="text-sm text-muted-foreground">
-            Have an agent research and interview you to generate a custom dashboard of areas and responsibilities that matter to you.
-          </p>
+          <h2 className="text-lg font-semibold text-foreground">{t("messages.createYourCustomDashboard_2eebe6349e")}</h2>
+          <p className="text-sm text-muted-foreground">{t("messages.haveAnAgentResearchAndInterviewYouToGenerateACustomDashboardOfAreasAndResponsibilitiesThatMatterToYou_4d5cef6a4a")}</p>
         </div>
         {card}
         {talking ? (
@@ -269,7 +269,7 @@ export function DashboardEditModuleView({
         ) : null}
         {!card && !talking ? (
           noAgent ? (
-            <p className="text-sm text-muted-foreground">No agent is free to do this. Add your areas yourself.</p>
+            <p className="text-sm text-muted-foreground">{t("messages.noAgentIsFreeToDoThisAddYourAreasYourself_66428c9065")}</p>
           ) : (
             <div>
               <Button disabled={!loaded || starting} onClick={onStart} data-dashboard-start="">
@@ -288,9 +288,7 @@ export function DashboardEditModuleView({
             className={noAgent ? undefined : "text-muted-foreground"}
             onClick={onAddArea}
             data-dashboard-add-area=""
-          >
-            Add an area yourself
-          </Button>
+          >{t("messages.addAnAreaYourself_018a38d5ab")}</Button>
         </div>
       </Card>
     );
@@ -307,7 +305,7 @@ export function DashboardEditModuleView({
             Editing it with {talkingWith}. {conversationLink}
           </p>
         ) : noAgent ? (
-          <p className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">No agent is free to edit your dashboard.</p>
+          <p className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">{t("messages.noAgentIsFreeToEditYourDashboard_4d8938b218")}</p>
         ) : (
           <Button
             variant="ghost"
@@ -320,9 +318,7 @@ export function DashboardEditModuleView({
             Edit your dashboard
           </Button>
         )}
-        <Button size="xs" variant="ghost" className="shrink-0 text-muted-foreground" onClick={onOpenVersions} data-dashboard-versions-open="">
-          Versions
-        </Button>
+        <Button size="xs" variant="ghost" className="shrink-0 text-muted-foreground" onClick={onOpenVersions} data-dashboard-versions-open="">{t("messages.versions_f89ea27036")}</Button>
       </div>
     </div>
   );

@@ -1,10 +1,11 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { InlineBanner } from "@/components/InlineBanner";
 import { webhookUrlWarningReason } from "@/lib/webhook-url-warning";
 
 const warnings = {
   loopback: {
     title: "Other apps can’t reach this localhost URL",
-    message: "This address points back to the machine sending the request. Services such as GitHub can’t use it to reach Paperclip on your computer.",
+    message: "This address points back to the machine sending the request. Services such as GitHub can’t use it to reach Workturn on your computer.",
   },
   private: {
     title: "This webhook URL appears to be private",
@@ -25,14 +26,15 @@ const warnings = {
 };
 
 export function WebhookUrlWarning({ url }: { url: string }) {
+  const { t: uiT } = useUiTranslation();
   const reason = webhookUrlWarningReason(url);
   if (!reason) return null;
   const warning = warnings[reason];
   return <InlineBanner tone="warning" title={warning.title}>
     <div className="space-y-2">
       <p>{warning.message}</p>
-      <p>You can continue for local or private-network use. For public senders, use a publicly reachable HTTPS URL.</p>
-      <a className="underline underline-offset-4" href="https://docs.paperclip.ing/reference/deploy/https/" target="_blank" rel="noopener noreferrer">Learn how to set up HTTPS and public access</a>
+      <p>{uiT("messages.youCanContinueFor_588d3cda70")}</p>
+      <a className="underline underline-offset-4" href="https://docs.paperclip.ing/reference/deploy/https/" target="_blank" rel="noopener noreferrer">{uiT("messages.learnHowToSet_f9d4d69f64")}</a>
     </div>
   </InlineBanner>;
 }

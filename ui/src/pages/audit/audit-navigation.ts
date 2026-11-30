@@ -2,15 +2,15 @@ export type AuditSection = "activity" | "runs" | "costs" | "budgets" | "timeline
 
 export const AUDIT_SECTIONS: ReadonlyArray<{
   value: AuditSection;
-  label: string;
+  label: string; labelKey?: string;
   href: string;
 }> = [
-  { value: "activity", label: "Activity", href: "/activity" },
-  { value: "runs", label: "Runs", href: "/activity/runs" },
-  { value: "commentary", label: "Commentary", href: "/activity/commentary" },
-  { value: "costs", label: "Costs", href: "/activity/costs" },
-  { value: "budgets", label: "Budgets", href: "/activity/budgets" },
-  { value: "timeline", label: "Timeline", href: "/activity/timeline" },
+  { value: "activity", label: "Activity", labelKey: "common.activity", href: "/activity" },
+  { value: "runs", label: "Runs", labelKey: "messages.runs_848f54e896", href: "/activity/runs" },
+  { value: "commentary", label: "Commentary", labelKey: "messages.commentary_4a7a75ab79", href: "/activity/commentary" },
+  { value: "costs", label: "Costs", labelKey: "common.costs", href: "/activity/costs" },
+  { value: "budgets", label: "Budgets", labelKey: "common.budgets", href: "/activity/budgets" },
+  { value: "timeline", label: "Timeline", labelKey: "common.timeline", href: "/activity/timeline" },
 ];
 
 export interface AuditLinkScope {

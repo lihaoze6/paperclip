@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { configFieldsForSection } from "../config-sections";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -110,6 +111,7 @@ export function OpenClawGatewayConfigFields({
   eff,
   mark,
 }: AdapterConfigFieldsProps) {
+  const { t: uiT } = useUiTranslation();
   const configuredHeaders =
     config.headers && typeof config.headers === "object" && !Array.isArray(config.headers)
       ? (config.headers as Record<string, unknown>)
@@ -144,7 +146,7 @@ export function OpenClawGatewayConfigFields({
 
   return configFieldsForSection(section, (
     <>
-      <Field label="Gateway URL" hint={help.webhookUrl}>
+      <Field label={uiT("messages.gatewayUrl_3d06950825")} hint={help.webhookUrl}>
         <DraftInput
           value={
             isCreate
@@ -172,7 +174,7 @@ export function OpenClawGatewayConfigFields({
 
       {/* Auth and Identity - available in both create and edit modes */}
       <SecretField
-        label="Gateway auth token"
+        label={uiT("messages.gatewayAuthToken_a31b5be389")}
         value={
           isCreate
             ? values!.authToken ?? ""
@@ -183,10 +185,10 @@ export function OpenClawGatewayConfigFields({
             ? set!({ authToken: v })
             : commitGatewayToken(v)
         }
-        placeholder="OpenClaw gateway token"
+        placeholder={uiT("messages.openclawGatewayToken_dbcf48feb1")}
       />
 
-      <Field label="Agent ID">
+      <Field label={uiT("messages.agentId_510bce732d")}>
         <DraftInput
           value={
             isCreate
@@ -200,11 +202,11 @@ export function OpenClawGatewayConfigFields({
           }
           immediate
           className={inputClass}
-          placeholder="agent-123"
+          placeholder={uiT("messages.agent_0e9a8c1ba4")}
         />
       </Field>
 
-      <Field label="Session strategy">
+      <Field label={uiT("messages.sessionStrategy_1747233af5")}>
         <select
           value={
             isCreate
@@ -218,14 +220,14 @@ export function OpenClawGatewayConfigFields({
           }
           className={inputClass}
         >
-          <option value="fixed">Fixed</option>
-          <option value="issue">Per issue</option>
-          <option value="run">Per run</option>
+          <option value="fixed">{uiT("messages.fixed_1246fc93bc")}</option>
+          <option value="issue">{uiT("messages.perIssue_a1ce76ec45")}</option>
+          <option value="run">{uiT("messages.perRun_97bc74ee5c")}</option>
         </select>
       </Field>
 
       {(isCreate ? values!.sessionKeyStrategy ?? "fixed" : sessionStrategy) === "fixed" && (
-        <Field label="Session key">
+        <Field label={uiT("messages.sessionKey_2319ec2747")}>
           <DraftInput
             value={
               isCreate
@@ -239,13 +241,13 @@ export function OpenClawGatewayConfigFields({
             }
             immediate
             className={inputClass}
-            placeholder="paperclip"
+            placeholder={uiT("messages.paperclip_670d47ccb9")}
           />
         </Field>
       )}
 
       <SecretField
-        label="Password (alternative auth)"
+        label={uiT("messages.passwordAlternativeAuth_a0623db136")}
         value={
           isCreate
             ? values!.password ?? ""
@@ -256,10 +258,10 @@ export function OpenClawGatewayConfigFields({
             ? set!({ password: v })
             : mark("adapterConfig", "password", v || undefined)
         }
-        placeholder="Gateway shared password"
+        placeholder={uiT("messages.gatewaySharedPassword_6a063dc23b")}
       />
 
-      <Field label="Role">
+      <Field label={uiT("common.role")}>
         <DraftInput
           value={
             isCreate
@@ -273,11 +275,11 @@ export function OpenClawGatewayConfigFields({
           }
           immediate
           className={inputClass}
-          placeholder="operator"
+          placeholder={uiT("messages.operator_06e55b6334")}
         />
       </Field>
 
-      <Field label="Scopes (comma-separated)">
+      <Field label={uiT("messages.scopesCommaSeparated_79d74bdb4f")}>
         <DraftInput
           value={
             isCreate
@@ -297,7 +299,7 @@ export function OpenClawGatewayConfigFields({
           }}
           immediate
           className={inputClass}
-          placeholder="operator.admin"
+          placeholder={uiT("messages.operatorAdmin_2cbaf865b6")}
         />
       </Field>
 
@@ -309,7 +311,7 @@ export function OpenClawGatewayConfigFields({
         mark={mark}
       />
 
-      <Field label="Paperclip API URL override">
+      <Field label={uiT("messages.paperclipApiUrlOverride_5462f7699e")}>
         <DraftInput
           value={
             isCreate
@@ -327,7 +329,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field configSection="runPolicy" label="Timeout (seconds)">
+      <Field configSection="runPolicy" label={uiT("common.timeoutSeconds")}>
         <DraftInput
           value={
             isCreate
@@ -349,7 +351,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field label="Headers JSON">
+      <Field label={uiT("messages.headersJson_2899a831db")}>
         <HeadersJsonTextarea
           isCreate={isCreate}
           createDraft={isCreate ? values!.headersJson ?? "" : ""}
@@ -375,7 +377,7 @@ export function OpenClawGatewayConfigFields({
       </Field>
 
       {!isCreate && (
-        <Field label="Claimed API key path">
+        <Field label={uiT("messages.claimedApiKeyPath_be223b29f7")}>
           <DraftInput
             value={eff("adapterConfig", "claimedApiKeyPath", String(config.claimedApiKeyPath ?? ""))}
             onCommit={(v) => mark("adapterConfig", "claimedApiKeyPath", v || undefined)}
@@ -386,7 +388,7 @@ export function OpenClawGatewayConfigFields({
         </Field>
       )}
 
-      <Field configSection="runPolicy" label="Wait timeout (ms)">
+      <Field configSection="runPolicy" label={uiT("messages.waitTimeoutMs_9e6598176b")}>
         <DraftInput
           value={
             isCreate
@@ -410,7 +412,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field label="Disable device auth">
+      <Field label={uiT("messages.disableDeviceAuth_9ce1977208")}>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -424,12 +426,10 @@ export function OpenClawGatewayConfigFields({
                 ? set!({ disableDeviceAuth: e.target.checked })
                 : mark("adapterConfig", "disableDeviceAuth", e.target.checked || undefined)
             }
-          />
-          Skip device key authentication
-        </label>
+          />{uiT("messages.skipDeviceKeyAuthentication_4ca952152e")}</label>
       </Field>
 
-      <Field label="Auto-pair on first connect">
+      <Field label={uiT("messages.autoPairOnFirst_7d491d768f")}>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -443,16 +443,11 @@ export function OpenClawGatewayConfigFields({
                 ? set!({ autoPairOnFirstConnect: e.target.checked })
                 : mark("adapterConfig", "autoPairOnFirstConnect", e.target.checked)
             }
-          />
-          Automatically approve device pairing
-        </label>
+          />{uiT("messages.automaticallyApproveDevicePairing_55fd685aca")}</label>
       </Field>
 
-      <Field label="Device auth">
-        <div className="text-xs text-muted-foreground leading-relaxed">
-          When enabled, Paperclip persists a device key during onboarding so pairing approvals
-          remain stable across runs.
-        </div>
+      <Field label={uiT("messages.deviceAuth_6fc25a1987")}>
+        <div className="text-xs text-muted-foreground leading-relaxed">{uiT("messages.whenEnabledPaperclipPersists_cf3f004af7")}</div>
       </Field>
     </>
   ));

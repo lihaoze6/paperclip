@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import {
@@ -36,6 +38,7 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
   triggerClassName,
   disablePortal,
 }: ReusableExecutionWorkspaceSelectProps<TWorkspace>) {
+  const { t: uiT } = useUiTranslation();
   const groups = useMemo(() => buildReusableExecutionWorkspaceOptionGroups(workspaces), [workspaces]);
 
   return (
@@ -45,8 +48,8 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
       onValueChange={onValueChange}
       placeholder={placeholder}
       searchPlaceholder="Search workspaces..."
-      emptyMessage={error ? "Workspaces failed to load." : "No matching workspaces."}
-      loadingMessage="Loading workspaces..."
+      emptyMessage={error ? uiT("messages.workspacesFailedToLoad_d6a5fb0cd6") : uiT("messages.noMatchingWorkspaces_76be0ffe59")}
+      loadingMessage={uiT("common.loadingWorkspaces")}
       loading={loading}
       disabled={disabled}
       className={className}
@@ -56,7 +59,7 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
       disablePortal={disablePortal}
       renderOption={(option, { selected }) => (
         <span className="flex min-w-0 flex-col">
-          <span className={cn("truncate", selected && "font-medium")}>{option.label}</span>
+          <span className={cn("truncate", selected && "font-medium")}>{localizedLabel(option)}</span>
           <span className="truncate text-(length:--text-micro) text-muted-foreground">
             {option.workspace.status ? `${option.workspace.status} - ` : ""}
             {option.description}

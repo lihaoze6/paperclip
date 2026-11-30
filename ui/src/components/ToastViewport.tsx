@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { AgentAvatar } from "./AgentAvatar";
 import { deriveInitials } from "./Identity";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -34,6 +36,7 @@ function AnimatedToast({
   toast: ToastItem;
   onDismiss: (id: string) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -63,10 +66,10 @@ function AnimatedToast({
           <span className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", toneDotClasses[toast.tone])} />
         )}
         <div className={cn("min-w-0 flex-1", ANALYTICS_MASK_CLASS)}>
-          <p className="text-sm font-semibold leading-5">{toast.title}</p>
+          <p className="text-sm font-semibold leading-5">{toast.titleKey ? uiT(toast.titleKey, { defaultValue: toast.title }) : toast.title}</p>
           {toast.body && (
             <p className="mt-1 text-xs leading-4 opacity-70">
-              {toast.body}
+              {toast.bodyKey ? uiT(toast.bodyKey, { defaultValue: toast.body }) : toast.body}
             </p>
           )}
           {toast.action &&
@@ -79,7 +82,7 @@ function AnimatedToast({
                 }}
                 className="mt-2 inline-flex text-xs font-medium underline underline-offset-4 hover:opacity-90"
               >
-                {toast.action.label}
+                {localizedLabel(toast.action)}
               </button>
             ) : toast.action.href ? (
               <Link
@@ -87,13 +90,13 @@ function AnimatedToast({
                 onClick={() => onDismiss(toast.id)}
                 className="mt-2 inline-flex text-xs font-medium underline underline-offset-4 hover:opacity-90"
               >
-                {toast.action.label}
+                {localizedLabel(toast.action)}
               </Link>
             ) : null)}
         </div>
         <button
           type="button"
-          aria-label="Dismiss notification"
+          aria-label={uiT("messages.dismissNotification_b7bb3f3424")}
           onClick={() => onDismiss(toast.id)}
           className="mt-0.5 shrink-0 rounded p-1 opacity-50 hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10"
         >

@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import { useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,7 @@ export function TaskChatStatusNotice({
   /** A retry the turn moved past: the chip fades to a quiet receipt. */
   resolved?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const detailId = `task-chat-status-notice-${useId().replaceAll(":", "")}`;
   const presentation = statusNoticePresentation(item, { resolved });
@@ -48,7 +51,7 @@ export function TaskChatStatusNotice({
       >
         <div className="flex items-center gap-2 font-medium text-destructive">
           <Icon className="size-(--sz-protocol-notice-icon) shrink-0" aria-hidden />
-          <span>{presentation.label}</span>
+          <span>{localizedLabel(presentation)}</span>
         </div>
         <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{presentation.detail}</p>
         <DetailList details={extra} />
@@ -65,7 +68,7 @@ export function TaskChatStatusNotice({
         aria-hidden
       />
       <span className={cn("shrink-0 font-medium", presentation.active && presentation.tone === "progress" && "shimmer-text shimmer-text-muted")}>
-        {presentation.label}{presentation.active && presentation.tone === "progress" ? "…" : ""}
+        {localizedLabel(presentation)}{presentation.active && presentation.tone === "progress" ? "…" : ""}
       </span>
       {presentation.detail ? (
         <span className="min-w-0 truncate opacity-80">{presentation.detail}</span>

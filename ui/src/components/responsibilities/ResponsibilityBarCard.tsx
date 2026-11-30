@@ -52,6 +52,7 @@ import { MetricGlance } from "./MetricGlance";
 import { ResponsibilityBarFields } from "./ResponsibilityBarFields";
 import { ResponsibilityMetrics } from "./ResponsibilityMetricSet";
 import { ResponsibilityStatusBlock } from "./ResponsibilityStatusLead";
+import { useTranslation } from "@/i18n";
 
 type StatusChoice = ResponsibilityHealthOverride | "automatic";
 
@@ -68,7 +69,7 @@ function useUpdateResponsibility(id: string) {
   });
 }
 
-/** "by Ada", "by you", or nothing when the activity does not say. */
+/** "by Ada", "by you", or nothing when the activity does not say. Returns a translation key. */
 function useReadingAuthor(responsibility: ResponsibilityDetail, agentsById: ReadonlyMap<string, Agent>) {
   const session = useQuery({ queryKey: queryKeys.auth.session, queryFn: () => authApi.getSession() });
   const activity = useQuery({
@@ -79,16 +80,17 @@ function useReadingAuthor(responsibility: ResponsibilityDetail, agentsById: Read
   });
   const actor = lastReadingActor(activity.data ?? [], responsibility.metricUpdatedAt);
   if (!actor) return null;
-  if (actor.actorType === "agent") return agentsById.get(actor.actorId)?.name ?? "an agent";
+  if (actor.actorType === "agent") return agentsById.get(actor.actorId)?.name ?? "messages.anAgent_647936ec3e";
   if (actor.actorType === "user") {
-    if (session.data?.user?.id && actor.actorId === session.data.user.id) return "you";
-    return actor.actorId === responsibility.ownerUserId ? "the owner" : "a teammate";
+    if (session.data?.user?.id && actor.actorId === session.data.user.id) return "messages.you_bb0347a468";
+    return actor.actorId === responsibility.ownerUserId ? "messages.theOwner_60d707583c" : "messages.aTeammate_1ca7804e31";
   }
   return null;
 }
 
 /** Record a new reading: one number saved on Enter, or Yes / No for a yes-or-no bar. */
 export function RecordReading({ responsibility }: { responsibility: ResponsibilityDetail }) {
+  const { t } = useTranslation();
   const inputId = useId();
   const update = useUpdateResponsibility(responsibility.id);
   const [value, setValue] = useState("");
@@ -99,20 +101,20 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
     update.mutate({ metricCurrent }, {
       onSuccess: () => {
         onDone?.();
-        setNotice("Recorded.");
+        setNotice(t("messages.recorded_6f77cb3948"));
       },
     });
   };
   const failed = update.error ? (
-    <p role="alert" className="text-xs text-destructive">Couldn’t record it. {describeError(update.error).body}</p>
+    <p role="alert" className="text-xs text-destructive">{t("messages.couldnTRecordItError_fd344d6383", { error: describeError(update.error).body })}</p>
   ) : null;
   if (responsibility.metricKind === "yes_no") {
     return (
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Record a new reading">
-        <span className="text-xs text-muted-foreground">Is it true today?</span>
+      <div className="flex flex-col gap-1.5" role="group" aria-label={t("messages.recordANewReading_7c8687139e")}>
+        <span className="text-xs text-muted-foreground">{t("messages.isItTrueToday_5ee261adf6")}</span>
         <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(true)}>Yes</Button>
-          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(false)}>No</Button>
+          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(true)}>{t("common.yes")}</Button>
+          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(false)}>{t("common.no")}</Button>
         </div>
         {notice ? <p role="status" className="text-xs text-muted-foreground">{notice}</p> : null}
         {failed}
@@ -126,16 +128,18 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
   };
   const unit = responsibility.metricKind === "percentage" ? "%" : responsibility.metricUnit?.trim();
   return (
-    <form className="flex flex-col gap-1.5" onSubmit={submit} aria-label="Record a new reading">
+    <form className="flex flex-col gap-1.5" onSubmit={submit} aria-label={t("messages.recordANewReading_7c8687139e")}>
       <label htmlFor={inputId} className="text-xs text-muted-foreground">
-        New reading{unit ? ` (${unit})` : ""}
+        {unit
+          ? t("messages.newReadingUnit_e825789bdd", { unit })
+          : t("messages.newReading_d46e2aa2dc")}
       </label>
       <div className="flex items-center gap-2">
         <Input
           id={inputId}
           inputMode="decimal"
           value={value}
-          placeholder={responsibility.metricCurrent === null ? "e.g. 9" : String(responsibility.metricCurrent)}
+          placeholder={responsibility.metricCurrent === null ? t("messages.eG9_49c8ee4deb") : String(responsibility.metricCurrent)}
           className="max-w-40"
           aria-invalid={parsed === "invalid" || undefined}
           onChange={(event) => {
@@ -144,10 +148,10 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
           }}
         />
         <Button type="submit" size="sm" variant="outline" disabled={typeof parsed !== "number" || update.isPending}>
-          {update.isPending ? "Saving…" : "Record"}
+          {update.isPending ? t("common.saving_23e392") : t("messages.record_bfdd510698")}
         </Button>
       </div>
-      {parsed === "invalid" ? <p className="text-xs text-destructive">Enter a number</p> : null}
+      {parsed === "invalid" ? <p className="text-xs text-destructive">{t("messages.responsibilityMeasureEnterNumber")}</p> : null}
       {notice ? <p role="status" className="text-xs text-muted-foreground">{notice}</p> : null}
       {failed}
     </form>
@@ -164,6 +168,7 @@ export function EditBarDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const update = useUpdateResponsibility(responsibility.id);
   const [draft, setDraft] = useState<BarDraft>(() => barDraftFrom(responsibility));
   const [attempted, setAttempted] = useState(false);
@@ -193,16 +198,16 @@ export function EditBarDialog({
       <DialogContent className="sm:max-w-xl">
         <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
           <DialogHeader>
-            <DialogTitle>{responsibility.standard?.trim() ? "Edit the bar" : "Set the bar"}</DialogTitle>
-            <DialogDescription>How is success measured for {responsibility.title}? The status follows from the reading, by the kind of measure you choose.</DialogDescription>
+            <DialogTitle>{responsibility.standard?.trim() ? t("messages.editTheBar_259188ee69") : t("messages.setTheBar_794a7d0d92")}</DialogTitle>
+            <DialogDescription>{t("messages.howIsSuccessMeasuredForTitleTheStatusFollowsFromTheReadingByTheKindOfMeasureYouChoose_c829fcf595", { title: responsibility.title })}</DialogDescription>
           </DialogHeader>
           <ResponsibilityBarFields draft={draft} onChange={setDraft} missing={missing} invalid={invalid} problems={problems} />
           {update.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t save the bar. {describeError(update.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{t("messages.couldnTSaveTheBarError_01e5d5b025", { error: describeError(update.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={update.isPending}>{update.isPending ? "Saving…" : "Save the bar"}</Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
+            <Button type="submit" disabled={update.isPending}>{update.isPending ? t("common.saving_23e392") : t("messages.saveTheBar_60e2431e1b")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -268,6 +273,7 @@ function BarConversationNotice({
   state: NonNullable<ReturnType<typeof useBarConversation>["state"]>;
   agentsById: ReadonlyMap<string, Agent>;
 }) {
+  const { t } = useTranslation();
   if (state.proposal) {
     return <BarProposalCard interaction={state.proposal} showConversationLink showResponsibilityLink={false} />;
   }
@@ -276,12 +282,12 @@ function BarConversationNotice({
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground" data-testid="bar-conversation-open">
       <MessageSquare aria-hidden className="h-4 w-4 shrink-0" />
-      <span>You are talking the bar through with {agentName ?? "an agent"}.</span>
+      <span>{t("messages.youAreTalkingTheBarThroughWithName_2ff6182f54", { name: agentName ?? t("messages.anAgent_647936ec3e") })}</span>
       <Link
         to={`/issues/${state.conversation.identifier ?? state.conversation.issueId}`}
         className="font-medium text-foreground underline-offset-4 hover:underline"
       >
-        Open the conversation
+        {t("messages.openTheConversation_938751c5ba")}
       </Link>
     </p>
   );
@@ -289,6 +295,7 @@ function BarConversationNotice({
 
 /** The owner's override: secondary, with a note when set. */
 function StatusOverride({ responsibility }: { responsibility: ResponsibilityDetail }) {
+  const { t } = useTranslation();
   const update = useUpdateResponsibility(responsibility.id);
   const value: StatusChoice = responsibility.healthOverride ?? "automatic";
   const { rollup } = responsibility;
@@ -297,9 +304,9 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
       {rollup.healthOverridden ? (
         <>
           <p className="text-xs text-muted-foreground">
-            Set by hand.
+            {t("messages.setByHand_98671d7bd2")}
             {rollup.computedHealth !== rollup.health
-              ? ` From the number alone it is ${RESPONSIBILITY_HEALTH_LABEL[rollup.computedHealth].toLowerCase()}.`
+              ? ` ${t("messages.fromTheNumberAloneItIsHealth_2ba5cc29b1", { health: RESPONSIBILITY_HEALTH_LABEL[rollup.computedHealth].toLowerCase() })}`
               : ""}
           </p>
           <InlineEditor
@@ -307,7 +314,7 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
             onSave={(healthNote) => update.mutateAsync({ healthNote: healthNote.trim() || null })}
             as="p"
             className="text-sm text-foreground"
-            placeholder="Why you set it (optional)"
+            placeholder={t("messages.whyYouSetItOptional_ca50a33087")}
             nullable
           />
         </>
@@ -315,25 +322,25 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="xs" variant="ghost" className="w-fit text-muted-foreground" disabled={update.isPending}>
-            {rollup.healthOverridden ? "Change or clear" : "Set the status by hand"}
+            {rollup.healthOverridden ? t("messages.changeOrClear_077d7cf242") : t("messages.setTheStatusByHand_04c29ed46b")}
             <ChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>Status</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("common.status")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={value}
             onValueChange={(next) => update.mutate({ healthOverride: next === "automatic" ? null : (next as ResponsibilityHealthOverride) })}
           >
-            <DropdownMenuRadioItem value="automatic">From the number</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="behind">Behind</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="at_risk">At risk</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="on_track">On track</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="automatic">{t("messages.fromTheNumber_7a9cc89e50")}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="behind">{t("messages.behind_a2e9284831")}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="at_risk">{t("messages.atRisk_490c67a211")}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="on_track">{t("messages.onTrack_eb54d22db0")}</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
       {update.error ? (
-        <p role="alert" className="text-xs text-destructive">Couldn’t change the status. {describeError(update.error).body}</p>
+        <p role="alert" className="text-xs text-destructive">{t("messages.couldnTChangeTheStatusError_65793ab236", { error: describeError(update.error).body })}</p>
       ) : null}
     </div>
   );
@@ -359,6 +366,7 @@ export function ResponsibilityBarCard({
   /** False once it is dismissed: shown for the record only. */
   editable: boolean;
 }) {
+  const { t } = useTranslation();
   const headingId = useId();
   const [editing, setEditing] = useState(false);
   const conversation = useBarConversation(responsibility, editable);
@@ -370,9 +378,9 @@ export function ResponsibilityBarCard({
     <Card id="responsibility-bar" elevation="low" className="gap-5 px-5 py-5" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id={headingId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The bar</h2>
+          <h2 id={headingId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("messages.responsibilityBar")}</h2>
           <p className="text-base text-foreground">
-            {responsibility.standard?.trim() || <span className="text-muted-foreground">No bar yet. How is success measured?</span>}
+            {responsibility.standard?.trim() || <span className="text-muted-foreground">{t("messages.noBarYetHowIsSuccessMeasured_0a8a07a8ac")}</span>}
           </p>
         </div>
         {editable ? (
@@ -381,7 +389,7 @@ export function ResponsibilityBarCard({
               <>
                 <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
                   <Pencil aria-hidden="true" />
-                  Edit by hand
+                  {t("messages.editByHand_a640772212")}
                 </Button>
                 <Button
                   size="sm"
@@ -391,13 +399,15 @@ export function ResponsibilityBarCard({
                   onClick={() => conversation.start.mutate()}
                 >
                   {conversation.start.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MessageSquare aria-hidden="true" />}
-                  {conversation.open ? "Continue the conversation" : hasBar ? "Edit the bar" : "Set the bar"}
+                  {conversation.open
+                    ? t("messages.continueTheConversation_fce45c323e")
+                    : hasBar ? t("messages.editTheBar_259188ee69") : t("messages.setTheBar_794a7d0d92")}
                 </Button>
               </>
             ) : (
               <Button size="sm" variant="ghost" data-bar-edit-primary="" onClick={() => setEditing(true)}>
                 <Pencil aria-hidden="true" />
-                {hasBar ? "Edit the bar" : "Set the bar"}
+                {hasBar ? t("messages.editTheBar_259188ee69") : t("messages.setTheBar_794a7d0d92")}
               </Button>
             )}
           </div>
@@ -405,18 +415,18 @@ export function ResponsibilityBarCard({
       </div>
       {conversation.start.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn’t start the conversation. {describeError(conversation.start.error).body} You can still edit the bar by hand.
+          {t("messages.couldnTStartTheConversationErrorYouCanStillEditTheBarByHand_1be01a1014", { error: describeError(conversation.start.error).body })}
         </p>
       ) : null}
       {conversation.loadError ? (
-        <QueryErrorState error={conversation.loadError} size="inline" action="load the bar conversation"
+        <QueryErrorState error={conversation.loadError} size="inline" action={t("messages.loadTheBarConversation_17f116156f")}
           onRetry={conversation.retry} retrying={conversation.retrying} />
       ) : null}
       {editable && conversation.state ? <BarConversationNotice state={conversation.state} agentsById={agentsById} /> : null}
 
       <div className="flex flex-col gap-3" data-bar-status="">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-muted-foreground">Status</span>
+          <span className="text-xs text-muted-foreground">{t("common.status")}</span>
           <ResponsibilityStatusBlock responsibility={responsibility} agentsById={agentsById} now={now} editable={editable} />
         </div>
         {editable ? <StatusOverride responsibility={responsibility} /> : null}
@@ -438,8 +448,10 @@ export function ResponsibilityBarCard({
         <div className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
             {updatedAt
-              ? `Updated ${describeReadingAge(updatedAt, now)}${author ? ` by ${author}` : ""}.`
-              : "No reading yet. The agents working on this keep the number current; you can record one too."}
+              ? author
+                ? t("messages.updatedAgeByAuthor_08451a9680", { age: describeReadingAge(updatedAt, now), author: author.startsWith("messages.") ? t(author) : author })
+                : t("messages.updatedAge_fb83b1f153", { age: describeReadingAge(updatedAt, now) })
+              : t("messages.noReadingYetTheAgentsWorkingOnThisKeepTheNumberCurrentYouCanRecordOneToo_0df1be0083")}
           </p>
           {editable && rollup.metric ? <RecordReading responsibility={responsibility} /> : null}
         </div>

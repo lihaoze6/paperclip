@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setLanguagePreference } from "@/i18n";
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";

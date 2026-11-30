@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectPopover } from "../../components/ui/select";
 import { AdapterMark } from "../../components/AdapterMark";
 import { createCloudHarnessPolicy } from "@/lib/cloud-harness-policy";
@@ -36,6 +38,8 @@ import {
   type PaperclipRunnerPermissionMode,
   type PaperclipRunnerPermissionCapability,
 } from "@paperclipai/adapter-utils";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 const inputClass =
   "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
@@ -46,13 +50,13 @@ const defaultAcpxClaudeModel = "claude-opus-5-5";
 const defaultClaudeManagedModel = "claude-sonnet-5";
 const defaultAwsAgentCoreModel = "global.anthropic.claude-sonnet-4-6";
 const runnerHarnessOptions = [
-  { value: "codex", label: "Codex", adapter: "codex_local" },
-  { value: "opencode", label: "OpenCode 1.18.34", adapter: "opencode_local" },
-  { value: "claude_managed", label: "Claude Managed", adapter: "claude_local" },
-  { value: "aws_agentcore", label: "AWS AgentCore", adapter: "aws_agentcore" },
-  { value: "acpx", label: "ACP agents", adapter: "acpx_local" },
-  { value: "cursor_cloud", label: "Cursor Cloud (experimental)", adapter: "cursor_cloud" },
-  { value: "grok", label: "Grok Build", adapter: "grok_local" },
+  { value: "codex", label: "Codex", labelKey: "messages.codex_616efbe968", adapter: "codex_local" },
+  { value: "opencode", label: "OpenCode 1.18.34", labelKey: "messages.opencode_dd08eb3af9", adapter: "opencode_local" },
+  { value: "claude_managed", label: "Claude Managed", labelKey: "messages.claudeManaged_c3811bef1d", adapter: "claude_local" },
+  { value: "aws_agentcore", label: "AWS AgentCore", labelKey: "messages.awsAgentcore_1416d1e564", adapter: "aws_agentcore" },
+  { value: "acpx", label: "ACP agents", labelKey: "messages.acpAgents_064d486e25", adapter: "acpx_local" },
+  { value: "cursor_cloud", label: "Cursor Cloud (experimental)", labelKey: "messages.cursorCloudExperimental_77e87d3624", adapter: "cursor_cloud" },
+  { value: "grok", label: "Grok Build", labelKey: "messages.grokBuild_fd3bf01ac1", adapter: "grok_local" },
 ];
 
 export function buildCodexRunnerConfig(values: CreateConfigValues): Record<string, unknown> {
@@ -88,6 +92,7 @@ export function CodexLocalConfigFields({
   availableHarnesses,
   hideRunnerHarness,
 }: AdapterConfigFieldsProps) {
+  const { t: uiT } = useWorkturnTranslation();
   const harnessPolicy = useMemo(() => createCloudHarnessPolicy(availableHarnesses), [availableHarnesses]);
   const allowedAcpxProfiles = PAPERCLIP_RUNNER_ACPX_PROFILES.filter(profile => profile.qualified && harnessPolicy.isCloudRunnerProviderAllowed("acpx", profile.value));
   const defaultAcpxAgent = allowedAcpxProfiles.find(profile => profile.value === "claude")?.value ?? allowedAcpxProfiles[0]?.value ?? "claude";
@@ -202,17 +207,17 @@ export function CodexLocalConfigFields({
     ? "Fast mode will be passed through for this manual model. If Codex rejects it, turn the toggle off."
     : fastModeSupported
       ? "Fast mode consumes credits/tokens much faster than standard Codex runs."
-      : `Fast mode currently only works on ${supportedModelsLabel} or manual model IDs. Paperclip will ignore this toggle until the model is switched.`;
+      : `Fast mode currently only works on ${supportedModelsLabel} or manual model IDs. Workturn will ignore this toggle until the model is switched.`;
 
   return configFieldsForSection(section, (
     <>
       {!hideEngineChoice && (
         <Field
-          label="Execution engine"
+          label={uiT("common.executionEngine")}
           hint="Default uses ACP. If ACP is unavailable, the run fails with a setup error. Choose CLI explicitly to use it."
         >
           <SelectPopover
-            aria-label="Execution engine"
+            aria-label={uiT("common.executionEngine")}
             value={engine}
             onValueChange={(next) => {
               const value =
@@ -239,7 +244,7 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && !hideRunnerHarness && !isExternal && (
         <Field configSection="adapter"
-          label="Harness"
+          label={uiT("common.harness")}
           hint="Choose the agent harness that runs your tasks."
         >
           <Select
@@ -298,13 +303,13 @@ export function CodexLocalConfigFields({
               }
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Harness"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full" aria-label={uiT("common.harness")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              {!isPaperclipRunnerProvider(runnerProvider) && <SelectItem value={runnerProvider} disabled>{runnerProvider} (unknown provider)</SelectItem>}
+              {!isPaperclipRunnerProvider(runnerProvider) && <SelectItem value={runnerProvider} disabled>{runnerProvider}{" "}{uiT("messages.unknownProvider_8063faccd2")}</SelectItem>}
               {runnerHarnessOptions.filter(option => option.value === "acpx" ? !harnessPolicy.restricted || allowedAcpxProfiles.length > 0 : harnessPolicy.isCloudRunnerProviderAllowed(option.value)).map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   <AdapterMark type={option.adapter} className="size-4" />
-                  {option.label}
+                  {localizedLabel(option)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -313,13 +318,13 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && runnerProvider === "grok_bot" && <GrokBotConnection companyId={companyId} agentId={agentId} />}
       {runnerManaged && isCursorCloud && <>
-        <p className="text-sm text-muted-foreground">Experimental. Cursor hosts this agent’s execution environment. A Paperclip computer is not required. Cursor manages command permissions; effective model identity is unavailable. Agent environment settings support only CURSOR_API_KEY. Configure hosted secrets in your Cursor Cloud environment.</p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.experimentalCursorHostsThis_c209a48e45")}</p>
         {[
           { key: "repoUrl", label: "GitHub repository", fallback: "", legacy: undefined, placeholder: "https://github.com/your-org/repo", hint: "Select a repository or a named Cursor cloud environment." },
           { key: "repoRef", label: "Starting ref", fallback: config.repoStartingRef ?? "", legacy: "repoStartingRef", placeholder: "Repository default" },
           { key: "prUrl", label: "Pull request URL", fallback: config.repoPullRequestUrl ?? "", legacy: "repoPullRequestUrl", placeholder: "Optional" },
           { key: "cloudEnvName", label: "Cursor cloud environment", fallback: config.runtimeEnvName ?? "", legacy: "runtimeEnvName", placeholder: "Use instead of a repository" },
-        ].map(field => <Field key={field.key} configSection="adapter" label={field.label} hint={field.hint}>
+        ].map(field => <Field key={field.key} configSection="adapter" label={localizedLabel(field)} hint={field.hint}>
           <DraftInput value={String(runnerSchemaValue(field.key, field.fallback))} placeholder={field.placeholder} className={inputClass}
             onCommit={value => {
               if (isCreate) set!({ adapterSchemaValues: { ...values!.adapterSchemaValues, [field.key]: value, ...(field.legacy ? { [field.legacy]: undefined } : {}) } });
@@ -330,29 +335,29 @@ export function CodexLocalConfigFields({
           { key: "workOnCurrentBranch", label: "Work on current branch" },
           { key: "autoCreatePR", label: "Auto-create pull request" },
           { key: "skipReviewerRequest", label: "Skip reviewer request" },
-        ].map(field => <ToggleField key={field.key} label={field.label}
+        ].map(field => <ToggleField key={field.key} label={localizedLabel(field)}
           checked={runnerSchemaValue(field.key, false) === true} onChange={value => updateRunnerSchemaValue(field.key, value)} />)}
       </>}
       {runnerManaged && runnerProvider === "openai_dot" && <>
-        <Field configSection="adapter" label="Dot connection" hint="A verified event round trip is required before assigning work.">
+        <Field configSection="adapter" label={uiT("messages.dotConnection_dfb16ae3cc")} hint="A verified event round trip is required before assigning work.">
           <DotRunnerConnection companyId={companyId} agentId={agentId} bindingId={String(runnerSchemaValue("dotBindingId", ""))} onBinding={id => updateRunnerSchemaValue("dotBindingId", id)} />
         </Field>
-        <ToggleField label="Read task attachments" hint="Let Dot read files attached to its current assigned task. File contents are sent to OpenAI. Does not require workspace command access; off by default."
+        <ToggleField label={uiT("messages.readTaskAttachments_ed35e609b5")} hint="Let Dot read files attached to its current assigned task. File contents are sent to OpenAI. Does not require workspace command access; off by default."
           checked={runnerSchemaValue("dotAttachmentAccess", false) === true} onChange={value => updateRunnerSchemaValue("dotAttachmentAccess", value)} />
-        <ToggleField label="Workspace files and commands" hint="Let Dot read and write its assigned workspace and publish files. Requires a local Runner. Commands are available only on Linux with bubblewrap; they cannot read your home directory or use injected credentials."
+        <ToggleField label={uiT("messages.workspaceFilesAndCommands_75395e7abb")} hint="Let Dot read and write its assigned workspace and publish files. Requires a local Runner. Commands are available only on Linux with bubblewrap; they cannot read your home directory or use injected credentials."
           checked={runnerSchemaValue("dotWorkspaceAccess", false) === true} onChange={value => updateRunnerSchemaValue("dotWorkspaceAccess", value)} />
-        <ToggleField label="Allow externally billed provider" hint="Dot does not report token usage or cost. Paperclip cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
+        <ToggleField label={uiT("common.allowExternallyBilledProvider")} hint="Dot does not report token usage or cost. Workturn cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
           checked={runnerSchemaValue("allowUnmeteredProvider", false) === true} onChange={value => updateRunnerSchemaValue("allowUnmeteredProvider", value)} />
       </>}
       {runnerManaged && isMuse && <>
-        <Field configSection="adapter" label="Muse connection" hint="Pairing, receiver contact, background reply, and agent setup are verified separately.">
+        <Field configSection="adapter" label={uiT("messages.museConnection_3925ebf957")} hint="Pairing, receiver contact, background reply, and agent setup are verified separately.">
           <MuseRunnerConnection companyId={companyId} agentId={agentId} />
         </Field>
-        <ToggleField label="Allow externally billed provider" hint="Muse does not report usage or cost. Paperclip cannot enforce a Muse spend ceiling; known company and agent budget limits still apply."
+        <ToggleField label={uiT("common.allowExternallyBilledProvider")} hint="Muse does not report usage or cost. Workturn cannot enforce a Muse spend ceiling; known company and agent budget limits still apply."
           checked={runnerSchemaValue("allowUnmeteredProvider", false) === true} onChange={value => updateRunnerSchemaValue("allowUnmeteredProvider", value)} />
       </>}
       {runnerManaged && !hideRunnerHarness && runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") !== "grok" && (
-        <Field configSection="adapter" label="ACP agent" hint="Choose a qualified harness and enter its exact model ID.">
+        <Field configSection="adapter" label={uiT("messages.acpAgent_426eefea63")} hint="Choose a qualified harness and enter its exact model ID.">
           <Select
             value={String(isCreate ? values!.adapterSchemaValues?.acpxAgent ?? "claude" : eff("adapterConfig", "acpxAgent", config.acpxAgent ?? "claude"))}
             onValueChange={(value) => {
@@ -364,12 +369,12 @@ export function CodexLocalConfigFields({
                 adapterSchemaValues: { ...values!.adapterSchemaValues, acpxAgent: profile.value, acpxSessionMode, piThinkingLevel } });
               else { mark("adapterConfig", "acpxAgent", profile.value); mark("adapterConfig", "acpxSessionMode", acpxSessionMode); mark("adapterConfig", "piThinkingLevel", piThinkingLevel); mark("adapterConfig", "model", profile.value === "claude" ? defaultAcpxClaudeModel : ""); }
             }}>
-            <SelectTrigger className="w-full" aria-label="ACP agent"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full" aria-label={uiT("messages.acpAgent_426eefea63")}><SelectValue /></SelectTrigger>
             <SelectContent>
               {PAPERCLIP_RUNNER_ACPX_PROFILES.filter(profile => !harnessPolicy.restricted || (profile.qualified && harnessPolicy.isCloudRunnerProviderAllowed("acpx", profile.value))).map(profile => (
                 <SelectItem key={profile.value} value={profile.value} disabled={!profile.qualified}>
                   <AdapterMark type={profile.value === "cursor" ? "cursor" : `${profile.value}_local`} className="size-4" />
-                  {profile.label}{profile.qualified ? "" : " — qualification pending"}
+                  {localizedLabel(profile)}{profile.qualified ? "" : (" " + uiT("messages.qualificationPending_55a23b6cec"))}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -377,32 +382,32 @@ export function CodexLocalConfigFields({
         </Field>
       )}
       {runnerManaged && runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") === "cursor" && (
-        <Field configSection="adapter" label="Cursor mode" hint="Select Cursor's session mode. Permissions and company approval rules still apply.">
-          <select className={inputClass} aria-label="Cursor mode"
+        <Field configSection="adapter" label={uiT("messages.cursorMode_76a61ecaf0")} hint="Select Cursor's session mode. Permissions and company approval rules still apply.">
+          <select className={inputClass} aria-label={uiT("messages.cursorMode_76a61ecaf0")}
             value={String(runnerSchemaValue("acpxSessionMode", "agent"))}
             onChange={(event) => updateRunnerSchemaValue("acpxSessionMode", event.target.value)}>
             {!["agent", "plan", "ask"].includes(String(runnerSchemaValue("acpxSessionMode", "agent"))) && (
-              <option value={String(runnerSchemaValue("acpxSessionMode", "agent"))} disabled>Unsupported saved mode — select Agent, Plan, or Ask</option>
+              <option value={String(runnerSchemaValue("acpxSessionMode", "agent"))} disabled>{uiT("messages.unsupportedSavedModeSelect_b3849941e7")}</option>
             )}
-            <option value="agent">Agent</option>
-            <option value="plan">Plan</option>
-            <option value="ask">Ask</option>
+            <option value="agent">{uiT("common.agent")}</option>
+            <option value="plan">{uiT("common.plan")}</option>
+            <option value="ask">{uiT("messages.ask_b8c209cdea")}</option>
           </select>
         </Field>
       )}
       {runnerManaged && runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") === "pi" && (
-        <Field configSection="adapter" label="Pi thinking level" hint="The runner verifies this exact level before each session can prompt. Changing it starts a new session.">
-          <select className={inputClass} aria-label="Pi thinking level" value={String(runnerSchemaValue("piThinkingLevel", "low"))}
+        <Field configSection="adapter" label={uiT("messages.piThinkingLevel_00e42c47ca")} hint="The runner verifies this exact level before each session can prompt. Changing it starts a new session.">
+          <select className={inputClass} aria-label={uiT("messages.piThinkingLevel_00e42c47ca")} value={String(runnerSchemaValue("piThinkingLevel", "low"))}
             onChange={(event) => updateRunnerSchemaValue("piThinkingLevel", event.target.value)}>
-            {!["off", "low", "high", "max"].includes(String(runnerSchemaValue("piThinkingLevel", "low"))) && <option value={String(runnerSchemaValue("piThinkingLevel", "low"))} disabled>Unsupported saved thinking level</option>}
-            <option value="off">Off</option><option value="low">Low</option><option value="high">High</option><option value="max">Max</option>
+            {!["off", "low", "high", "max"].includes(String(runnerSchemaValue("piThinkingLevel", "low"))) && <option value={String(runnerSchemaValue("piThinkingLevel", "low"))} disabled>{uiT("messages.unsupportedSavedThinkingLevel_b1aabcafa3")}</option>}
+            <option value="off">{uiT("common.off")}</option><option value="low">{uiT("common.low")}</option><option value="high">{uiT("common.high")}</option><option value="max">{uiT("messages.max_a1a5936d3b")}</option>
           </select>
         </Field>
       )}
       {runnerManaged && runnerProvider === "claude_managed" && (
         <>
           <Field
-            label="Managed Agent profile"
+            label={uiT("messages.managedAgentProfile_436bfdcad9")}
             hint="Company-scoped qualified profile ID or key. Remote resource identity is loaded from the stored profile, not this agent config."
           >
             <DraftInput
@@ -412,11 +417,11 @@ export function CodexLocalConfigFields({
               }
               immediate
               className={inputClass}
-              placeholder="managed-primary"
+              placeholder={uiT("messages.managedPrimary_f15569c4e1")}
             />
           </Field>
           <Field
-            label="Session spend ceiling (USD)"
+            label={uiT("messages.sessionSpendCeilingUsd_6903345a55")}
             hint="Optional per-agent hard ceiling. Leave 1.00 to use a conservative default."
           >
             <DraftNumberInput
@@ -430,7 +435,7 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <ToggleField
-            label="Acknowledge managed retention"
+            label={uiT("messages.acknowledgeManagedRetention_f2e4cbfece")}
             hint="Claude Managed is a stateful beta service and is not eligible for ZDR or HIPAA modes."
             checked={
               runnerSchemaValue("managedAgentsRetentionAcknowledged", false) ===
@@ -448,7 +453,7 @@ export function CodexLocalConfigFields({
       {runnerManaged && runnerProvider === "aws_agentcore" && (
         <>
           <Field
-            label="AgentCore profile"
+            label={uiT("messages.agentcoreProfile_ae4289e2bc")}
             hint="Company-scoped qualified profile ID or key. Harness, Memory, IAM, and context-store identity come from the stored profile."
           >
             <DraftInput
@@ -458,12 +463,12 @@ export function CodexLocalConfigFields({
               }
               immediate
               className={inputClass}
-              placeholder="agentcore-primary"
+              placeholder={uiT("messages.agentcorePrimary_ed4002d0e9")}
             />
           </Field>
           <Field
-            label="Estimated session ceiling (USD)"
-            hint="Paperclip estimate; AWS does not provide a per-session currency hard stop."
+            label={uiT("messages.estimatedSessionCeilingUsd_a90dfcbd74")}
+            hint="Workturn estimate; AWS does not provide a per-session currency hard stop."
           >
             <DraftNumberInput
               value={Number(runnerSchemaValue("maxEstimatedSessionCostUsd", 1))}
@@ -476,7 +481,7 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="Maximum iterations"
+            label={uiT("messages.maximumIterations_4e1bbd0ee2")}
             hint="Qualified range is 1–8. Invalid values fail closed to 8."
           >
             <DraftNumberInput
@@ -491,7 +496,7 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="Maximum output tokens"
+            label={uiT("messages.maximumOutputTokens_28b2aeb30c")}
             hint="Qualified range is 1–4096."
           >
             <DraftNumberInput
@@ -506,7 +511,7 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field configSection="runPolicy"
-            label="Invocation timeout (seconds)"
+            label={uiT("messages.invocationTimeoutSeconds_113606532f")}
             hint="Qualified range is 1–300 seconds."
           >
             <DraftNumberInput
@@ -521,7 +526,7 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <ToggleField
-            label="Acknowledge 90-day Memory retention"
+            label={uiT("messages.acknowledgeDayMemoryRetention_e5f4c41fc0")}
             hint="The qualified AgentCore profile retains short-term Memory events for exactly 90 days."
             checked={
               runnerSchemaValue("agentCoreRetentionAcknowledged", false) ===
@@ -535,8 +540,8 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && !isExternal && runnerPermissionCapability.configurable && (runnerPermissionCapability.options.length > 1 || runnerPermissionModeUnsupported) && (
         <Field
-          label="Permission mode"
-          hint={`${runnerPermissionCapability.description} The selected mode does not widen Paperclip's workspace, network, credential, or planning boundaries.`}
+          label={uiT("messages.permissionMode_c7a8e6db5c")}
+          hint={`${runnerPermissionCapability.description} The selected mode does not widen Workturn's workspace, network, credential, or planning boundaries.`}
         >
           <Select
             value={
@@ -565,41 +570,36 @@ export function CodexLocalConfigFields({
               }
             }}
           >
-            <SelectTrigger aria-label="Permission mode" className="w-full font-sans">
+            <SelectTrigger aria-label={uiT("messages.permissionMode_c7a8e6db5c")} className="w-full font-sans">
               <SelectValue>
                 {runnerPermissionModeUnsupported
-                  ? "Unsupported saved mode — select a qualified mode"
-                  : runnerPermissionCapability.options.find((option) => option.value === runnerPermissionMode)?.label}
+                  ? uiT("messages.unsupportedSavedModeSelect_869b215d8c")
+                  : localizedLabel(runnerPermissionCapability.options.find((option) => option.value === runnerPermissionMode))}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {runnerPermissionModeUnsupported && (
-                <SelectItem value="__unsupported__" disabled>
-                  Unsupported saved mode — select a qualified mode
-                </SelectItem>
+                <SelectItem value="__unsupported__" disabled>{uiT("messages.unsupportedSavedModeSelect_869b215d8c")}</SelectItem>
               )}
               {runnerPermissionCapability.options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  {localizedLabel(option)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           {runnerPermissionModeUnsupported && runnerProvider === "codex" && (
-            <p className="mt-1 text-xs text-destructive" role="alert">
-              This saved Codex mode cannot start or recover a Paperclip Runner
-              run. Select Automatic (isolated) to remediate it.
-            </p>
+            <p className="mt-1 text-xs text-destructive" role="alert">{uiT("messages.thisSavedCodexMode_69cd36bd9a")}</p>
           )}
         </Field>
       )}
       {runnerManaged && !isExternal && !isCursorCloud && (
         <Field configSection="runPolicy"
-          label="Runner lifecycle"
+          label={uiT("messages.runnerLifecycle_c1c203e1a2")}
           hint="Automatic keeps Codex and OpenCode warm on this computer for 5 minutes after a run, so a follow-up starts faster, and runs other harnesses turn by turn. Turn by turn suspends after each run. Warm keeps the same provider process available between governed runs."
         >
           <SelectPopover
-            aria-label="Runner lifecycle"
+            aria-label={uiT("messages.runnerLifecycle_c1c203e1a2")}
             value={runnerLifecycleMode}
             onValueChange={(next) => {
               const value = next === "warm" || next === "per_turn" ? next : undefined;
@@ -617,7 +617,7 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && !isExternal && !isCursorCloud && runnerLifecycleMode === "warm" && (
         <Field configSection="runPolicy"
-          label="Warm idle timeout (ms)"
+          label={uiT("messages.warmIdleTimeoutMs_bb04d4fdb7")}
           hint="After this much inactivity, runnerd checkpoints and suspends the provider session. The maximum is 24 hours."
         >
           {isCreate ? (
@@ -658,7 +658,7 @@ export function CodexLocalConfigFields({
         <>
           {!managedSandboxOnly && (
             <Field configSection="advanced"
-              label="ACP server command"
+              label={uiT("common.acpServerCommand")}
               hint="Optional override for the Codex ACP server command. Defaults to the package-local codex-acp binary."
             >
               <DraftInput
@@ -678,16 +678,16 @@ export function CodexLocalConfigFields({
                 }
                 immediate
                 className={inputClass}
-                placeholder="codex-acp"
+                placeholder={uiT("messages.codexAcp_275c258e63")}
               />
             </Field>
           )}
           <Field configSection="runPolicy"
-            label="ACP session mode"
+            label={uiT("common.acpSessionMode")}
             hint="Persistent keeps ACP session state between runs. One-shot starts fresh each run."
           >
             <SelectPopover
-              aria-label="ACP session mode"
+              aria-label={uiT("common.acpSessionMode")}
               value={
                 isCreate
                   ? (values!.codexAcpMode ?? "persistent")
@@ -711,11 +711,11 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="ACP non-interactive permissions"
+            label={uiT("common.acpNoninteractivePermissions")}
             hint="Fallback if the ACP agent asks for input outside an interactive session."
           >
             <SelectPopover
-              aria-label="ACP non-interactive permissions"
+              aria-label={uiT("common.acpNoninteractivePermissions")}
               value={
                 isCreate
                   ? (values!.codexAcpNonInteractivePermissions ?? "deny")
@@ -739,8 +739,8 @@ export function CodexLocalConfigFields({
           </Field>
           {!managedSandboxOnly && (
             <Field
-              label="ACP state directory"
-              hint="Optional ACP session state directory. Defaults to Paperclip-managed organization/agent scoped storage."
+              label={uiT("common.acpStateDirectory")}
+              hint="Optional ACP session state directory. Defaults to Workturn-managed organization/agent scoped storage."
             >
               <div className="flex items-center gap-2">
                 <DraftInput
@@ -767,7 +767,7 @@ export function CodexLocalConfigFields({
             </Field>
           )}
           <Field configSection="runPolicy"
-            label="ACP warm process idle ms"
+            label={uiT("common.acpWarmProcessIdleMs")}
             hint="Defaults to 0, which closes the ACP process after each run while retaining persistent session state."
           >
             {isCreate ? (
@@ -797,7 +797,7 @@ export function CodexLocalConfigFields({
         </>
       )}
       {!runnerManaged && !hideInstructionsFile && (
-        <Field label="Agent instructions file" hint={instructionsFileHint}>
+        <Field label={uiT("common.agentInstructionsFile")} hint={instructionsFileHint}>
           <div className="flex items-center gap-2">
             <DraftInput
               value={
@@ -829,7 +829,7 @@ export function CodexLocalConfigFields({
       {!runnerManaged && (
         <>
           <ToggleField
-            label="Bypass sandbox"
+            label={uiT("messages.bypassSandbox_9af1dd7047")}
             hint={help.dangerouslyBypassSandbox}
             checked={
               isCreate
@@ -847,7 +847,7 @@ export function CodexLocalConfigFields({
             }
           />
           <ToggleField
-            label="Enable search"
+            label={uiT("messages.enableSearch_3fbfebdf38")}
             hint={help.search}
             checked={
               isCreate
@@ -861,7 +861,7 @@ export function CodexLocalConfigFields({
             }
           />
           <ToggleField
-            label="Fast mode"
+            label={uiT("common.fastMode")}
             hint={help.fastMode}
             checked={fastModeEnabled}
             onChange={(v) =>

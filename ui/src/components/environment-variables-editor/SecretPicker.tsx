@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useCallback, useMemo, useState } from "react";
 import { CornerUpLeft, Folder, KeyRound, Plus } from "lucide-react";
 import type { CompanySecret, SecretStatus } from "@paperclipai/shared";
@@ -154,6 +156,7 @@ export function SecretPicker({
   triggerClassName,
   disablePortal,
 }: SecretPickerProps) {
+  const { t: uiT } = useUiTranslation();
   const [currentPathKey, setCurrentPathKey] = useState("");
   const boundSecret = useMemo(
     () => secrets.find((secret) => secret.id === secretId) ?? null,
@@ -253,9 +256,9 @@ export function SecretPicker({
       deriveGroups={deriveGroups}
       disabled={disabled}
       disablePortal={disablePortal}
-      placeholder="Select secret…"
+      placeholder={uiT("messages.selectSecret_002572e95b")}
       searchPlaceholder="Search secrets…"
-      emptyMessage="No matching secrets"
+      emptyMessage={uiT("messages.noMatchingSecrets_a336141eff")}
       triggerClassName={cn(
         "h-(--sz-34px) min-h-(--sz-34px) font-mono text-sm",
         boundMissing && "border-destructive text-destructive",
@@ -264,13 +267,13 @@ export function SecretPicker({
       )}
       renderValue={(option) => {
         if (!option) {
-          return <span className="text-muted-foreground">Select secret…</span>;
+          return <span className="text-muted-foreground">{uiT("messages.selectSecret_002572e95b")}</span>;
         }
         if (option.missing) {
           return (
             <span className="flex w-full min-w-0 items-center gap-1.5 text-destructive">
               <KeyRound className="size-3.5 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">{option.label}</span>
+              <span className="min-w-0 flex-1 truncate">{localizedLabel(option)}</span>
             </span>
           );
         }
@@ -278,7 +281,7 @@ export function SecretPicker({
         return (
           <span className="flex w-full min-w-0 items-center gap-1.5" title={option.title}>
             <KeyRound className={cn("size-3.5 shrink-0", nonActive ? "text-amber-600" : "text-muted-foreground")} />
-            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            <span className="min-w-0 flex-1 truncate">{localizedLabel(option)}</span>
             {nonActive ? <span className="text-amber-600">({option.status})</span> : null}
           </span>
         );
@@ -287,10 +290,10 @@ export function SecretPicker({
         if (option.kind === "folder" || option.kind === "back") {
           const Icon = option.kind === "back" ? CornerUpLeft : Folder;
           return (
-            <span className="flex min-w-0 flex-1 items-center gap-1.5" title={option.title ?? option.label}>
+            <span className="flex min-w-0 flex-1 items-center gap-1.5" title={option.title ?? localizedLabel(option)}>
               <Icon className="size-3.5 shrink-0 text-muted-foreground" />
               <span className="flex min-w-0 flex-col">
-                <span className={cn("truncate text-sm", selected && "font-medium")}>{option.label}</span>
+                <span className={cn("truncate text-sm", selected && "font-medium")}>{localizedLabel(option)}</span>
                 {option.pathHint ? (
                   <span className="truncate font-mono text-(length:--text-micro) text-muted-foreground">{option.pathHint}</span>
                 ) : null}
@@ -302,12 +305,12 @@ export function SecretPicker({
         return (
           <span
             className={cn("flex min-w-0 flex-1 items-center gap-1.5", option.disabled && "opacity-60")}
-            title={option.title ?? option.label}
+            title={option.title ?? localizedLabel(option)}
           >
             <KeyRound className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="flex min-w-0 flex-col">
               <span className={cn("min-w-0 truncate font-mono text-sm", selected && "font-medium")}>
-                {option.label}
+                {localizedLabel(option)}
               </span>
               {option.pathHint && option.pathHint !== option.label ? (
                 <span className="truncate font-mono text-(length:--text-micro) text-muted-foreground">{option.pathHint}</span>
@@ -323,11 +326,10 @@ export function SecretPicker({
               <span className="flex items-center gap-1.5 text-sm">
                 <Plus className="size-3.5 shrink-0" />
                 {query.trim() ? (
-                  <span>
-                    Create secret <span className="font-mono">&ldquo;{query.trim()}&rdquo;</span>…
+                  <span>{uiT("messages.createSecret_b72a982613")}{" "}<span className="font-mono">&ldquo;{query.trim()}&rdquo;</span>…
                   </span>
                 ) : (
-                  <span>Create new secret…</span>
+                  <span>{uiT("messages.createNewSecret_e51d402a19")}</span>
                 )}
               </span>
             ),

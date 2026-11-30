@@ -56,6 +56,9 @@ import {
 } from "./connection-owner";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const BROWSE_HREF = "/apps";
 
@@ -116,6 +119,7 @@ const STATUS_CLASS: Record<AppStatus["tone"], string> = {
 };
 
 export function Connections() {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
@@ -133,7 +137,7 @@ export function Connections() {
   useEffect(() => {
     setBreadcrumbs([
       { label: "Plugins", href: "/apps" },
-      { label: "Connections" },
+      { label: "Connections", labelKey: "common.connections" },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -183,7 +187,7 @@ export function Connections() {
     },
     onError: (error) => {
       authorization.cancel();
-      pushToast({ title: "Couldn’t reach Paperclip Cloud", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "Couldn’t reach Paperclip Cloud", titleKey: "messages.couldnTReachPaperclip_79f0356575", body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -207,7 +211,7 @@ export function Connections() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't delete the connection",
+        title: "Couldn't delete the connection", titleKey: "messages.couldnTDeleteThe_1ef396039a",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -312,7 +316,7 @@ export function Connections() {
   const visibleRows = filter === "attention" ? rowsNeedingAttention : rows;
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage apps.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_c62bf64e9f")}</div>;
   }
 
   const loading = applicationsQuery.isLoading || connectionsQuery.isLoading || galleryQuery.isLoading
@@ -329,7 +333,7 @@ export function Connections() {
           onEnable={() => {
             authorization.reserve();
             const verificationUrl = connectorEnrollmentQuery.data?.verificationUrl;
-            if (verificationUrl) void authorization.open(verificationUrl).catch(error => pushToast({ title: "Couldn’t open sign-in", body: error.message, tone: "error" }));
+            if (verificationUrl) void authorization.open(verificationUrl).catch(error => pushToast({ title: "Couldn’t open sign-in", titleKey: "messages.couldnTOpenSign_656e4934db", body: error.message, tone: "error" }));
             else startConnectorEnrollment.mutate();
           }}
         />
@@ -345,25 +349,21 @@ export function Connections() {
         <div className="space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                The tools you’ve connected, and whether they’re working.
-              </p>
+              <h1 className="text-2xl font-bold tracking-tight">{uiT("common.connections")}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.theToolsYouVe_86c9613665")}</p>
             </div>
-            <Button onClick={() => navigate(BROWSE_HREF)}>Connect an app</Button>
+            <Button onClick={() => navigate(BROWSE_HREF)}>{uiT("messages.connectAnApp_bf6c07f870")}</Button>
           </header>
 
           <div className="flex flex-wrap items-center gap-2">
-            <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
-              All ({rows.length})
+            <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>{uiT("messages.all_6ddbebadc0")}{rows.length})
             </FilterChip>
             <FilterChip
               active={filter === "attention"}
               tone="danger"
               disabled={rowsNeedingAttention.length === 0}
               onClick={() => setFilter("attention")}
-            >
-              Needs attention ({rowsNeedingAttention.length})
+            >{uiT("messages.needsAttention_41b551ee39")}{rowsNeedingAttention.length})
             </FilterChip>
           </div>
 
@@ -376,13 +376,10 @@ export function Connections() {
               <ShieldQuestion className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">
-                  {reviewCount} {reviewCount === 1 ? "action is" : "actions are"} waiting for your OK
-                </div>
-                <div className="truncate text-xs text-amber-700 dark:text-amber-300">
-                  Your agents paused to check with you before making a change.
-                </div>
+                  {reviewCount} {reviewCount === 1 ? uiT("messages.actionIs_547602d87c") : uiT("messages.actionsAre_5273e4e9e2")}{" "}{uiT("messages.waitingForYourOk_ee8bba46e5")}</div>
+                <div className="truncate text-xs text-amber-700 dark:text-amber-300">{uiT("messages.yourAgentsPausedTo_c81a8bf451")}</div>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-200">Review →</span>
+              <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-200">{uiT("messages.review_ab7681eab1")}</span>
             </button>
           )}
 
@@ -395,13 +392,12 @@ export function Connections() {
               <ShieldAlert className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-red-900 dark:text-red-100">
-                  {rowsNeedingAttention.length} {rowsNeedingAttention.length === 1 ? "connection needs" : "connections need"} attention
-                </div>
+                  {rowsNeedingAttention.length} {rowsNeedingAttention.length === 1 ? uiT("messages.connectionNeeds_015cb24780") : uiT("messages.connectionsNeed_9b7c9d6dfb")}{" "}{uiT("messages.attention_e0787d272a")}</div>
                 <div className="truncate text-xs text-red-700 dark:text-red-300">
                   {floatSummary(rowsNeedingAttention)}
                 </div>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-red-800 dark:text-red-200">Fix →</span>
+              <span className="shrink-0 text-xs font-semibold text-red-800 dark:text-red-200">{uiT("messages.fix_9049952f0b")}</span>
             </button>
           )}
 
@@ -409,12 +405,12 @@ export function Connections() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-2.5">Connection</th>
-                  <th className="px-4 py-2.5">Type</th>
-                  <th className="px-4 py-2.5">Connected by</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Actions</th>
-                  <th className="px-4 py-2.5">Last used</th>
+                  <th className="px-4 py-2.5">{uiT("common.connection")}</th>
+                  <th className="px-4 py-2.5">{uiT("common.type")}</th>
+                  <th className="px-4 py-2.5">{uiT("messages.connectedBy_9952ce521b")}</th>
+                  <th className="px-4 py-2.5">{uiT("common.status")}</th>
+                  <th className="px-4 py-2.5">{uiT("common.actions")}</th>
+                  <th className="px-4 py-2.5">{uiT("common.lastUsed")}</th>
                   <th className="px-4 py-2.5" />
                 </tr>
               </thead>
@@ -488,11 +484,11 @@ export function Connections() {
                             STATUS_CLASS[status.tone],
                           )}
                         >
-                          {status.label}
+                          {localizedLabel(status)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="text-xs text-muted-foreground">{row.actionCount} on</span>
+                        <span className="text-xs text-muted-foreground">{row.actionCount}{" "}{uiT("messages.on_b8d31e8527")}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span className="text-xs text-muted-foreground">
@@ -516,7 +512,7 @@ export function Connections() {
                               variant="ghost"
                               size="icon-sm"
                               className="text-muted-foreground hover:text-destructive"
-                              aria-label={`Delete ${row.displayName} connection`}
+                              aria-label={uiT("messages.deleteConnection_3fad839214", { value0: row.displayName })}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 setConnectionToDelete({
@@ -541,9 +537,7 @@ export function Connections() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs text-muted-foreground">
-              Apps you connect become available to every agent unless you change “Who can use it”.
-            </p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.appsYouConnectBecome_b1c276b4f7")}</p>
           </div>
         </div>
       )}
@@ -556,18 +550,16 @@ export function Connections() {
       >
         <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete {connectionToDelete?.appName ?? "this"} connection?
-            </AlertDialogTitle>
+            <AlertDialogTitle>{uiT("common.delete")}{" "}{connectionToDelete?.appName ?? uiT("messages.this_1eb7960241")}{" "}{uiT("messages.connection_1df4008085")}</AlertDialogTitle>
             <AlertDialogDescription>
               {connectionToDelete && connectionToDelete.remainingConnectionCount > 0
-                ? `This connection's saved credentials are deleted and agents lose access through it immediately. Agents can still use ${connectionToDelete.appName} through ${connectionToDelete.remainingConnectionCount} other active ${connectionToDelete.remainingConnectionCount === 1 ? "connection" : "connections"}.`
-                : "The saved credentials are deleted and agents lose access immediately. Connecting it again later needs a new sign-in or key."}
+                ? uiT("messages.thisConnectionSSaved_4da27f466c", { value0: connectionToDelete.appName, value1: connectionToDelete.remainingConnectionCount, value2: connectionToDelete.remainingConnectionCount === 1 ? "connection" : "connections" })
+                : uiT("messages.theSavedCredentialsAre_a1f881ceea")}
               {connectionToDelete?.googleWorkspace ? ` ${GOOGLE_CONTENT_DELETION_NOTICE}` : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteConnection.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteConnection.isPending}>{uiT("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={!connectionToDelete || deleteConnection.isPending}
@@ -577,7 +569,7 @@ export function Connections() {
               }}
             >
               {deleteConnection.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {deleteConnection.isPending ? "Deleting..." : "Delete connection"}
+              {deleteConnection.isPending ? uiT("common.deleting") : uiT("messages.deleteConnection_e960651bab")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -599,15 +591,14 @@ function CloudConnectorEnrollmentBanner({
   busy: boolean;
   onEnable: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (status?.configured) {
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
         <ShieldCheck className="h-5 w-5 text-primary" />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold text-foreground">Paperclip-managed sign-in is ready</div>
-          <div className="truncate text-xs text-muted-foreground">
-            Provider authorization uses {status.brokerBaseUrl}; credentials stay in this instance.
-          </div>
+          <div className="text-sm font-semibold text-foreground">{uiT("messages.paperclipManagedSignIn_267735c56a")}</div>
+          <div className="truncate text-xs text-muted-foreground">{uiT("messages.providerAuthorizationUses_8a73b2b9ef")}{" "}{status.brokerBaseUrl}{uiT("messages.credentialsStayInThis_d404b53aab")}</div>
         </div>
       </div>
     );
@@ -633,15 +624,13 @@ function CloudConnectorEnrollmentBanner({
       <Cloud className="h-5 w-5 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold text-foreground">
-          {status?.status === "pending" ? "Finish Paperclip Cloud enrollment" : "Enable Paperclip-managed sign-in"}
+          {status?.status === "pending" ? uiT("messages.finishPaperclipCloudEnrollment_7a2c43bceb") : uiT("messages.enablePaperclipManagedSign_fd849c5675")}
         </div>
-        <div className="text-xs text-muted-foreground">
-          Confirm this server’s exact address before Cloud can return encrypted Google credentials to it.
-        </div>
+        <div className="text-xs text-muted-foreground">{uiT("messages.confirmThisServerS_895b87768f")}</div>
       </div>
       <Button variant="outline" size="sm" disabled={busy} onClick={onEnable}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {status?.status === "pending" ? "Continue enrollment" : "Enable"}
+        {status?.status === "pending" ? uiT("messages.continueEnrollment_97317cdb20") : uiT("common.enable")}
       </Button>
     </div>
   );
@@ -695,27 +684,21 @@ function floatSummary(rows: AppRow[]): string {
 }
 
 function EmptyConnections({ onBrowse }: { onBrowse: () => void }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The tools you’ve connected, and whether they’re working.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{uiT("common.connections")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.theToolsYouVe_86c9613665")}</p>
       </header>
 
       <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
           <AppWindow className="h-6 w-6 text-muted-foreground" />
         </div>
-        <p className="mt-4 text-sm font-medium text-foreground">No connections yet.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Add one from <span className="font-medium text-foreground">Apps</span> to give your agents
-          the tools they need.
-        </p>
-        <Button className="mt-6" onClick={onBrowse}>
-          Browse apps
-        </Button>
+        <p className="mt-4 text-sm font-medium text-foreground">{uiT("common.noConnectionsYet")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{uiT("messages.addOneFrom_9be40f9805")}{" "}<span className="font-medium text-foreground">{uiT("common.apps")}</span>{" "}{uiT("messages.toGiveYourAgents_cffbfb3fe5")}</p>
+        <Button className="mt-6" onClick={onBrowse}>{uiT("messages.browseApps_cc28cdd0d0")}</Button>
       </div>
     </div>
   );

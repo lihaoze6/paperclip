@@ -12,6 +12,8 @@ import {
 import { MobileContextualNav, type MobileContextualNavItem } from "../MobileContextualNav";
 import { SidebarNavItem } from "../SidebarNavItem";
 import { contextualSidebarStyles } from "../contextual-sidebar-styles";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 function useChatDetailNavItems(endpointId: string): MobileContextualNavItem[] {
   const endpoint = useQuery({
@@ -42,12 +44,13 @@ export function ChatDetailSidebar({
   endpointId: string;
   NavItem?: typeof SidebarNavItem;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const items = useChatDetailNavItems(endpointId);
 
   return (
     <aside className="flex h-full min-h-0 w-full flex-col border-r border-border bg-background">
       <nav
-        aria-label="Chat connection"
+        aria-label={uiT("messages.chatConnection_c3b314eca2")}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >

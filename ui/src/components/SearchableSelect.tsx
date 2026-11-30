@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { useMobileEntityPickerViewportStyle } from "@/hooks/useMobileEntityPickerViewportStyle";
 
 export interface SearchableSelectOption<TValue extends string = string> {
+  labelKey?: string;
   key: string;
   value: TValue;
   label: string;
@@ -121,6 +124,7 @@ export function SearchableSelect<
   listFooter,
   createItem,
 }: SearchableSelectProps<TValue, TOption>) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const mobileViewportStyle = useMobileEntityPickerViewportStyle();
@@ -272,7 +276,7 @@ export function SearchableSelect<
           <button
             type="button"
             className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-            aria-label="Close selector"
+            aria-label={uiT("messages.closeSelector_74de5f1da8")}
             onClick={() => closePopover({ suppressTriggerFocus: true })}
           >
             <X className="size-5" />
@@ -313,7 +317,7 @@ export function SearchableSelect<
                         >
                           {renderOption
                             ? renderOption(option, { selected })
-                            : <span className="min-w-0 truncate">{option.label}</span>}
+                            : <span className="min-w-0 truncate">{localizedLabel(option)}</span>}
                           <Check className={cn("ml-auto size-4", selected ? "opacity-100" : "opacity-0")} />
                         </CommandItem>
                       );

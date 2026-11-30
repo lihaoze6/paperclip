@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { aiConnectionsApi } from "@/api/ai-connections";
 import type { AiProvider } from "@paperclipai/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -83,13 +85,14 @@ export function SavedProviderKeySelect({
   disabled?: boolean;
   kind?: "api" | "subscription";
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-2">
       {options.length > 0 && (
         <label className="block space-y-2 text-sm">
-          <span>{kind === "api" ? "API key" : "Subscription"}</span>
+          <span>{kind === "api" ? uiT("common.apiKey") : uiT("messages.subscription_4999c6c6c7")}</span>
           <select
-            aria-label={kind === "api" ? "Saved API key" : "Saved subscription"}
+            aria-label={kind === "api" ? uiT("messages.savedApiKey_90acb76dcf") : uiT("messages.savedSubscription_d4e6deb711")}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={value}
             onChange={(event) => onChange(event.target.value)}
@@ -97,32 +100,25 @@ export function SavedProviderKeySelect({
           >
             {options.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {localizedLabel(option)}
               </option>
             ))}
             <option value="">
               {kind === "api"
-                ? "Enter a new API key"
-                : "Sign in to another account"}
+                ? uiT("messages.enterANewApi_9b6cc5e19d")
+                : uiT("messages.signInToAnother_49077ef2d8")}
             </option>
           </select>
         </label>
       )}
       {loading && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Checking saved API keys…
-        </p>
+        <p role="status" className="text-sm text-muted-foreground">{uiT("messages.checkingSavedApiKeys_b34650f622")}</p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          Some saved keys could not be loaded. You can still enter a new key.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{uiT("messages.someSavedKeysCould_1af606f55a")}</p>
       )}
       {value && (
-        <p className="text-sm text-muted-foreground">
-          Reuse this saved {kind === "api" ? "key" : "subscription"} for this
-          agent.
-        </p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.reuseThisSaved_315bac519c")}{" "}{kind === "api" ? uiT("messages.key_2c70e12b7a") : uiT("messages.subscription_a8fa7fd608")}{" "}{uiT("messages.forThisAgent_cc16afa877")}</p>
       )}
     </div>
   );

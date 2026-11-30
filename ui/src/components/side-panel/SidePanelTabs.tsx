@@ -1,3 +1,5 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
 import {
   useEffect,
   useLayoutEffect,
@@ -58,6 +60,7 @@ function SortableSidePanelTab({
   onAuxClick,
   onKeyDown,
 }: SortableSidePanelTabProps) {
+  const { t: uiT } = useUiTranslation();
   const sortable = useSortable({ id: tab.id, disabled: tab.disabled });
   return (
     <div
@@ -83,7 +86,7 @@ function SortableSidePanelTab({
       ) : null}
       <SidePanelTab
         id={tab.id}
-        label={tab.label}
+        label={localizedLabel(tab)}
         ariaLabel={tab.ariaLabel}
         icon={tab.icon}
         status={tab.status}
@@ -117,6 +120,7 @@ function StreamlinedTabDragPreview({
   width: number;
   labelIsTruncated: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div
       aria-hidden
@@ -132,7 +136,7 @@ function StreamlinedTabDragPreview({
         tab.closable === false ? "pr-1.5" : "pr-6",
         labelIsTruncated && "side-panel-tab-label-fade",
       )}>
-        {tab.label}
+        {localizedLabel(tab)}
       </span>
       {tab.closable === false ? null : (
         <span className="absolute right-0.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-muted-foreground">

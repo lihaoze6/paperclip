@@ -30,6 +30,8 @@ import {
   agentDetailHref,
   type AgentLocalDetailView,
 } from "@/pages/agent-detail-navigation";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 const localIcons = {
   overview: Sparkles,
@@ -114,6 +116,7 @@ function useAgentContextualNavigation({
 }
 
 export function AgentContextualSidebar(props: AgentContextualNavigationProps) {
+  const { t: uiT } = useWorkturnTranslation();
   const { resolvedName, groups } = useAgentContextualNavigation(props);
 
   return (
@@ -125,7 +128,7 @@ export function AgentContextualSidebar(props: AgentContextualNavigationProps) {
       className="border-r border-border bg-background"
     >
       <nav
-        aria-label={`${resolvedName} navigation`}
+        aria-label={uiT("messages.navigation_52b1883a2b", { value0: resolvedName })}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >

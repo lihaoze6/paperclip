@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { IssueContextCompaction, IssueContextUsage } from "@paperclipai/shared";
@@ -61,6 +62,7 @@ export function IssueContextUsageRow({
   issueStatus?: string;
   hasActiveRun: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const query = useQuery({
     queryKey: queryKeys.issues.contextUsage(issueId, assigneeAgentId),
     queryFn: () => issuesApi.getContextUsage(issueId),
@@ -104,7 +106,7 @@ export function IssueContextUsageRow({
 
   if (view.data) {
     return (
-      <PropertyRow label="Context">
+      <PropertyRow label={uiT("common.context")}>
         <ContextUsageMeter
           usage={contextUsageFromIssue(view.data)}
           compact={contextCompactState(view.data.compaction, compact.isPending, () => compact.mutate())}
@@ -114,11 +116,11 @@ export function IssueContextUsageRow({
   }
   if (view.kind !== "error") return null;
   return (
-    <PropertyRow label="Context">
+    <PropertyRow label={uiT("common.context")}>
       <QueryErrorState
         error={view.error}
         size="inline"
-        action="load the context window"
+        action={uiT("messages.loadTheContextWindow_c22ee023aa")}
         onRetry={view.retry}
         retrying={view.isFetching}
       />

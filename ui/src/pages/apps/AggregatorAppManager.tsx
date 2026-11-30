@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
@@ -18,22 +19,24 @@ import { cn } from "@/lib/utils";
 export function AggregatorAppManager({ app, connections, initialConnectionId, onClose }: {
   app: AggregatorAppCatalogEntry; connections: ToolConnection[]; initialConnectionId?: string; onClose: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [connectionId, setConnectionId] = useState(initialConnectionId ?? connections[0]?.id ?? "");
   const connection = connections.find(candidate => candidate.id === connectionId);
   const provider = connection?.config?.sourceTemplateKey;
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
-    <DialogHeader><DialogTitle>Manage {app.name}</DialogTitle>
-      <DialogDescription>Accounts and sign-in are managed in {isAppAggregator(provider) ? AGGREGATOR_NAMES[provider] : "the provider"}.</DialogDescription>
+    <DialogHeader><DialogTitle>{uiT("messages.manage_5a23444828")}{" "}{app.name}</DialogTitle>
+      <DialogDescription>{uiT("messages.accountsAndSignIn_8ff57d3359")}{" "}{isAppAggregator(provider) ? AGGREGATOR_NAMES[provider] : uiT("messages.theProvider_42658b9223")}.</DialogDescription>
     </DialogHeader>
-    {connections.length > 1 ? <div className="space-y-2"><Label htmlFor="manage-aggregator-gateway">Connection</Label>
+    {connections.length > 1 ? <div className="space-y-2"><Label htmlFor="manage-aggregator-gateway">{uiT("common.connection")}</Label>
       <select id="manage-aggregator-gateway" className={cn("h-9 w-full rounded-md border border-input bg-background px-3 text-sm", ANALYTICS_MASK_CLASS)} value={connectionId} onChange={event => setConnectionId(event.target.value)}>
         {connections.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
       </select></div> : null}
-    {connection ? <AccountObservations key={connection.id} app={app} connection={connection} onClose={onClose} /> : <p role="alert">This connection is no longer available.</p>}
+    {connection ? <AccountObservations key={connection.id} app={app} connection={connection} onClose={onClose} /> : <p role="alert">{uiT("messages.thisConnectionIsNo_96554f45a4")}</p>}
   </DialogContent></Dialog>;
 }
 
 function AccountObservations({ app, connection, onClose }: { app: AggregatorAppCatalogEntry; connection: ToolConnection; onClose: () => void }) {
+  const { t: uiT } = useUiTranslation();
   const queries = useQueryClient();
   const { userId, settled } = useAccountIdentity();
   const key = queryKeys.tools.aggregatorApps(connection.id, userId);
@@ -46,18 +49,18 @@ function AccountObservations({ app, connection, onClose }: { app: AggregatorAppC
   const name = provider ? AGGREGATOR_NAMES[provider] : "provider";
   const managementUrl = provider ? aggregatorManagementUrl(provider, accounts[0]?.account.managementUrl ?? (typeof connection.config?.managementUrl === "string" ? connection.config?.managementUrl : null)) : null;
   return <>
-    {queryView.kind === "error" ? <QueryErrorState error={query.error} action={`load ${name} accounts`} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
-    {refresh.error || query.data?.sync.status === "error" ? <p role="alert" className="text-sm text-destructive">Couldn’t check {name}. Last known accounts are shown.</p> : null}
-    {query.isLoading || queryView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">Loading accounts…</p> : accounts.length ? <div className="divide-y divide-border">
+    {queryView.kind === "error" ? <QueryErrorState error={query.error} action={uiT("messages.loadAccounts_d89c2e5435", { value0: name })} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
+    {refresh.error || query.data?.sync.status === "error" ? <p role="alert" className="text-sm text-destructive">{uiT("messages.couldnTCheck_d37e93aa58")}{" "}{name}{uiT("messages.lastKnownAccountsAre_1da09f84b0")}</p> : null}
+    {query.isLoading || queryView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingAccounts_2494bdb5bc")}</p> : accounts.length ? <div className="divide-y divide-border">
       {accounts.map(({ account, snapshot }) => <div key={`${snapshot.toolkit}:${account.id}`} className="py-3">
         <p className={cn("text-sm font-medium", ANALYTICS_MASK_CLASS)}>{account.alias || `${app.name} account`}</p>
-        <p className="text-xs text-muted-foreground">{snapshot.freshness === "stale" || snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000 || account.status === "UNVERIFIED" ? "Not verified" : account.status === "ACTIVE" ? "Connected" : account.status === "INITIATED" ? "Waiting for sign-in" : "Needs sign-in"}</p>
+        <p className="text-xs text-muted-foreground">{snapshot.freshness === "stale" || snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000 || account.status === "UNVERIFIED" ? uiT("messages.notVerified_1513390725") : account.status === "ACTIVE" ? uiT("common.connected") : account.status === "INITIATED" ? uiT("messages.waitingForSignIn_749a343a3a") : uiT("messages.needsSignIn_1077f6b6e6")}</p>
       </div>)}
-    </div> : <p className="text-sm text-muted-foreground">{query.data?.discovery.message ?? `No connected ${app.name} accounts.`}</p>}
+    </div> : <p className="text-sm text-muted-foreground">{query.data?.discovery.message ?? uiT("messages.noConnectedAccounts_673ccd5822", { value0: app.name })}</p>}
     <p className="text-xs text-muted-foreground">Via <Link to={`/apps/${connection.id}/permissions`} onClick={onClose} className={cn("underline underline-offset-2", ANALYTICS_MASK_CLASS)}>“{connection.name}”</Link></p>
-    <DialogFooter className="sm:justify-between"><Button variant="ghost" onClick={onClose}>Close</Button><div className="flex flex-wrap items-center gap-2">
-      <Button variant="ghost" disabled={!settled || refresh.isPending || query.data?.discovery.availability !== "available"} onClick={() => refresh.mutate()}>Refresh</Button>
-      {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">Open in {name}<ExternalLink className="size-4" /></a></Button> : null}
+    <DialogFooter className="sm:justify-between"><Button variant="ghost" onClick={onClose}>{uiT("common.close")}</Button><div className="flex flex-wrap items-center gap-2">
+      <Button variant="ghost" disabled={!settled || refresh.isPending || query.data?.discovery.availability !== "available"} onClick={() => refresh.mutate()}>{uiT("common.refresh")}</Button>
+      {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">{uiT("messages.openIn_2c8f3f64ef")}{" "}{name}<ExternalLink className="size-4" /></a></Button> : null}
     </div></DialogFooter>
   </>;
 }

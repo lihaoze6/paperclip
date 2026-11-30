@@ -49,6 +49,7 @@ import { NotRightForm, useBarProposalActions } from "./BarProposalCard";
 import { MetricGlance } from "./MetricGlance";
 import { EditBarDialog, RecordReading, useBarConversation } from "./ResponsibilityBarCard";
 import { MetricTile, useResponsibilityMetrics } from "./ResponsibilityMetricSet";
+import { useTranslation } from "@/i18n";
 
 /**
  * The bar module of the spare "One screen v2" layout. A bar is up to three
@@ -90,6 +91,7 @@ function tileGrid(count: number) {
 
 /** A proposal on the page: the sentence, then each visualization as it will look; drop supporting ones, then accept. */
 function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResponsibilityBarInteraction; agentsById: ReadonlyMap<string, Agent> }) {
+  const { t } = useTranslation();
   const now = useMemo(() => new Date(), []);
   const preview = useMemo(() => proposalVisualizations(interaction.payload, now), [interaction.payload, now]);
   const [dropped, setDropped] = useState<ReadonlySet<number>>(new Set());
@@ -106,7 +108,7 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
   return (
     <div className="flex flex-col gap-4" data-bar-proposal="" data-testid="bar-proposal">
       <div className="flex flex-col gap-1">
-        <p className="text-xs text-muted-foreground">{agentName} proposes</p>
+        <p className="text-xs text-muted-foreground">{t("messages.agentProposes_26f250463c", { agent: agentName })}</p>
         <p className="text-sm text-foreground">{interaction.payload.bar.standard}</p>
       </div>
       <div className={tileGrid(preview.metrics.length)}>
@@ -121,7 +123,7 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
                 data-dropped=""
               >
                 <span className="truncate text-sm text-muted-foreground line-through">{metric.title}</span>
-                <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => toggle(index)}>Keep</Button>
+                <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => toggle(index)}>{t("messages.keep_183f00f483")}</Button>
               </div>
             );
           }
@@ -135,7 +137,7 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
               showReadLine={false}
               className="rounded-md border border-border px-3 py-2.5"
               menu={metric.role === "primary"
-                ? supporting > 0 ? <span className="pr-1.5 pt-1 text-xs text-muted-foreground" data-always-kept="">Always kept</span> : null
+                ? supporting > 0 ? <span className="pr-1.5 pt-1 text-xs text-muted-foreground" data-always-kept="">{t("messages.alwaysKept_30431b3e9e")}</span> : null
                 : (
                   <Button
                     type="button"
@@ -143,7 +145,7 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
                     variant="ghost"
                     className="text-muted-foreground"
                     aria-label={`Drop “${metric.title}”`}
-                    title="Drop"
+                    title={t("messages.drop_c8af9ae37a")}
                     disabled={busy}
                     onClick={() => toggle(index)}
                     data-drop-metric=""
@@ -165,12 +167,10 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
         />
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-            Not right
-          </Button>
+          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>{t("messages.notRight_97354c26d5")}</Button>
           <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(keptMetricIndexes(supporting, dropped))}>
             {accept.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-            Use this bar
+            {t("messages.useThisBar_5c4fa6532e")}
           </Button>
         </div>
       )}
@@ -190,6 +190,7 @@ function VisualizationMenu({
   onRemove?: () => void;
   busy: boolean;
 }) {
+  const { t } = useTranslation();
   const kind = metric.role === "primary" ? metric.kind : null;
   const forms = responsibilityVisualizationsFor({ role: metric.role, kind, display: metric.display, unit: metric.unit });
   const current = responsibilityVisualizationOf({ display: metric.display, kind });
@@ -204,7 +205,7 @@ function VisualizationMenu({
       <DropdownMenuContent align="end">
         {forms.length > 1 ? (
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Show as</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>{t("messages.showAs_e6565cb811")}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuRadioGroup
                 value={current}
@@ -219,7 +220,7 @@ function VisualizationMenu({
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         ) : null}
-        {onRemove ? <DropdownMenuItem variant="destructive" onSelect={onRemove}>Remove</DropdownMenuItem> : null}
+        {onRemove ? <DropdownMenuItem variant="destructive" onSelect={onRemove}>{t("profile.remove")}</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -263,6 +264,7 @@ function SetVisualizations({
   now: Date;
   editable: boolean;
 }) {
+  const { t } = useTranslation();
   const query = useResponsibilityMetrics(responsibility.id);
   const metricsView = useQueryView(query);
   const { showAs, remove } = useVisualizationWrites(responsibility.id);
@@ -307,25 +309,25 @@ function SetVisualizations({
         ))}
       </div>
       {showAs.error ? (
-        <p role="alert" className="text-xs text-destructive">Couldn’t change how it is shown. {describeError(showAs.error).body}</p>
+        <p role="alert" className="text-xs text-destructive">{t("messages.couldnTChangeHowItIsShown_130295c7bf")} {describeError(showAs.error).body}</p>
       ) : null}
       <AlertDialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove “{removing?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>Its readings are kept.</AlertDialogDescription>
+            <AlertDialogTitle>{t("messages.removeTitle_bb46ae4492", { title: removing?.title ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("messages.itsReadingsAreKept_064d6dd15f")}</AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t remove it. {describeError(remove.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{t("messages.couldnTRemoveIt_2883242324")} {describeError(remove.error).body}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{t("messages.keepResponsibilityArea")}</AlertDialogCancel>
             <Button
               variant="destructive"
               disabled={remove.isPending || !removing}
               onClick={() => removing && remove.mutate(removing, { onSuccess: () => setRemoving(null) })}
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending ? t("messages.removing_d4b09919ec") : t("profile.remove")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -346,6 +348,7 @@ export function BarModule({
   /** False once it is let go or dismissed: shown for the record only. */
   editable: boolean;
 }) {
+  const { t } = useTranslation();
   const headingId = useId();
   const conversation = useBarConversation(responsibility, editable);
   const [editing, setEditing] = useState(false);
@@ -367,20 +370,20 @@ export function BarModule({
   const menu = editable && !byHandIsPrimary ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label="More for the bar">
+        <Button size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label={t("messages.moreForTheBar_f0d14f324d")}>
           <MoreHorizontal aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => setEditing(true)}>{hasMetric ? "Edit by hand" : "Set it by hand"}</DropdownMenuItem>
-        {hasMetric ? <DropdownMenuItem onSelect={() => setRecording(true)}>Record a reading</DropdownMenuItem> : null}
+        {hasMetric ? <DropdownMenuItem onSelect={() => setRecording(true)}>{t("messages.recordAReading_e82c73ca1b")}</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   ) : null;
   const changeButton = editable && hasMetric && !proposal && !talking && conversation.canTalk ? (
     <Button size="xs" variant="ghost" disabled={starting} onClick={startTalking} data-bar-edit-primary="">
       {starting ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MessageSquare aria-hidden="true" />}
-      Change it with {defaultAgent}
+      {t("messages.changeItWithAgent_cd8599c374", { agent: defaultAgent })}
     </Button>
   ) : null;
 
@@ -389,14 +392,14 @@ export function BarModule({
     body = <ProposalPreview interaction={proposal} agentsById={agentsById} />;
   } else if (!hasMetric) {
     body = !editable ? (
-      <p className="text-sm text-muted-foreground">No bar.</p>
+      <p className="text-sm text-muted-foreground">{t("messages.noBar_827a0ce728")}</p>
     ) : talking ? null : (
       <div className="flex flex-col items-start gap-3" data-bar-empty="">
-        <p className="text-sm text-muted-foreground">How will you know this is going well?</p>
+        <p className="text-sm text-muted-foreground">{t("messages.howWillYouKnowThisIsGoingWell_43aa05e233")}</p>
         {byHandIsPrimary ? (
           <>
-            <Button size="sm" onClick={() => setEditing(true)} data-bar-edit-primary="">Set it by hand</Button>
-            {noAgent ? <p className="text-xs text-muted-foreground">No agent is free to talk it through.</p> : null}
+            <Button size="sm" onClick={() => setEditing(true)} data-bar-edit-primary="">{t("messages.setItByHand_78240d5836")}</Button>
+            {noAgent ? <p className="text-xs text-muted-foreground">{t("messages.noAgentIsFreeToTalkItThrough_c3f48b519f")}</p> : null}
           </>
         ) : (
           <Button size="sm" disabled={!loaded || starting} onClick={startTalking} data-bar-edit-primary="">
@@ -413,7 +416,7 @@ export function BarModule({
   return (
     <Card id="responsibility-bar" elevation="low" className="gap-4 px-5 py-4" aria-labelledby={headingId} data-bar-module="">
       <div className="flex min-h-6 items-center justify-between gap-2">
-        <h2 id={headingId} className="text-sm font-semibold text-foreground">The bar</h2>
+        <h2 id={headingId} className="text-sm font-semibold text-foreground">{t("messages.responsibilityBar")}</h2>
         <div className="flex items-center gap-1">
           {changeButton}
           {menu}
@@ -421,14 +424,12 @@ export function BarModule({
       </div>
       {talking ? (
         <p className="text-sm text-muted-foreground" data-bar-talking="">
-          Talking it through with {talkingWith}.{" "}
-          <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-            Open the conversation
-          </Link>
+          {t("messages.talkingItThroughWithAgent_e8d1f44ab9", { agent: talkingWith })}.{" "}
+          <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">{t("messages.openTheConversation_938751c5ba")}</Link>
         </p>
       ) : null}
       {conversation.start.error ? (
-        <p role="alert" className="text-sm text-destructive">Couldn’t start the conversation. {describeError(conversation.start.error).body}</p>
+        <p role="alert" className="text-sm text-destructive">{t("messages.couldnTStartTheConversation_be11a502df")} {describeError(conversation.start.error).body}</p>
       ) : null}
       {conversation.loadError ? (
         <QueryErrorState error={conversation.loadError} size="inline" action="load the bar conversation"
@@ -440,7 +441,7 @@ export function BarModule({
         <Dialog open={recording} onOpenChange={setRecording}>
           <DialogContent className="sm:max-w-sm">
             <DialogHeader>
-              <DialogTitle>Record a reading</DialogTitle>
+              <DialogTitle>{t("messages.recordAReading_e82c73ca1b")}</DialogTitle>
               <DialogDescription className="sr-only">{responsibility.rollup.metric?.name}</DialogDescription>
             </DialogHeader>
             <RecordReading responsibility={responsibility} />

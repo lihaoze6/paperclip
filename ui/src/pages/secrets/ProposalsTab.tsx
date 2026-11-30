@@ -25,6 +25,8 @@ import {
   bindingSecretLabel,
   useProposalDecision,
 } from "./proposal-review";
+import { useTranslation as useUiTranslation } from "@/i18n";
+
 
 const DECIDED_STATUSES = ["approved", "rejected", "expired"] as const satisfies readonly SecretProposalStatus[];
 const DECIDED_LIMIT = 10;
@@ -387,6 +389,7 @@ export function ProposalsTab({
   companyId: string;
   providerConfigs: CompanySecretProviderConfig[];
 }) {
+  const { t: uiT } = useUiTranslation();
   const proposalsQuery = useQuery({
     queryKey: queryKeys.secrets.proposals(companyId, "pending"),
     queryFn: () => secretsApi.listProposals(companyId, "pending"),

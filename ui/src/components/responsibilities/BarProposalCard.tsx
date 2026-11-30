@@ -15,8 +15,7 @@ import { responsibilityPath } from "@/lib/responsibilities";
 import { Link } from "@/lib/router";
 import { ResponsibilityHealthBadge } from "./ResponsibilityHealthBadge";
 import { MetricTile } from "./ResponsibilityMetricSet";
-
-const DEFAULT_NOT_RIGHT = "That bar isn't right yet.";
+import { useTranslation } from "@/i18n";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -33,20 +32,23 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  * starting readings. Readings come from the agent's evidence, never guesses.
  */
 function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibilityBarInteraction }) {
+  const { t } = useTranslation();
   const now = useMemo(() => new Date(), []);
   const preview = proposalMetricPreview(interaction.payload, now);
   if (!preview) return null;
   const evidence = (interaction.payload.metrics ?? []).map((metric) => metric.readingsEvidence).filter(Boolean);
   return (
-    <section aria-label="Proposed metrics" className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
+    <section aria-label={t("messages.proposedMetrics_230d7905c2")} className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
       <div className="flex flex-col gap-0.5">
         <h4 className="text-xs font-medium text-muted-foreground">
-          {preview.metrics.length === 1 ? "The metric" : `${preview.metrics.length} metrics`} on the page
+          {preview.metrics.length === 1
+            ? t("messages.theMetricOnThePage_6c565b1a85")
+            : t("messages.countMetricsOnThePage_ca98be34d2", { count: preview.metrics.length })}
         </h4>
         {preview.keepsSupporting ? (
-          <p className="text-xs text-muted-foreground">Keeps the supporting metrics it has.</p>
+          <p className="text-xs text-muted-foreground">{t("messages.keepsTheSupportingMetricsItHas_0118670911")}</p>
         ) : preview.metrics.length === 1 ? (
-          <p className="text-xs text-muted-foreground">Only the bar’s own metric; any supporting metrics are removed.</p>
+          <p className="text-xs text-muted-foreground">{t("messages.onlyTheBarSOwnMetricAnySupportingMetricsAreRemoved_8166431f5e")}</p>
         ) : null}
       </div>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2" data-metric-layout="proposal">
@@ -56,14 +58,14 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
             metric={metric}
             now={now}
             primary={metric.role === "primary" ? preview.primary : null}
-            caption={`${metric.role === "primary" ? "The bar’s metric · " : ""}${RESPONSIBILITY_METRIC_DISPLAY_LABEL[metric.display]}`}
+            caption={`${metric.role === "primary" ? t("messages.theBarSMetric_383a45d073") : ""}${RESPONSIBILITY_METRIC_DISPLAY_LABEL[metric.display]}`}
             showReadLine={false}
             className="rounded-md border border-border px-3 py-2.5"
           />
         ))}
       </div>
       {evidence.length > 0 ? (
-        <p className="text-xs text-muted-foreground">Starting readings: {evidence.join(" ")}</p>
+        <p className="text-xs text-muted-foreground">{t("messages.startingReadings_795c0fa873")} {evidence.join(" ")}</p>
       ) : null}
     </section>
   );
@@ -119,8 +121,8 @@ export function NotRightForm({
   sending,
   onSend,
   onBack,
-  defaultText = DEFAULT_NOT_RIGHT,
-  placeholder = "e.g. Count only paying customers, and the target should be higher",
+  defaultText,
+  placeholder,
 }: {
   busy: boolean;
   sending: boolean;
@@ -130,31 +132,32 @@ export function NotRightForm({
   defaultText?: string;
   placeholder?: string;
 }) {
+  const { t } = useTranslation();
   const reasonId = useId();
   const [reason, setReason] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    onSend(reason.trim() || defaultText);
+    onSend(reason.trim() || defaultText || t("messages.thatBarIsnTRightYet_9def0cbdc7"));
   };
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
-      <label htmlFor={reasonId} className="text-xs text-muted-foreground">What should change? (optional)</label>
+      <label htmlFor={reasonId} className="text-xs text-muted-foreground">{t("messages.whatShouldChangeOptional_b227156540")}</label>
       <Textarea
         id={reasonId}
         rows={2}
         value={reason}
         autoFocus
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("messages.eGCountOnlyPayingCustomersAndTheTargetShouldBeHigher_1e06c212c9")}
         onChange={(event) => setReason(event.target.value)}
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}>
-          Back
+          {t("common.back")}
         </Button>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>
           {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-          Send
+          {t("common.send")}
         </Button>
       </div>
     </form>
@@ -183,6 +186,7 @@ export function BarProposalCard({
   /** In the conversation: link back to the responsibility. */
   showResponsibilityLink?: boolean;
 }) {
+  const { t } = useTranslation();
   const { payload, result } = interaction;
   const agentId = interaction.createdByAgentId;
   const [notRight, setNotRight] = useState(false);
@@ -208,9 +212,13 @@ export function BarProposalCard({
         className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="min-w-0">
-          Bar set{responsibilityLink ? <> for {responsibilityLink}</> : null}: {payload.bar.standard}
+          {responsibilityLink
+            ? t("messages.barSetForTitleStandard_adee0d8a7a", { title: payload.responsibilityTitle, standard: payload.bar.standard })
+            : t("messages.barSetStandard_ba5556a476", { standard: payload.bar.standard })}
           {keptSupporting > 0
-            ? ` With ${keptSupporting === 1 ? "1 supporting metric" : `${keptSupporting} supporting metrics`}.`
+            ? (keptSupporting === 1
+              ? t("messages.with1SupportingMetric_5cd6259b49")
+              : t("messages.withCountSupportingMetrics_830d0d491a", { count: keptSupporting }))
             : null}
         </span>
       </div>
@@ -219,24 +227,28 @@ export function BarProposalCard({
   if (interaction.status === "rejected" || result?.outcome === "replaced") {
     return (
       <p id={`interaction-${interaction.id}`} data-testid="bar-proposal-closed" className="text-sm text-muted-foreground">
-        {result?.outcome === "replaced" ? "Proposed bar, replaced by a newer one: " : "Not this bar: "}
+        {result?.outcome === "replaced"
+          ? t("messages.proposedBarReplacedByANewerOne_1f32036468")
+          : t("messages.notThisBar_b46cab53a3")}
         {payload.bar.standard}
       </p>
     );
   }
   if (interaction.status !== "pending") return null;
 
-  const agentName = agentQuery.data?.name ?? "Your agent";
+  const agentName = agentQuery.data?.name ?? t("messages.yourAgent_1ffbc15d64");
   return (
     <article id={`interaction-${interaction.id}`} data-testid="bar-proposal"
-      aria-label={`Proposed bar for ${payload.responsibilityTitle}`}
+      aria-label={t("messages.proposedBarForTitle_cbf03a2998", { title: payload.responsibilityTitle })}
       className="rounded-md border border-border bg-card/60 px-3 py-3">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agentQuery.data ?? undefined} name={agentName} size={24} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
-              {agentName} proposed a bar{responsibilityLink ? <> for {responsibilityLink}</> : null}
+              {responsibilityLink
+                ? <>{t("messages.nameProposedABarFor_ea8d1493a7", { name: agentName })} {responsibilityLink}</>
+                : t("messages.nameProposedABar_eda41235b4", { name: agentName })}
             </p>
             {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
           </div>
@@ -245,18 +257,18 @@ export function BarProposalCard({
             <p className="text-base text-foreground">{payload.bar.standard}</p>
           </div>
           <dl className="flex flex-col gap-2">
-            <Row label="Kind of measure">{payload.templateLabel}</Row>
-            <Row label="What is measured">{payload.bar.metricName}</Row>
-            <Row label="The bar">{payload.targetLabel}</Row>
+            <Row label={t("messages.responsibilityMeasureKind")}>{payload.templateLabel}</Row>
+            <Row label={t("messages.whatIsMeasured_dd9acabe86")}>{payload.bar.metricName}</Row>
+            <Row label={t("messages.responsibilityBar")}>{payload.targetLabel}</Row>
             {payload.readingLabel ? (
-              <Row label="Where it is now">
+              <Row label={t("messages.responsibilityMeasureCurrent")}>
                 <span className="tabular-nums">{payload.readingLabel}</span>
                 {payload.currentEvidence ? <span className="text-muted-foreground"> · {payload.currentEvidence}</span> : null}
               </Row>
             ) : null}
-            <Row label="How status is read">{payload.statusRule}</Row>
+            <Row label={t("messages.howStatusIsRead_765e52e8b2")}>{payload.statusRule}</Row>
             {payload.preview ? (
-              <Row label="Status with it">
+              <Row label={t("messages.statusWithIt_501fe5b042")}>
                 <span className="flex flex-wrap items-center gap-2">
                   <ResponsibilityHealthBadge health={payload.preview.health} />
                   <span className="text-muted-foreground">{payload.preview.statusSentence}</span>
@@ -279,15 +291,15 @@ export function BarProposalCard({
             <div className="flex flex-wrap items-center justify-end gap-2">
               {showConversationLink ? (
                 <Button asChild type="button" variant="ghost" size="sm">
-                  <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                  <Link to={`/issues/${interaction.issueId}`}>{t("messages.openTheConversation_938751c5ba")}</Link>
                 </Button>
               ) : null}
               <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-                Not right
+                {t("messages.notRight_97354c26d5")}
               </Button>
               <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
                 {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}
-                Use this bar
+                {t("messages.useThisBar_5c4fa6532e")}
               </Button>
             </div>
           )}

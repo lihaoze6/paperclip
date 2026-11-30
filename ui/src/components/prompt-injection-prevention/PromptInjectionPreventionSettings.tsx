@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PROMPT_INJECTION_DEFAULT_MODEL, updatePromptInjectionPreventionSchema,
@@ -25,6 +26,7 @@ export function PromptInjectionPreventionSettingsView({ settings, choices, model
   onSave: (settings: UpdatePromptInjectionPrevention) => void; onTest: () => void; onAdd?: () => void;
   onConnectionChange?: (id: string | null) => void; onDraftChange?: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [draft, setDraft] = useState(() => editable(settings));
   const modelId = useId();
   const revision = JSON.stringify(editable(settings)), draftRevision = JSON.stringify(draft);
@@ -42,9 +44,9 @@ export function PromptInjectionPreventionSettingsView({ settings, choices, model
   }, [newlyConnectedId, choices, onConnectionChange]);
   const selected = choices.find(c => c.grantId === draft.grantId);
   const dirty = revision !== draftRevision;
-  return <section aria-label="Prompt Injection Prevention" className="max-w-2xl space-y-4">
-    <h2 className="text-lg font-semibold">Prompt Injection Prevention</h2>
-    <p className="text-sm text-muted-foreground">Check tool results for instructions that could redirect your agents. The selected provider receives tool content and charges API usage. Built-in detection is used when the model is unavailable.</p>
+  return <section aria-label={uiT("messages.promptInjectionPrevention_ec943d63ca")} className="max-w-2xl space-y-4">
+    <h2 className="text-lg font-semibold">{uiT("messages.promptInjectionPrevention_ec943d63ca")}</h2>
+    <p className="text-sm text-muted-foreground">{uiT("messages.checkToolResultsFor_3fc8407334")}</p>
     <ConnectionChoiceList selectedId={draft.grantId ?? undefined} disabled={saving || testing}
       choices={choices.map(c => ({ id: c.grantId, name: c.name, description: c.status === "connected" ? "Connected" : "Needs attention",
         icon: <AppLogo name="OpenRouter" brandKey="openrouter" size={24} /> }))}
@@ -53,40 +55,41 @@ export function PromptInjectionPreventionSettingsView({ settings, choices, model
         setDraft(d => ({ ...d, connectionId: c.id, grantId, model: d.model || PROMPT_INJECTION_DEFAULT_MODEL, enabled: true }));
         onConnectionChange?.(c.id);
       }} />
-    {!choices.length && <p className="text-sm text-muted-foreground">Add a shared OpenRouter API connection to use model checks.</p>}
+    {!choices.length && <p className="text-sm text-muted-foreground">{uiT("messages.addASharedOpenrouter_7304e115a7")}</p>}
     <div className="flex items-center gap-3">
-      {onAdd && <Button variant="outline" size="sm" disabled={saving || testing} onClick={onAdd}>Add OpenRouter connection</Button>}
-      <Link to="/apps" className="text-sm underline underline-offset-4">Manage connections</Link>
+      {onAdd && <Button variant="outline" size="sm" disabled={saving || testing} onClick={onAdd}>{uiT("messages.addOpenrouterConnection_66aca6f3c9")}</Button>}
+      <Link to="/apps" className="text-sm underline underline-offset-4">{uiT("common.manageConnections")}</Link>
     </div>
     {draft.connectionId && <fieldset disabled={saving || testing} className="space-y-4">
-      {(!selected || selected.status !== "connected") && <p role="status" className="text-sm text-muted-foreground">The saved connection is unavailable. Choose a replacement, disable model checks, or clear the selection. Built-in detection stays active.</p>}
+      {(!selected || selected.status !== "connected") && <p role="status" className="text-sm text-muted-foreground">{uiT("messages.theSavedConnectionIs_f99ddf9a56")}</p>}
       <div className="space-y-2">
-        <label htmlFor={`${modelId}-input`} className="text-sm font-medium">Model</label>
+        <label htmlFor={`${modelId}-input`} className="text-sm font-medium">{uiT("common.model")}</label>
         <Input id={`${modelId}-input`} list={modelId} value={draft.model} placeholder={PROMPT_INJECTION_DEFAULT_MODEL}
           onChange={e => setDraft(d => ({ ...d, model: e.target.value }))} />
         <datalist id={modelId}>{models.map(m => <option key={m.id} value={m.id}>{m.label ?? m.id}</option>)}</datalist>
       </div>
-      <ToggleField label="Use model for prompt injection checks" checked={draft.enabled} onChange={enabled => setDraft(d => ({ ...d, enabled }))} />
+      <ToggleField label={uiT("messages.useModelForPrompt_0302a1e03f")} checked={draft.enabled} onChange={enabled => setDraft(d => ({ ...d, enabled }))} />
       <Button variant="ghost" size="sm" onClick={() => {
         setDraft(d => ({ ...d, connectionId: null, grantId: null, enabled: false })); onConnectionChange?.(null);
-      }}>Clear selection</Button>
+      }}>{uiT("common.clearSelection")}</Button>
     </fieldset>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!dirty && result && <div role={result.passed ? "status" : "alert"} className={result.passed ? "space-y-2 text-sm" : "space-y-2 text-sm text-destructive"}>
-      <p>{result.passed ? "Both model checks passed." : "Model checks did not pass. Check the connection and model, then try again."}</p>
-      {result.samples.map(s => <p key={s.name} className="text-xs">{s.name}: {s.passed ? "Passed" : s.reason ? `Model unavailable (${s.reason}); built-in detection is the fallback.` : "Incorrect verdict"} · {(s.durationMs / 1000).toFixed(2)} seconds</p>)}
+      <p>{result.passed ? uiT("messages.bothModelChecksPassed_876f970744") : uiT("messages.modelChecksDidNot_afd9879306")}</p>
+      {result.samples.map(s => <p key={s.name} className="text-xs">{s.name}: {s.passed ? uiT("messages.passed_436fe71bb9") : s.reason ? uiT("messages.modelUnavailableBuiltIn_0293d963b0", { value0: s.reason }) : uiT("messages.incorrectVerdict_543a1c9dbf")} · {(s.durationMs / 1000).toFixed(2)}{" "}{uiT("messages.seconds_59f006d63b")}</p>)}
     </div>}
     <div className="flex items-center justify-between gap-3">
       <div className="space-y-1">
-        <Button variant="outline" size="sm" onClick={onTest} disabled={dirty || !settings.enabled || saving || testing}>{testing ? "Testing…" : "Test model checks"}</Button>
-        <p className="text-xs text-muted-foreground">{dirty ? "Save changes before testing." : "Tests two fixed samples with an API charge."}</p>
+        <Button variant="outline" size="sm" onClick={onTest} disabled={dirty || !settings.enabled || saving || testing}>{testing ? uiT("messages.testing_407b7a0466") : uiT("messages.testModelChecks_e400861434")}</Button>
+        <p className="text-xs text-muted-foreground">{dirty ? uiT("messages.saveChangesBeforeTesting_10a5f25458") : uiT("messages.testsTwoFixedSamples_1dcfadd048")}</p>
       </div>
       {dirty && <Button disabled={saving || testing || !updatePromptInjectionPreventionSchema.safeParse(draft).success || (draft.enabled && selected?.status !== "connected")}
-        onClick={() => onSave(draft)}>{saving ? "Saving…" : "Save prompt injection settings"}</Button>}
+        onClick={() => onSave(draft)}>{saving ? uiT("common.saving_23e392") : uiT("messages.savePromptInjectionSettings_1a5bd4fd5c")}</Button>}
     </div>
   </section>;
 }
 export function PromptInjectionPreventionSettingsSection({ companyId }: { companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const client = useQueryClient(), key = ["prompt-injection-prevention", companyId];
   const query = useQuery({ queryKey: key, queryFn: () => promptInjectionPreventionApi.settings(companyId) });
   const [adding, setAdding] = useState(false), [newlyConnectedId, setNewlyConnectedId] = useState<string | null>(null), [connectionId, setConnectionId] = useState<string | null>(null);
@@ -100,8 +103,8 @@ export function PromptInjectionPreventionSettingsSection({ companyId }: { compan
   useEffect(() => { setAdding(false); setNewlyConnectedId(null); setConnectionId(null); }, [companyId]);
   const save = useMutation({ mutationFn: (data: UpdatePromptInjectionPrevention) => promptInjectionPreventionApi.update(companyId, data),
     onSuccess: settings => { test.reset(); client.setQueryData(key, { ...query.data, settings }); } });
-  if (query.isPending) return <p className="text-sm text-muted-foreground">Loading prompt injection settings…</p>;
-  if (query.error) return <div role="alert" className="space-y-2"><p className="text-sm text-destructive">Could not load prompt injection settings.</p><Button variant="outline" onClick={() => void query.refetch()}>Try again</Button></div>;
+  if (query.isPending) return <p className="text-sm text-muted-foreground">{uiT("messages.loadingPromptInjectionSettings_2cf6988548")}</p>;
+  if (query.error) return <div role="alert" className="space-y-2"><p className="text-sm text-destructive">{uiT("messages.couldNotLoadPrompt_4e41c167b4")}</p><Button variant="outline" onClick={() => void query.refetch()}>{uiT("common.tryAgain")}</Button></div>;
   if (!query.data?.canManage || !query.data.settings) return null;
   return <>
     <PromptInjectionPreventionSettingsView key={companyId} settings={query.data.settings} choices={query.data.choices} models={models.data}
@@ -111,7 +114,7 @@ export function PromptInjectionPreventionSettingsSection({ companyId }: { compan
       onSave={value => save.mutate(value)} onTest={() => test.mutate(revision)} onAdd={() => setAdding(true)} />
     <Dialog open={adding} onOpenChange={setAdding}>
       <DialogContent className="sm:max-w-2xl max-h-(--sz-85vh) overflow-y-auto">
-        <DialogHeader><DialogTitle>Add an OpenRouter connection</DialogTitle><DialogDescription>Use a shared API connection for prompt injection checks.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{uiT("messages.addAnOpenrouterConnection_2e30613234")}</DialogTitle><DialogDescription>{uiT("messages.useASharedApi_bca0453e5a")}</DialogDescription></DialogHeader>
         <ConnectionSetupFlow host="dialog" serviceSlug="openrouter" forceNewConnection aiConnection={{ provider: "openrouter", method: "api_key", mode: "shared" }} requiredAiOwnership="shared"
           onCancel={() => setAdding(false)} onComplete={async result => {
             const refreshed = await query.refetch();

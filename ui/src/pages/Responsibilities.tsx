@@ -37,6 +37,7 @@ import {
 import { usePageView } from "@/components/responsibilities/usePageView";
 import { Button } from "@/components/ui/button";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useTranslation } from "@/i18n";
 import { useCompany } from "@/context/CompanyContext";
 import { useAgentlessOnboardingAutoOpen } from "@/hooks/useAgentlessOnboardingAutoOpen";
 import { queryKeys } from "@/lib/queryKeys";
@@ -97,6 +98,7 @@ export function Responsibilities() {
 }
 
 function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId: string; ownerUserId: string }) {
+  const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumbs();
   const [includeLetGo, setIncludeLetGo] = useState(false);
   const [adding, setAdding] = useState<{ areaId: string | null } | null>(null);
@@ -120,7 +122,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
   useAgentlessOnboardingAutoOpen();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Dashboard" }]);
+    setBreadcrumbs([{ label: "Dashboard", labelKey: "navigation.responsibilitiesDashboard" }]);
   }, [setBreadcrumbs]);
 
   const overviewQuery = useQuery({
@@ -193,28 +195,28 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
                 <ToolbarSearch
                   query={search}
                   onQueryChange={setSearch}
-                  label="Search your dashboard"
-                  placeholder="Search"
+                  label={t("messages.searchResponsibilitiesDashboard")}
+                  placeholder={t("common.search")}
                   inputType="search"
                 />
                 <ToolbarFilterPopover
                   activeCount={routineFilter === "all" ? 0 : 1}
                   onClear={clearRoutineFilter}
-                  label="Filter responsibilities"
-                  contentLabel="Filter responsibilities"
+                  label={t("messages.filterResponsibilities")}
+                  contentLabel={t("messages.filterResponsibilities")}
                   align="start"
                   contentClassName="w-56"
                   triggerDataAttr="data-outline-v2-filter"
                 >
                   <div className="task-filters-grid">
-                    <FilterGroup title="Routines" optionsKey="routines">
+                    <FilterGroup title={t("navigation.routines")} optionsKey="routines">
                       <FilterRow
-                        label="Has routines"
+                        label={t("messages.responsibilityHasRoutines")}
                         checked={routineFilter === "has_routines"}
                         onToggle={() => setRoutineFilter((current) => (current === "has_routines" ? "all" : "has_routines"))}
                       />
                       <FilterRow
-                        label="No routines"
+                        label={t("messages.responsibilityHasNoRoutines")}
                         checked={routineFilter === "no_routines"}
                         onToggle={() => setRoutineFilter((current) => (current === "no_routines" ? "all" : "no_routines"))}
                       />
@@ -227,10 +229,10 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
           ) : null
         ) : (
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{t("navigation.responsibilitiesDashboard")}</h1>
             {view === "full" ? (
               <>
-                <p className="text-sm text-muted-foreground">What you own, whether each one is meeting its bar, and the work underneath.</p>
+                <p className="text-sm text-muted-foreground">{t("messages.responsibilitiesDashboardDescription")}</p>
                 {overview ? <ProvenanceLine responsibilities={overview.responsibilities} agentName={agentName} /> : null}
               </>
             ) : null}
@@ -239,26 +241,26 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
         <div className="flex flex-wrap items-center justify-end gap-2">
           {visiting ? (
             <Button variant="ghost" onClick={leave} data-dashboard-back="">
-              Back
+              {t("common.back")}
             </Button>
           ) : null}
           {view === "outline_v2" ? (
             // The page's one primary action, last in the row after search.
             <Button onClick={() => setAddingArea(true)}>
               <Plus aria-hidden="true" />
-              New area
+              {t("messages.newResponsibilityArea")}
             </Button>
           ) : null}
           {view === "full" || view === "board" ? (
             <>
               <Button variant="outline" onClick={() => setAddingArea(true)}>
                 <Plus aria-hidden="true" />
-                Add area
+                {t("messages.addResponsibilityArea")}
               </Button>
               {isEmpty ? null : (
                 <Button onClick={() => openAdd(null)}>
                   <Plus aria-hidden="true" />
-                  Add responsibility
+                  {t("messages.addResponsibility")}
                 </Button>
               )}
             </>

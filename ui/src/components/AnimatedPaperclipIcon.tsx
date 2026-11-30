@@ -1,6 +1,32 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type { SVGProps } from "react";
 import { cn } from "../lib/utils";
 import { useBlockingPageGate } from "../hooks/usePageContentReady";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
+
+const WORKTURN_MARK_PATH = "M5 7.5 9 18l3-7 3 7 4-10.5";
+
+export function WorkturnMark({ className, ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      focusable="false"
+      {...props}
+    >
+      <rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity="0.12" />
+      <path
+        d={WORKTURN_MARK_PATH}
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function AnimatedPaperclipIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -12,10 +38,10 @@ export function AnimatedPaperclipIcon({ className, ...props }: SVGProps<SVGSVGEl
     >
       <path
         className="paperclip-thinking-icon-path"
-        d="M16 6 l-8.414 8.586 a2.000 2.000 0 0 0 2.828 2.828 l8.414 -8.586 a4.000 4.000 0 1 0 -5.657 -5.657 l-8.379 8.551 a6.000 6.000 0 1 0 8.485 8.485 l8.379 -8.551"
+        d={WORKTURN_MARK_PATH}
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.25"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -25,6 +51,7 @@ export function AnimatedPaperclipIcon({ className, ...props }: SVGProps<SVGSVGEl
 
 /** Full-page loading state: a large, centered, gray animated paperclip. */
 export function PaperclipLoading({ className }: { className?: string }) {
+  const { t: uiT } = useWorkturnTranslation();
   // While a full-page loading state is on screen the page has not loaded.
   useBlockingPageGate();
   return (
@@ -33,7 +60,7 @@ export function PaperclipLoading({ className }: { className?: string }) {
       className={cn("flex min-h-dvh w-full items-center justify-center", className)}
     >
       <AnimatedPaperclipIcon className="h-24 w-24 text-muted-foreground" />
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{uiT("common.loading")}</span>
     </div>
   );
 }

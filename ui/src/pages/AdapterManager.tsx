@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 /**
  * @fileoverview Adapter Manager page — install, view, and manage external adapters.
  *
@@ -66,6 +68,7 @@ function AdapterRow({
   toggleTitleDisabled?: string;
   disabledBadgeLabel?: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <li>
       <div className="flex items-center gap-4 px-4 py-3">
@@ -75,13 +78,13 @@ function AdapterRow({
               {/* The server reports label = raw type id, so prefer the display
                   registry's human label; keep a real self-reported label if an
                   external adapter ever provides one. */}
-              {adapter.label && adapter.label !== adapter.type ? adapter.label : getAdapterLabel(adapter.type)}
+              {adapter.label && adapter.label !== adapter.type ? localizedLabel(adapter) : getAdapterLabel(adapter.type)}
             </span>
-            <Badge variant="outline">{adapter.source === "external" ? "External" : "Built-in"}</Badge>
+            <Badge variant="outline">{adapter.source === "external" ? uiT("messages.external_68c114ea9c") : uiT("messages.builtIn_1f43948106")}</Badge>
             {adapter.source === "external" && (
               adapter.isLocalPath
-                ? <span title="Installed from local path"><FolderOpen className="h-4 w-4 text-amber-500" /></span>
-                : <span title="Installed from npm"><Package className="h-4 w-4 text-red-500" /></span>
+                ? <span title={uiT("messages.installedFromLocalPath_743c385f9d")}><FolderOpen className="h-4 w-4 text-amber-500" /></span>
+                : <span title={uiT("messages.installedFromNpm_9478a78137")}><Package className="h-4 w-4 text-red-500" /></span>
             )}
             {adapter.version && (
               <Badge variant="secondary" className="font-mono text-(length:--text-nano)">
@@ -89,18 +92,15 @@ function AdapterRow({
               </Badge>
             )}
             {adapter.overriddenBuiltin && (
-              <Badge variant="secondary" className="text-blue-600 border-blue-400">
-                Overrides built-in
-              </Badge>
+              <Badge variant="secondary" className="text-blue-600 border-blue-400">{uiT("messages.overridesBuiltIn_e82d10b275")}</Badge>
             )}
             {overriddenBy && (
-              <Badge variant="secondary" className="text-blue-600 border-blue-400">
-                Overridden by {overriddenBy}
+              <Badge variant="secondary" className="text-blue-600 border-blue-400">{uiT("messages.overriddenBy_2aa9c62166")}{" "}{overriddenBy}
               </Badge>
             )}
             {adapter.disabled && (
               <Badge variant="secondary" className="text-amber-600 border-amber-400">
-                {disabledBadgeLabel ?? "Hidden from menus"}
+                {disabledBadgeLabel ?? uiT("messages.hiddenFromMenus_d4553ce92c")}
               </Badge>
             )}
           </div>
@@ -109,8 +109,7 @@ function AdapterRow({
             {adapter.packageName && adapter.packageName !== adapter.type && (
               <> · {adapter.packageName}</>
             )}
-            {" · "}{adapter.modelsCount} models
-          </p>
+            {" · "}{adapter.modelsCount}{" "}{uiT("messages.models_8edcc26c0f")}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {onReinstall && (
@@ -118,7 +117,7 @@ function AdapterRow({
               variant="outline"
               size="icon-sm"
               className="h-8 w-8"
-              title="Reinstall adapter (pull latest from npm)"
+              title={uiT("messages.reinstallAdapterPullLatest_fac31295d1")}
               disabled={isReinstalling}
               onClick={() => onReinstall(adapter.type)}
             >
@@ -130,7 +129,7 @@ function AdapterRow({
               variant="outline"
               size="icon-sm"
               className="h-8 w-8"
-              title="Reload adapter (hot-swap)"
+              title={uiT("messages.reloadAdapterHotSwap_54a31f7a77")}
               disabled={isReloading}
               onClick={() => onReload(adapter.type)}
             >
@@ -142,8 +141,8 @@ function AdapterRow({
             size="icon-sm"
             className="h-8 w-8"
             title={adapter.disabled
-              ? (toggleTitleEnabled ?? "Show in agent menus")
-              : (toggleTitleDisabled ?? "Hide from agent menus")}
+              ? (toggleTitleEnabled ?? uiT("messages.showInAgentMenus_58da8df8a3"))
+              : (toggleTitleDisabled ?? uiT("messages.hideFromAgentMenus_cb0d975682"))}
             disabled={isToggling}
             onClick={() => onToggle(adapter.type, !adapter.disabled)}
           >
@@ -154,7 +153,7 @@ function AdapterRow({
               variant="outline"
               size="icon-sm"
               className="h-8 w-8 text-destructive hover:text-destructive"
-              title="Remove adapter"
+              title={uiT("messages.removeAdapter_8335c33d85")}
               onClick={() => onRemove(adapter.type)}
             >
               <Trash2 className="h-4 w-4" />
@@ -188,6 +187,7 @@ function ReinstallDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const { data: latestVersion, isLoading: isFetchingVersion } = useQuery({
     queryKey: ["npm-latest-version", adapter?.packageName],
     queryFn: () => {
@@ -204,49 +204,41 @@ function ReinstallDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!o) onCancel(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Reinstall Adapter</DialogTitle>
-          <DialogDescription>
-            This will pull the latest version of{" "}
-            <strong>{adapter?.packageName}</strong> from npm and hot-swap
-            the running adapter module. Existing agents will use the new
-            version on their next run.
-          </DialogDescription>
+          <DialogTitle>{uiT("messages.reinstallAdapter_c5c600771e")}</DialogTitle>
+          <DialogDescription>{uiT("messages.thisWillPullThe_3395f71105")}{" "}
+            <strong>{adapter?.packageName}</strong>{" "}{uiT("messages.fromNpmAndHot_1eeab2ad7e")}</DialogDescription>
         </DialogHeader>
 
         <div className="rounded-md border bg-muted/50 px-4 py-3 text-sm space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Package</span>
+            <span className="text-muted-foreground">{uiT("common.package")}</span>
             <span className="font-mono">{adapter?.packageName}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Current</span>
+            <span className="text-muted-foreground">{uiT("common.current")}</span>
             <span className="font-mono">
-              {adapter?.version ? `v${adapter.version}` : "unknown"}
+              {adapter?.version ? `v${adapter.version}` : uiT("messages.unknown_b23a6a8439")}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Latest on npm</span>
+            <span className="text-muted-foreground">{uiT("messages.latestOnNpm_6ff23d6c1c")}</span>
             <span className="font-mono">
               {isFetchingVersion
-                ? "checking..."
+                ? uiT("messages.checking_382cdb362d")
                 : latestVersion
                   ? `v${latestVersion}`
-                  : "unavailable"}
+                  : uiT("messages.unavailable_ba691ba042")}
             </span>
           </div>
           {isUpToDate && (
-            <p className="text-xs text-muted-foreground pt-1">
-              Already on the latest version.
-            </p>
+            <p className="text-xs text-muted-foreground pt-1">{uiT("messages.alreadyOnTheLatest_2a171a6185")}</p>
           )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isReinstalling}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={onCancel} disabled={isReinstalling}>{uiT("common.cancel")}</Button>
           <Button disabled={isReinstalling} onClick={onConfirm}>
-            {isReinstalling ? "Reinstalling..." : "Reinstall"}
+            {isReinstalling ? uiT("messages.reinstalling_a99f8cff19") : uiT("messages.reinstall_c630a782a9")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -255,6 +247,7 @@ function ReinstallDialog({
 }
 
 export function AdapterManager() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompany } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const queryClient = useQueryClient();
@@ -270,8 +263,8 @@ export function AdapterManager() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "Adapters" },
+      { label: "Settings", labelKey: "common.settings", href: "/company/settings" },
+      { label: "Adapters", labelKey: "common.adapters" },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs]);
 
@@ -294,13 +287,13 @@ export function AdapterManager() {
       setInstallVersion("");
       setIsLocalPath(false);
       pushToast({
-        title: "Adapter installed",
+        title: "Adapter installed", titleKey: "messages.adapterInstalled_c42ca698dd",
         body: `Type "${result.type}" registered successfully.${result.version ? ` (v${result.version})` : ""}`,
         tone: "success",
       });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Install failed", body: err.message, tone: "error" });
+      pushToast({ title: "Install failed", titleKey: "messages.installFailed_33b4717bdc", body: err.message, tone: "error" });
     },
   });
 
@@ -308,10 +301,10 @@ export function AdapterManager() {
     mutationFn: (type: string) => adaptersApi.remove(type),
     onSuccess: () => {
       invalidate();
-      pushToast({ title: "Adapter removed", tone: "success" });
+      pushToast({ title: "Adapter removed", titleKey: "messages.adapterRemoved_dea8d71177", tone: "success" });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Removal failed", body: err.message, tone: "error" });
+      pushToast({ title: "Removal failed", titleKey: "messages.removalFailed_59ac9c0ed7", body: err.message, tone: "error" });
     },
   });
 
@@ -322,7 +315,7 @@ export function AdapterManager() {
       invalidate();
     },
     onError: (err: Error) => {
-      pushToast({ title: "Toggle failed", body: err.message, tone: "error" });
+      pushToast({ title: "Toggle failed", titleKey: "messages.toggleFailed_607e19c13a", body: err.message, tone: "error" });
     },
   });
 
@@ -333,7 +326,7 @@ export function AdapterManager() {
       invalidate();
     },
     onError: (err: Error) => {
-      pushToast({ title: "Override toggle failed", body: err.message, tone: "error" });
+      pushToast({ title: "Override toggle failed", titleKey: "messages.overrideToggleFailed_f11f7bbf55", body: err.message, tone: "error" });
     },
   });
 
@@ -344,13 +337,13 @@ export function AdapterManager() {
       invalidateDynamicParser(result.type);
       invalidateConfigSchemaCache(result.type);
       pushToast({
-        title: "Adapter reloaded",
+        title: "Adapter reloaded", titleKey: "messages.adapterReloaded_3a4c526d82",
         body: `Type "${result.type}" reloaded.${result.version ? ` (v${result.version})` : ""}`,
         tone: "success",
       });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Reload failed", body: err.message, tone: "error" });
+      pushToast({ title: "Reload failed", titleKey: "messages.reloadFailed_a82cb91836", body: err.message, tone: "error" });
     },
   });
 
@@ -361,13 +354,13 @@ export function AdapterManager() {
       invalidateDynamicParser(result.type);
       invalidateConfigSchemaCache(result.type);
       pushToast({
-        title: "Adapter reinstalled",
+        title: "Adapter reinstalled", titleKey: "messages.adapterReinstalled_90cebc5a87",
         body: `Type "${result.type}" updated from npm.${result.version ? ` (v${result.version})` : ""}`,
         tone: "success",
       });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Reinstall failed", body: err.message, tone: "error" });
+      pushToast({ title: "Reinstall failed", titleKey: "messages.reinstallFailed_df33a52cd2", body: err.message, tone: "error" });
     },
   });
 
@@ -391,7 +384,7 @@ export function AdapterManager() {
       menuDisabled: !!a.disabled,
     }));
 
-  if (isLoading) return <div className="p-4 text-sm text-muted-foreground">Loading adapters...</div>;
+  if (isLoading) return <div className="p-4 text-sm text-muted-foreground">{uiT("messages.loadingAdapters_245c1f9612")}</div>;
 
   const isMutating = installMutation.isPending || removeMutation.isPending || toggleMutation.isPending || overrideMutation.isPending || reloadMutation.isPending || reinstallMutation.isPending;
 
@@ -401,24 +394,19 @@ export function AdapterManager() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Cpu className="h-6 w-6 text-muted-foreground" />
-          <h1 className="text-xl font-semibold">Adapters</h1>
-          <Badge variant="outline" className="text-amber-600 border-amber-400">
-            Alpha
-          </Badge>
+          <h1 className="text-xl font-semibold">{uiT("common.adapters")}</h1>
+          <Badge variant="outline" className="text-amber-600 border-amber-400">{uiT("messages.alpha_b1a96dd646")}</Badge>
         </div>
 
         <Dialog open={installDialogOpen} onOpenChange={setInstallDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
-              <Plus className="h-4 w-4" />
-              Install Adapter
-            </Button>
+              <Plus className="h-4 w-4" />{uiT("messages.installAdapter_76bd921a3e")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Install External Adapter</DialogTitle>
-              <DialogDescription>
-                Add an adapter from npm or a local path. The adapter package must export <code className="text-xs bg-muted px-1 py-0.5 rounded">createServerAdapter()</code>.
+              <DialogTitle>{uiT("messages.installExternalAdapter_4d74bb6ede")}</DialogTitle>
+              <DialogDescription>{uiT("messages.addAnAdapterFrom_1cb23d03ec")}{" "}<code className="text-xs bg-muted px-1 py-0.5 rounded">createServerAdapter()</code>.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -434,9 +422,7 @@ export function AdapterManager() {
                   )}
                   onClick={() => setIsLocalPath(false)}
                 >
-                  <Package className="h-3.5 w-3.5" />
-                  npm package
-                </button>
+                  <Package className="h-3.5 w-3.5" />{uiT("messages.npmPackage_d6ee71088d")}</button>
                 <button
                   type="button"
                   className={cn(
@@ -447,15 +433,13 @@ export function AdapterManager() {
                   )}
                   onClick={() => setIsLocalPath(true)}
                 >
-                  <FolderOpen className="h-3.5 w-3.5" />
-                  Local path
-                </button>
+                  <FolderOpen className="h-3.5 w-3.5" />{uiT("messages.localPath_e335847f88")}</button>
               </div>
 
               {isLocalPath ? (
                 /* Local path input */
                 <div className="grid gap-2">
-                  <Label htmlFor="adapterLocalPath">Path to adapter package</Label>
+                  <Label htmlFor="adapterLocalPath">{uiT("messages.pathToAdapterPackage_a57e6183fe")}</Label>
                   <div className="flex gap-2">
                     <Input
                       id="adapterLocalPath"
@@ -466,27 +450,25 @@ export function AdapterManager() {
                     />
                     <ChoosePathButton />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Accepts Linux, WSL, and Windows paths. Windows paths are auto-converted.
-                  </p>
+                  <p className="text-xs text-muted-foreground">{uiT("messages.acceptsLinuxWslAnd_af412d3616")}</p>
                 </div>
               ) : (
                 /* npm package input */
                 <>
                   <div className="grid gap-2">
-                    <Label htmlFor="adapterPackageName">Package Name</Label>
+                    <Label htmlFor="adapterPackageName">{uiT("messages.packageName_75da9a761b")}</Label>
                     <Input
                       id="adapterPackageName"
-                      placeholder="my-paperclip-adapter"
+                      placeholder={uiT("messages.myPaperclipAdapter_be2c6c2b0e")}
                       value={installPackage}
                       onChange={(e) => setInstallPackage(e.target.value)}
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="adapterVersion">Version (optional)</Label>
+                    <Label htmlFor="adapterVersion">{uiT("messages.versionOptional_df410f1555")}</Label>
                     <Input
                       id="adapterVersion"
-                      placeholder="latest"
+                      placeholder={uiT("messages.latest_5e1e2bcac3")}
                       value={installVersion}
                       onChange={(e) => setInstallVersion(e.target.value)}
                     />
@@ -495,7 +477,7 @@ export function AdapterManager() {
               )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>{uiT("common.cancel")}</Button>
               <Button
                 onClick={() =>
                   installMutation.mutate({
@@ -506,7 +488,7 @@ export function AdapterManager() {
                 }
                 disabled={!installPackage || installMutation.isPending}
               >
-                {installMutation.isPending ? "Installing..." : "Install"}
+                {installMutation.isPending ? uiT("common.installing") : uiT("common.install")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -518,11 +500,8 @@ export function AdapterManager() {
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-foreground">External adapters are alpha.</p>
-            <p className="text-muted-foreground">
-              The adapter plugin system is under active development. APIs and storage format may change.
-              Use the power icon to hide adapters from agent menus without removing them.
-            </p>
+            <p className="font-medium text-foreground">{uiT("messages.externalAdaptersAreAlpha_b203f6948e")}</p>
+            <p className="text-muted-foreground">{uiT("messages.theAdapterPluginSystem_06d90b06a4")}</p>
           </div>
         </div>
       </div>
@@ -531,17 +510,15 @@ export function AdapterManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">External Adapters</h2>
+          <h2 className="text-base font-semibold">{uiT("messages.externalAdapters_f8caa9094d")}</h2>
         </div>
 
         {externalAdapters.length === 0 ? (
           <Card className="bg-muted/30">
             <CardContent className="flex flex-col items-center justify-center py-10">
               <Cpu className="h-10 w-10 text-muted-foreground mb-4" />
-              <p className="text-sm font-medium">No external adapters installed</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Install an adapter package to extend model support.
-              </p>
+              <p className="text-sm font-medium">{uiT("messages.noExternalAdaptersInstalled_4f42a491c2")}</p>
+              <p className="text-xs text-muted-foreground mt-1">{uiT("messages.installAnAdapterPackage_68814655e4")}</p>
             </CardContent>
           </Card>
         ) : (
@@ -588,11 +565,11 @@ export function AdapterManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Built-in Adapters</h2>
+          <h2 className="text-base font-semibold">{uiT("messages.builtInAdapters_4cba737d7b")}</h2>
         </div>
 
         {builtinAdapters.length === 0 && overriddenBuiltins.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No built-in adapters found.</div>
+          <div className="text-sm text-muted-foreground">{uiT("messages.noBuiltInAdapters_5d52feaeee")}</div>
         ) : (
           <Card className="block py-0">
           <ul className="divide-y">
@@ -643,18 +620,14 @@ export function AdapterManager() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove Adapter</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove the <strong>{removeType}</strong> adapter?
-              It will be unregistered and removed from the adapter store.
-              {removeType && adapters?.find((a) => a.type === removeType)?.packageName && (
-                <> npm packages will be cleaned up from disk.</>
+            <DialogTitle>{uiT("messages.removeAdapter_bc2ff90399")}</DialogTitle>
+            <DialogDescription>{uiT("messages.areYouSureYou_dfcc174348")}{" "}<strong>{removeType}</strong>{" "}{uiT("messages.adapterItWillBe_d4e27ba42b")}{removeType && adapters?.find((a) => a.type === removeType)?.packageName && (
+                <>{" "}{uiT("messages.npmPackagesWillBe_d21135b5f7")}</>
               )}
-              {" "}This action cannot be undone.
-            </DialogDescription>
+              {" "}{uiT("common.thisActionCannotBeUndone")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRemoveType(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRemoveType(null)}>{uiT("common.cancel")}</Button>
             <Button
               variant="destructive"
               disabled={removeMutation.isPending}
@@ -666,7 +639,7 @@ export function AdapterManager() {
                 }
               }}
             >
-              {removeMutation.isPending ? "Removing..." : "Remove"}
+              {removeMutation.isPending ? uiT("messages.removing_60d18e42fd") : uiT("common.remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { t as translate, useTranslation as useUiTranslation } from "@/i18n";
 import { connectionRemovalToast, GOOGLE_CONTENT_DELETION_NOTICE } from "@/features/connections/googleAccessRemoval";
 import { AGGREGATOR_NAMES, aggregatorManagementUrl, isAppAggregator, type AggregatorAppSnapshot, type AggregatorAppsResponse } from "@paperclipai/shared/aggregator-apps";
 import type { CatalogSource } from "./CatalogSourceFilters";
@@ -173,7 +175,7 @@ const NOTEWORTHY_PLUGIN_SLUGS = ["cloudflare", "mixpanel", "clickup", "pagerduty
 
 type ConnectionState = {
   kind: "connected" | "attention" | "paused" | "draft";
-  label: string;
+  label: string; labelKey?: string;
   message: string | null;
 };
 
@@ -374,12 +376,12 @@ function connectorAction(
   chatConnectorsEnabled: boolean,
   agentId?: string | null,
 ): {
-  label: string;
+  label: string; labelKey?: string;
   href: string | null;
   title?: string;
 } {
-  if (row.entry?.aiConnectionRouter) return { label: "Add connection pool", href: row.entry.availability?.available === false ? null : connectHrefFor(row.entry), title: row.entry.availability?.reason };
-  if (row.aggregatorApp && isInstalled(row)) return { label: "Manage", href: null };
+  if (row.entry?.aiConnectionRouter) return { label: "Add connection pool", labelKey: "messages.connectorAddConnectionPool", href: row.entry.availability?.available === false ? null : connectHrefFor(row.entry), title: row.entry.availability?.reason };
+  if (row.aggregatorApp && isInstalled(row)) return { label: "Manage", labelKey: "messages.connectorManage", href: null };
   const applicationId = row.applications[0]?.id ?? null;
   const chatHref = (row.slug === "agentmail" || chatConnectorsEnabled)
     ? chatConnectHref(
@@ -389,15 +391,17 @@ function connectorAction(
       )
     : null;
   if (row.connections.length > 0 || row.chatEndpoints.length > 0) {
-    if (chatHref) return { label: "Add connection", href: chatHref };
+    if (chatHref) return { label: "Add connection", labelKey: "messages.connectorAddConnection", href: chatHref };
     if (row.entry && applicationId) {
       return {
         label: "Add account",
+        labelKey: "messages.connectorAddAccount",
         href: additionalConnectionHref(row.entry, applicationId),
       };
     }
     return {
       label: "Add account",
+      labelKey: "messages.connectorAddAccount",
       href: applicationId ? `/apps/app/${applicationId}/permissions` : null,
     };
   }
@@ -405,23 +409,30 @@ function connectorAction(
   if (row.entry?.availability?.available === false) {
     return {
       label: "Unavailable",
+      labelKey: "messages.connectorUnavailable",
       href: null,
       title:
         row.entry.availability.reason ??
-        "This connector is unavailable on this instance.",
+        translate("messages.connectorUnavailableOnInstance"),
     };
   }
-  if (chatHref) return { label: "Connect", href: chatHref };
+  if (chatHref) return { label: "Connect", labelKey: "messages.connectorConnect", href: chatHref };
   // AI accounts share the Connect action across subscription and key methods.
   // Tool connectors retain their capability-specific setup verbs.
   if (row.entry) {
+    const setupVerb = connectionSetupVerbForApp(row.entry);
+    const aiConnection = row.entry.methods?.every(method => method.purpose === "ai");
     return {
-      label: row.entry.methods?.every(method => method.purpose === "ai") ? "Connect" : connectionSetupVerbForApp(row.entry),
+      label: aiConnection ? "Connect" : setupVerb,
+      labelKey: aiConnection
+        ? "messages.connectorConnect"
+        : setupVerb === "Add key" ? "messages.connectorAddKey" : "messages.connectorConnect",
       href: connectHrefFor(row.entry),
     };
   }
   return {
     label: "Connect",
+    labelKey: "messages.connectorConnect",
     href: applicationId ? `/apps/app/${applicationId}/permissions` : null,
   };
 }
@@ -452,6 +463,7 @@ function accountActionHref(
  * account; unconnected providers retain the same catalog setup flows.
  */
 export function Browse({ renderAccountDetails = (connection) => connection.connectionPurpose === "ai" && !aiConnectionRouterPluginKey(connection) ? <ManagedAiConnectionRow connection={connection} /> : null }: { renderAccountDetails?: (connection: ToolConnection) => ReactNode } = {}) {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const { pluginKey, categoryId: categoryParam } = useParams<{ pluginKey?: string; categoryId?: string }>();
   const categoryId = isPluginCategoryId(categoryParam) ? categoryParam : null;
@@ -623,7 +635,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       });
       const body =
           target.pool ? "The connections in the pool are kept." : target.kind === "chat"
-            ? `${target.providerName} is disconnected. Existing Paperclip tasks remain available.`
+            ? `${target.providerName} is disconnected. Existing Workturn tasks remain available.`
             : target.remainingConnectionCount > 0
             ? `${target.providerName} still has ${target.remainingConnectionCount} active ${target.remainingConnectionCount === 1 ? "connection" : "connections"} available to agents.`
             : `${target.providerName} is no longer available to agents through this connection. Its saved credentials were deleted.`;
@@ -636,7 +648,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't remove the connection",
+        title: "Couldn't remove the connection", titleKey: "messages.couldnTRemoveThe_3999fa23e3",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -652,7 +664,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       // it at submission time: concurrent edits must invalidate this consent.
       setConnectionToRemove({ ...target, accountName: pool.name, poolRevision: pool.revision });
     } catch (error) {
-      pushToast({ title: "Couldn't open the connection pool", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "Couldn't open the connection pool", titleKey: "messages.couldnTOpenThe_8f52ab6e24", body: describeError(error).body, tone: "error" });
     }
   }
 
@@ -734,7 +746,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     }
     const nativeChatApps = [
       { slug: "speko", name: "Speko", description: "Talk with an agent using experimental browser voice." },
-      { slug: "agentmail", name: "AgentMail", description: "Give agents email inboxes and handle each conversation as a task." },
+      { slug: "agentmail", name: "AgentMail", description: uiT("messages.connectorAgentMailDescription") },
       { slug: "imessage-photon", name: "iMessage Photon", description: "Message agents and share photos from Apple Messages with a dedicated Photon number." },
       {
         slug: "slack",
@@ -862,6 +874,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       );
       if (!target) {
         const names = {
+          "nextcloud-local": "nextcloud-local",
           speko: "Speko",
           slack: "Slack",
           github: "GitHub",
@@ -1144,9 +1157,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
 
   if (!selectedCompanyId) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">
-        Select an organization to manage connectors.
-      </div>
+      <div className="p-6 text-sm text-muted-foreground">{uiT("messages.selectAnOrganizationTo_85993a68ec")}</div>
     );
   }
 
@@ -1182,7 +1193,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       {loadFailure ? (
         <QueryErrorState
           error={loadFailure.error}
-          action="load every connector"
+          action={uiT("messages.loadEveryConnector_8d6a99069d")}
           onRetry={() => {
             loadFailure.retry();
             void galleryQuery.refetch();
@@ -1194,22 +1205,22 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         />
       ) : null}
 
-      {refreshAggregator.error ? <p role="alert" className="text-sm text-destructive">Couldn’t refresh the gateway. Last known accounts are shown.</p> : null}
+      {refreshAggregator.error ? <p role="alert" className="text-sm text-destructive">{uiT("messages.couldnTRefreshThe_91221fe51a")}</p> : null}
       {aiDefaultsView.kind === "error" && <QueryErrorState size="inline" error={aiDefaultsView.error} action="load AI account defaults"
         onRetry={aiDefaultsView.retry} retrying={aiDefaultsView.isFetching} />}
       {aiDefaults.error && aiDefaults.failedProvider && <AiDefaultError provider={AI_PROVIDERS[aiDefaults.failedProvider].name}
         pending={aiDefaults.pending(aiDefaults.failedProvider)} onRetry={aiDefaults.retry} />}
 
       {loading ? (
-        <div className="space-y-3" aria-label="Loading connectors">
+        <div className="space-y-3" aria-label={uiT("messages.loadingConnectors_2d1897ee96")}>
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-24 w-full rounded-xl" />
           ))}
         </div>
       ) : nothingMatches && !pluginKey ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground">
-          <p className="flex items-center gap-2"><Link2 className="h-4 w-4" />No connectors match “{query.trim()}”.</p>
-          <Button variant="outline" size="sm" onClick={() => changeQuery("")}>Clear search</Button>
+          <p className="flex items-center gap-2"><Link2 className="h-4 w-4" />{uiT("messages.noConnectorsMatch_faad7a5617")}{query.trim()}”.</p>
+          <Button variant="outline" size="sm" onClick={() => changeQuery("")}>{uiT("common.clearSearch")}</Button>
         </div>
       ) : (
         openRow ? (
@@ -1281,14 +1292,14 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         )
       )}
 
-      {accountLoadErrors.length ? <p role="alert" className="text-sm text-destructive">Couldn’t load {Array.from(new Set(accountLoadErrors)).join(" or ")} accounts. Use Refresh in the connection’s menu to try again.</p> : null}
+      {accountLoadErrors.length ? <p role="alert" className="text-sm text-destructive">{uiT("messages.couldnTLoad_2f47a59e04")}{" "}{Array.from(new Set(accountLoadErrors)).join(" or ")}{" "}{uiT("messages.accountsUseRefreshIn_0275aa46bd")}</p> : null}
 
       {!loading && !pluginKey && !marketplace && catalogRows.length > 0 ? <nav aria-label="Connector catalog pages" className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-muted-foreground" role="status">{pageStart + 1}–{Math.min(pageStart + CATALOG_PAGE_SIZE, catalogRows.length)} of {catalogRows.length.toLocaleString()} connectors</p>
+        <p className="text-muted-foreground" role="status">{pageStart + 1}–{Math.min(pageStart + CATALOG_PAGE_SIZE, catalogRows.length)}{" "}{uiT("messages.of_28391d3bc6")}{" "}{catalogRows.length.toLocaleString()}{" "}{uiT("messages.connectors_9064fade0b")}</p>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>Previous</Button>
-          <span className="text-xs text-muted-foreground">Page {currentPage} of {pageCount}</span>
-          <Button variant="outline" size="sm" disabled={currentPage === pageCount} onClick={() => { setPage(currentPage + 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>Next</Button>
+          <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>{uiT("common.previous")}</Button>
+          <span className="text-xs text-muted-foreground">{uiT("common.page")}{" "}{currentPage}{" "}{uiT("messages.of_28391d3bc6")}{" "}{pageCount}</span>
+          <Button variant="outline" size="sm" disabled={currentPage === pageCount} onClick={() => { setPage(currentPage + 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>{uiT("common.next")}</Button>
         </div>
       </nav> : null}
 
@@ -1313,14 +1324,14 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
               Remove {connectionToRemove?.accountName ?? "this"} connection?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {connectionToRemove?.pool ? "The connections in this pool are kept." : connectionToRemove && Object.values(AGGREGATOR_NAMES).includes(connectionToRemove.providerName as "Composio")
-                ? `This removes the saved ${connectionToRemove.providerName} connection from Paperclip and agents lose access through it. Your apps and accounts remain connected in ${connectionToRemove.providerName}.`
+              {connectionToRemove?.pool ? uiT("messages.theConnectionsInThis_107725f9bf") : connectionToRemove && Object.values(AGGREGATOR_NAMES).includes(connectionToRemove.providerName as "Composio")
+                ? uiT("messages.thisRemovesTheSaved_cf595ddc2e", { value0: connectionToRemove.providerName, value1: connectionToRemove.providerName })
                 : connectionToRemove?.kind === "chat"
-                ? `This connection will stop receiving new work from ${connectionToRemove.providerName}. Existing Paperclip tasks and conversation history remain available. This does not delete the app, bot, or account in ${connectionToRemove.providerName}.`
+                ? uiT("messages.thisConnectionWillStop_5480bbe3b6", { value0: connectionToRemove.providerName, value1: connectionToRemove.providerName })
                 : connectionToRemove &&
                     connectionToRemove.remainingConnectionCount > 0
-                  ? `This connection's saved credentials are deleted and agents lose access through it immediately. They can still use ${connectionToRemove.providerName} through ${connectionToRemove.remainingConnectionCount} other active ${connectionToRemove.remainingConnectionCount === 1 ? "connection" : "connections"}.`
-                  : "The saved credentials are deleted and agents lose access immediately. Connecting it again later requires a new sign-in or key."}
+                  ? uiT("messages.thisConnectionSSaved_40f314b230", { value0: connectionToRemove.providerName, value1: connectionToRemove.remainingConnectionCount, value2: connectionToRemove.remainingConnectionCount === 1 ? "connection" : "connections" })
+                  : uiT("messages.theSavedCredentialsAre_9c0b82dfa8")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {connectionToRemove?.googleWorkspace ? (
@@ -1345,9 +1356,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
             {describeError(removeConnection.error).body}
           </p> : null}
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel disabled={removeConnection.isPending}>
-              Cancel
-            </AlertDialogCancel>
+            <AlertDialogCancel disabled={removeConnection.isPending}>{uiT("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={!connectionToRemove || removeConnection.isPending}
@@ -1362,7 +1371,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
               ) : (
                 <Trash2 />
               )}
-              {removeConnection.isPending ? "Removing…" : "Remove connection"}
+              {removeConnection.isPending ? uiT("messages.removing_d4b09919ec") : uiT("messages.removeConnection_e9e9e26c6c")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1422,6 +1431,7 @@ export function ConnectorCard({
   /** "page" drops the logo and name, which the plugin page header already shows, and keeps every account open. */
   variant?: "list" | "page";
 }) {
+  const { t: uiT } = useUiTranslation();
   // The user's toggle only applies while the default it overrode still holds, so a new search reopens the list.
   const [expandedOverride, setExpandedOverride] = useState<{ open: boolean; defaultExpanded: boolean } | null>(null);
   useEffect(() => {
@@ -1432,6 +1442,7 @@ export function ConnectorCard({
     chatProviderVisible(row.slug, chatConnectorsEnabled),
     preselectedAgentId,
   );
+  const actionLabel = localizedLabel(action);
   const upstreamAccounts = (row.upstreamApps ?? []).flatMap(snapshot => {
     const connection = connectionById?.get(snapshot.connectionId);
     return connection ? snapshot.accounts.map((account, index) => ({ connection, account, snapshot,
@@ -1487,7 +1498,7 @@ export function ConnectorCard({
             })}
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {row.aggregatorApp && row.upstreamApps?.some(app => app.accounts.length > 0) ? `Accounts managed in ${[...new Set(row.upstreamApps?.map(app => AGGREGATOR_NAMES[app.provider ?? "composio"]))].join(" and ")}.` : row.description}
+            {row.aggregatorApp && row.upstreamApps?.some(app => app.accounts.length > 0) ? uiT("messages.accountsManagedIn_f7e7bc4809", { value0: [...new Set(row.upstreamApps?.map(app => AGGREGATOR_NAMES[app.provider ?? "composio"]))].join(" and ") }) : row.description}
           </p>
         </div>
         {setupEnabled && <Button
@@ -1499,7 +1510,7 @@ export function ConnectorCard({
           onClick={onPrimaryAction}
           aria-label={`${action.label} ${row.name}`}
         >
-          {action.label}
+          {actionLabel}
         </Button>}
       </div>}
 
@@ -1507,8 +1518,8 @@ export function ConnectorCard({
         {collapsible ? (
           <CollapsibleTrigger className="flex w-full items-center gap-2 border-t border-border px-4 py-3 text-left text-sm text-muted-foreground hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <ChevronRight className={`h-4 w-4 shrink-0 transition-transform${expanded ? " rotate-90" : ""}`} aria-hidden="true" />
-            <span className="font-medium text-foreground">{connectionCount} connections</span>
-            {attentionCount > 0 ? <span className="text-destructive">· {attentionCount} {attentionCount === 1 ? "needs" : "need"} attention</span> : null}
+            <span className="font-medium text-foreground">{connectionCount}{" "}{uiT("messages.connections_1e5fac8674")}</span>
+            {attentionCount > 0 ? <span className="text-destructive">· {attentionCount} {attentionCount === 1 ? uiT("messages.needs_266d1c70a4") : uiT("messages.need_be8dff00b0")}{" "}{uiT("messages.attention_e0787d272a")}</span> : null}
           </CollapsibleTrigger>
         ) : null}
         <CollapsibleContent className={variant === "page" ? "divide-y divide-border" : undefined}>
@@ -1564,10 +1575,10 @@ export function ConnectorCard({
               return <ConnectionAccountRowLayout key={`${connection.id}:${snapshot.toolkit}:${account.id}`} state={state} accountName={name}
                 source={<><AppLogo name={providerName} brandKey={provider} size={16} compact /><span>Managed by {providerName} ·</span><button type="button" className={cn("max-w-full truncate hover:underline", ANALYTICS_MASK_CLASS)} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>“{connection.name}”</button></>}
                 onOpen={manage} openLabel={`Manage ${name}`}>
-                <DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label={`Manage ${name} connection`}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label={uiT("messages.manageConnection_0f8db6a986", { value0: name })}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
-                    {managementUrl ? <DropdownMenuItem asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">Open in {providerName}<ExternalLink className="size-4" /></a></DropdownMenuItem>
-                      : <DropdownMenuItem disabled title="Set the management URL on this gateway to open its console">Open in {providerName}<ExternalLink className="size-4" /></DropdownMenuItem>}
+                    {managementUrl ? <DropdownMenuItem asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">{uiT("messages.openIn_2c8f3f64ef")}{" "}{providerName}<ExternalLink className="size-4" /></a></DropdownMenuItem>
+                      : <DropdownMenuItem disabled title={uiT("messages.setTheManagementUrl_349e0c5753")}>{uiT("messages.openIn_2c8f3f64ef")}{" "}{providerName}<ExternalLink className="size-4" /></DropdownMenuItem>}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </ConnectionAccountRowLayout>;
@@ -1582,7 +1593,7 @@ export function ConnectorCard({
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <AgentAvatar agent={chatAgentById?.get(endpoint.assignedAgentId) ?? { id: endpoint.assignedAgentId, name: endpoint.assignedAgentName }}
-                      size={40} label={`${endpoint.assignedAgentName} avatar`} />
+                      size={40} label={uiT("messages.avatar_2a8557470f", { value0: endpoint.assignedAgentName })} />
                     <div className="min-w-0">
                       <div className="flex min-w-0 items-center gap-1.5">
                         <button
@@ -1604,7 +1615,7 @@ export function ConnectorCard({
                       <p className="truncate text-xs text-muted-foreground">
                         {endpoint.providerAccountLabel ??
                           endpoint.botLabel ??
-                          "Provider identity"}
+                          uiT("messages.providerIdentity_656eefd90b")}
                       </p>
                     </div>
                   </div>
@@ -1613,16 +1624,14 @@ export function ConnectorCard({
                       { createdByUserId: (endpoint.connectionId ? connectionById?.get(endpoint.connectionId)?.createdByUserId : null) ?? endpoint.sponsorUserId ?? null }, userProfileById,
                     )} />
                     {["paused", "attention", "revoked"].includes(endpoint.status) && <span className="text-xs text-muted-foreground">
-                      {endpoint.status === "attention" ? "Needs attention" : endpoint.status === "revoked" ? "Access revoked" : "Paused"}
+                      {endpoint.status === "attention" ? uiT("messages.needsAttention_c1ebc78178") : endpoint.status === "revoked" ? uiT("messages.accessRevoked_42849e0bea") : uiT("common.paused")}
                     </span>}
                     {chatEndpointNeedsSetup(endpoint) ? (
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => onNavigate(`/apps/chat/connect?provider=${endpoint.provider}&purpose=chat&resume=${endpoint.id}`)}
-                      >
-                        Finish setup
-                      </Button>
+                      >{uiT("common.finishSetup")}</Button>
                     ) : null}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -1630,7 +1639,7 @@ export function ConnectorCard({
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Manage ${endpoint.assignedAgentName} ${row.name} connection`}
+                          aria-label={uiT("messages.manageConnection_dcf0ebf9da", { value0: endpoint.assignedAgentName, value1: row.name })}
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
@@ -1651,9 +1660,7 @@ export function ConnectorCard({
                             remainingConnectionCount: 0,
                           })}
                         >
-                          <Trash2 />
-                          Remove connection
-                        </DropdownMenuItem>
+                          <Trash2 />{uiT("common.removeConnection")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -1704,6 +1711,7 @@ function ConnectionAccountRow({
   onConfigureExecutor?: () => void;
   setupEnabled?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const state = connectionState(connection);
   const actionHref = accountActionHref(row, connection);
   const accountName = connectionDisplayNameForOwner(
@@ -1727,9 +1735,9 @@ function ConnectionAccountRow({
           >
             {state.kind === "attention"
               ? connection.requiresReauthorization === false
-                ? "Retry access"
-                : "Reconnect"
-              : "Finish setup"}
+                ? uiT("messages.retryAccess_e5222230e0")
+                : uiT("common.reconnect")
+              : uiT("messages.finishSetup_bc01ae77f3")}
           </Button>
         ) : state.kind === "draft" ? null : (
           <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" aria-label={`${accountName} settings`} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>
@@ -1743,7 +1751,7 @@ function ConnectionAccountRow({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={`Manage ${accountName} connection`}
+              aria-label={uiT("messages.manageConnection_0f8db6a986", { value0: accountName })}
             >
               <MoreHorizontal className="h-4 w-4" />
             </Button>
@@ -1753,20 +1761,15 @@ function ConnectionAccountRow({
               pending={aiDefaults.pending(account.provider)} onSelect={() => aiDefaults.choose(account)} />}
             <DropdownMenuItem
               onSelect={() => onNavigate(`/apps/${connection.id}/permissions`)}
-            >
-              Permissions
-            </DropdownMenuItem>
+            >{uiT("common.permissions")}</DropdownMenuItem>
             {onRefreshComposio ? <DropdownMenuItem disabled={refreshingComposio} onSelect={onRefreshComposio}>
-              {refreshingComposio ? <Loader2 className="animate-spin" /> : null}
-              Refresh {isAppAggregator(row.slug) ? AGGREGATOR_NAMES[row.slug] : "Composio"}
+              {refreshingComposio ? <Loader2 className="animate-spin" /> : null}{uiT("common.refresh")}{" "}{isAppAggregator(row.slug) ? AGGREGATOR_NAMES[row.slug] : uiT("messages.composio_2e85588bb0")}
             </DropdownMenuItem> : null}
-            {row.slug === "arcade" && onConfigureArcade ? <DropdownMenuItem onSelect={onConfigureArcade}>{discovery?.discovery.availability === "setup_required" ? "Set up account sync" : "Account sync settings"}</DropdownMenuItem> : null}
-            {row.slug === "executor" && onConfigureExecutor ? <DropdownMenuItem onSelect={onConfigureExecutor}>Console URL</DropdownMenuItem> : null}
+            {row.slug === "arcade" && onConfigureArcade ? <DropdownMenuItem onSelect={onConfigureArcade}>{discovery?.discovery.availability === "setup_required" ? uiT("messages.setUpAccountSync_a621e05174") : uiT("messages.accountSyncSettings_31edd42701")}</DropdownMenuItem> : null}
+            {row.slug === "executor" && onConfigureExecutor ? <DropdownMenuItem onSelect={onConfigureExecutor}>{uiT("messages.consoleUrl_2550c53b32")}</DropdownMenuItem> : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-              <Trash2 />
-              Remove connection
-            </DropdownMenuItem>
+              <Trash2 />{uiT("common.removeConnection")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
     </ConnectionAccountRowLayout>
@@ -1818,22 +1821,23 @@ function ConnectionAccountRowLayout({ state, accountName, afterName, owner, sour
 }
 
 function ConnectionStatusIcon({ state }: { state: ConnectionState }) {
+  const { t: uiT } = useUiTranslation();
   if (state.kind === "connected") {
     return (
       <span
         className="mt-0.5 text-emerald-600 dark:text-emerald-400"
-        title={state.label}
+        title={localizedLabel(state)}
       >
         <Check className="h-4 w-4" aria-hidden="true" />
-        <span className="sr-only">{state.label}</span>
+        <span className="sr-only">{localizedLabel(state)}</span>
       </span>
     );
   }
   if (state.kind === "attention") {
     return (
-      <span className="mt-0.5 text-destructive" title={state.label}>
+      <span className="mt-0.5 text-destructive" title={localizedLabel(state)}>
         <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-        <span className="sr-only">{state.label}</span>
+        <span className="sr-only">{localizedLabel(state)}</span>
       </span>
     );
   }
@@ -1841,17 +1845,17 @@ function ConnectionStatusIcon({ state }: { state: ConnectionState }) {
     return (
       <span
         className="mt-0.5 text-amber-600 dark:text-amber-400"
-        title={state.label}
+        title={localizedLabel(state)}
       >
         <Clock3 className="h-4 w-4" aria-hidden="true" />
-        <span className="sr-only">{state.label}</span>
+        <span className="sr-only">{localizedLabel(state)}</span>
       </span>
     );
   }
   return (
-    <span className="mt-0.5 text-muted-foreground" title={state.label}>
+    <span className="mt-0.5 text-muted-foreground" title={localizedLabel(state)}>
       <PauseCircle className="h-4 w-4" aria-hidden="true" />
-      <span className="sr-only">{state.label}</span>
+      <span className="sr-only">{localizedLabel(state)}</span>
     </span>
   );
 }

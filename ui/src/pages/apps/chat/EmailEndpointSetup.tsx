@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { isUuidLike } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
 import { describeError } from "@/api/errors";
@@ -87,13 +88,15 @@ function readEmailSetupDraft(key: string): Partial<EmailSetupDraft> {
 }
 
 export function EmailEndpointSetup() {
+  const { t: uiT } = useUiTranslation();
   const { selectedCompanyId } = useCompany();
   const [params] = useSearchParams();
-  if (!selectedCompanyId) return <p role="status" className="p-6 text-sm text-muted-foreground">Loading email setup…</p>;
+  if (!selectedCompanyId) return <p role="status" className="p-6 text-sm text-muted-foreground">{uiT("messages.loadingEmailSetup_99851b1d17")}</p>;
   return <EmailEndpointSetupForm key={`${selectedCompanyId}:${params.get("resume") ?? params.get("setupId") ?? params.get("connectionId") ?? "new"}:${params.get("agentId") ?? "choose"}`} companyId={selectedCompanyId} />;
 }
 
 function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
+  const { t: uiT } = useUiTranslation();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const cache = useQueryClient();
@@ -311,7 +314,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
     : inspectedView.kind === "error" ? inspectedView
     : agentsView.kind === "error" ? agentsView : null;
   const setupError = writeError ? <p role="alert" className="text-sm text-destructive">{describeError(writeError).body}</p>
-    : readFailure ? <QueryErrorState size="inline" error={readFailure.error} action="load email setup" onRetry={readFailure.retry} retrying={readFailure.isFetching} />
+    : readFailure ? <QueryErrorState size="inline" error={readFailure.error} action={uiT("messages.loadEmailSetup_0589cb21f6")} onRetry={readFailure.retry} retrying={readFailure.isFetching} />
     : null;
   const busy = connect.isPending || setup.isPending;
   const identityReady = inboxesLoaded && (!resumeId || requestId !== resumeId || !!pendingEndpoint) && (!pendingEndpoint || pendingEndpoint.assignedAgentId === agentId);
@@ -340,45 +343,45 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
   };
   return <div className="mx-auto max-w-xl space-y-6 p-6">
     <header className="space-y-2">
-      <h1 className="text-xl font-bold">{step === 2 ? "Your agent’s email is ready" : "Give an agent an email address"}</h1>
+      <h1 className="text-xl font-bold">{step === 2 ? uiT("messages.yourAgentSEmail_85c34512e2") : uiT("messages.giveAnAgentAn_1597b60b58")}</h1>
     </header>
-    {step < 2 && inboxesView.kind === "error" && <QueryErrorState error={inboxes.error} action="load email setup progress"
+    {step < 2 && inboxesView.kind === "error" && <QueryErrorState error={inboxes.error} action={uiT("messages.loadEmailSetupProgress_4718f1243b")}
       onRetry={inboxesView.retry} retrying={inboxesView.isFetching} />}
-    {step < 2 && resumeId === requestId && inboxesLoaded && !pendingEndpoint && <p role="alert" className="text-sm text-destructive">This email setup could not be found. Return to Connectors and start a new connection.</p>}
+    {step < 2 && resumeId === requestId && inboxesLoaded && !pendingEndpoint && <p role="alert" className="text-sm text-destructive">{uiT("messages.thisEmailSetupCould_f16421fccf")}</p>}
     {step < 2 && <ChatSetupNavigation labels={["Agent", "Email address"]} step={step}
       availableStep={step} disabled={busy} onSelect={index => { setup.reset(); setStep(index as 0 | 1); }} />}
     {step === 0 && <form className="space-y-6" onSubmit={event => { event.preventDefault(); if (canContinue) connect.mutate(); }}>
       <div className="space-y-2">
-        <Label htmlFor="email-agent">Agent</Label>
+        <Label htmlFor="email-agent">{uiT("common.agent")}</Label>
         <AgentSelect id="email-agent" value={agentId} disabled={busy || agents.isPending || !inboxesLoaded || !!pendingEndpoint}
-          placeholder="Choose an agent" emptyMessage="No agents found." triggerClassName="h-10"
+          placeholder={uiT("common.chooseAnAgent")} emptyMessage={uiT("common.noAgentsFound")} triggerClassName="h-10"
           agents={(agents.data ?? []).filter(a => !["terminated", "pending_approval"].includes(a.status))}
           onChange={id => { setAgentId(id); setUsername((agents.data?.find(a => a.id === id)?.name ?? "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").slice(0, 64)); }} />
       </div>
       {!pendingAddress && <AgentMailCredentialField companyId={companyId} connectionId={selectedCredentialId}
         onConnectionChange={selectCredential} value={apiKey} onChange={value => { setApiKey(value); connect.reset(); }} disabled={busy} />}
       {restrictedInbox && <div className="space-y-2 text-sm">
-        <p className="text-muted-foreground">That key only connects {restrictedInbox}. Choose a saved account key or enter one to create a new address.</p>
+        <p className="text-muted-foreground">{uiT("messages.thatKeyOnlyConnects_7d51b7265c")}{" "}{restrictedInbox}{uiT("messages.chooseASavedAccount_a304191f06")}</p>
         <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy || !(selectedCredentialId || apiKey.trim())}
-          onClick={() => { setAllowInboxKey(true); setRestrictedInbox(""); connect.reset(); }}>Use the existing inbox instead</Button>
+          onClick={() => { setAllowInboxKey(true); setRestrictedInbox(""); connect.reset(); }}>{uiT("messages.useTheExistingInbox_69515538f7")}</Button>
       </div>}
       {lowTrust && !scoped && <div role="alert" className="space-y-2 text-sm">
-        <p>This agent needs a work boundary before it can receive email.</p>
-        <Button type="button" variant="outline" size="sm" onClick={openTrust}>Configure work boundary</Button>
+        <p>{uiT("messages.thisAgentNeedsA_36e1f013c4")}</p>
+        <Button type="button" variant="outline" size="sm" onClick={openTrust}>{uiT("messages.configureWorkBoundary_a2eb390aa7")}</Button>
       </div>}
       {setupError}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-        <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>Cancel</Button>
-        <Button disabled={!canContinue}>{connect.isPending ? "Connecting…" : "Continue"}<ArrowRight className="size-4" /></Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>{uiT("common.cancel")}</Button>
+        <Button disabled={!canContinue}>{connect.isPending ? uiT("common.connecting_72021e") : uiT("common.continue")}<ArrowRight className="size-4" /></Button>
       </div>
     </form>}
     {step === 1 && <form className="space-y-6" onSubmit={event => { event.preventDefault(); if (canCreate) setup.mutate(); }}>
       <div className="space-y-2">
-        <Label htmlFor={addressMode === "new" ? "email-name" : "email-existing"}>{chosen?.name}’s email address</Label>
+        <Label htmlFor={addressMode === "new" ? "email-name" : "email-existing"}>{chosen?.name}{uiT("messages.sEmailAddress_c5184d00ac")}</Label>
         {pendingAddress ? <>
           <p className="text-sm font-medium">{pendingAddress}</p>
-          <p className="text-sm text-muted-foreground">This address was created in AgentMail. Finish connecting it to {chosen?.name}{scopedKey ? "." : ", or choose a different address. The original inbox will stay in AgentMail."}</p>
-          {!scopedKey && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy} onClick={chooseAnotherAddress}>Choose a different address</Button>}
+          <p className="text-sm text-muted-foreground">{uiT("messages.thisAddressWasCreated_b4e3b1bc70")}{" "}{chosen?.name}{scopedKey ? "." : uiT("messages.orChooseADifferent_f16cb217e9")}</p>
+          {!scopedKey && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy} onClick={chooseAnotherAddress}>{uiT("messages.chooseADifferentAddress_0ccb8a0c7c")}</Button>}
         </> : addressMode === "new" ? <>
           <div className="flex items-center gap-2">
             <Input id="email-name" className="min-w-0" value={username} maxLength={64} autoComplete="off" spellCheck={false} disabled={busy}
@@ -393,78 +396,75 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
         </> : <select id="email-existing" className={cn(selectClass, ANALYTICS_MASK_CLASS)} value={pendingAddress ?? inboxId} disabled={busy || scopedKey || !!pendingAddress}
           aria-invalid={!!addressError} aria-describedby={addressError ? "email-address-error" : undefined}
           onChange={event => { setInboxId(event.target.value); setup.reset(); }}>
-          <option value="">Choose an inbox</option>
+          <option value="">{uiT("messages.chooseAnInbox_9678be0977")}</option>
           {inspected.data?.inboxes.map(i => {
             const assigned = inboxes.data?.some(e => e.id !== requestId && e.address === i.inbox_id && e.status !== "archived");
-            return <option key={i.inbox_id} value={i.inbox_id} disabled={assigned}>{i.inbox_id}{assigned ? " — already assigned" : ""}</option>;
+            return <option key={i.inbox_id} value={i.inbox_id} disabled={assigned}>{i.inbox_id}{assigned ? (" " + uiT("messages.alreadyAssigned_8b4ed4c7d9")) : ""}</option>;
           })}
         </select>}
         {scopedKey && !pendingAddress && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy}
-          onClick={() => { setAllowInboxKey(false); setStep(0); }}>Choose a key for a new address</Button>}
+          onClick={() => { setAllowInboxKey(false); setStep(0); }}>{uiT("messages.chooseAKeyFor_00d6cfcbdc")}</Button>}
         {addressError && <p id="email-address-error" role="alert" className="text-sm text-destructive">{addressError}</p>}
         {checkingNewAddress && !addressError && <p id="email-address-status" role="status" className="text-sm text-muted-foreground">
-          {addressCheck.checking ? "Checking address…" : addressCheck.error ? `Could not check this address. ${addressCheck.error}`
-            : addressCheck.result?.status === "unknown" ? "AgentMail confirms availability when you create the address." : null}
+          {addressCheck.checking ? uiT("messages.checkingAddress_ca18ac28f2") : addressCheck.error ? uiT("messages.couldNotCheckThis_7114d69222", { value0: addressCheck.error })
+            : addressCheck.result?.status === "unknown" ? uiT("messages.agentmailConfirmsAvailabilityWhen_5be518d9fb") : null}
         </p>}
-        {suggestions.length > 0 && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label="Suggested email addresses">
-          <span className="text-muted-foreground">Try:</span>
+        {suggestions.length > 0 && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={uiT("messages.suggestedEmailAddresses_5b8d1fe750")}>
+          <span className="text-muted-foreground">{uiT("messages.try_0289538212")}</span>
           {suggestions.map(name => <Button key={name} type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy}
             onClick={() => { setUsername(name); setup.reset(); }}>{name}@{domain}</Button>)}
         </div>}
         {!scopedKey && !pendingAddress && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy}
           onClick={() => { setAddressMode(addressMode === "new" ? "existing" : "new"); setup.reset(); }}>
-          {addressMode === "new" ? "Use an existing inbox" : "Create a new address"}
+          {addressMode === "new" ? uiT("messages.useAnExistingInbox_797916bdfe") : uiT("messages.createANewAddress_71311ae115")}
         </Button>}
       </div>
       <Card className="py-4">
         <CardHeader className="px-4">
-          <h2 className="text-sm font-medium">How it Works</h2>
-          <CardDescription>Incoming email creates tasks for {chosen?.name}. Replies stay in the same task.</CardDescription>
+          <h2 className="text-sm font-medium">{uiT("messages.howItWorks_3a6dd51406")}</h2>
+          <CardDescription>{uiT("messages.incomingEmailCreatesTasks_03722ca1c5")}{" "}{chosen?.name}{uiT("messages.repliesStayInThe_cb792e9c97")}</CardDescription>
         </CardHeader>
       </Card>
       <details className="space-y-4">
-        <summary className="cursor-pointer text-sm text-muted-foreground">Advanced options</summary>
+        <summary className="cursor-pointer text-sm text-muted-foreground">{uiT("messages.advancedOptions_9443ff6946")}</summary>
         <div className="space-y-4">
           {addressMode === "new" && <div className="space-y-2">
-            <a className="text-sm underline" href="https://docs.agentmail.to/custom-domains" target="_blank" rel="noreferrer">Set up a custom domain ↗</a>
+            <a className="text-sm underline" href="https://docs.agentmail.to/custom-domains" target="_blank" rel="noreferrer">{uiT("messages.setUpACustom_5317d83e2d")}</a>
           </div>}
           <div className="space-y-2">
-            <Label htmlFor="email-mode">Receiving</Label>
+            <Label htmlFor="email-mode">{uiT("messages.receiving_fa8162869d")}</Label>
             <select id="email-mode" value={mode} disabled={busy} className={selectClass} onChange={event => setMode(event.target.value as typeof mode)}>
-              <option value="websocket">Live connection</option><option value="webhook">Webhook</option>
+              <option value="websocket">{uiT("messages.liveConnection_2f4eeda9ca")}</option><option value="webhook">{uiT("messages.webhook_4814f62c10")}</option>
             </select>
           </div>
           <EmailSafetyNotice />
           <div className="space-y-2 text-sm">
-            <p>{lowTrust && scoped ? "Low-trust review configured" : "Manage which tasks and tools this agent can access."}</p>
-            <Button type="button" variant="outline" size="sm" onClick={openTrust}>Review trust settings</Button>
+            <p>{lowTrust && scoped ? uiT("messages.lowTrustReviewConfigured_71c8f51d9e") : uiT("messages.manageWhichTasksAnd_8e7e4e6bd2")}</p>
+            <Button type="button" variant="outline" size="sm" onClick={openTrust}>{uiT("messages.reviewTrustSettings_a4f53058ca")}</Button>
           </div>
         </div>
       </details>
       {setupError}
-      {inspected.isPending && <p role="status" className="text-sm text-muted-foreground">Loading email options…</p>}
+      {inspected.isPending && <p role="status" className="text-sm text-muted-foreground">{uiT("messages.loadingEmailOptions_edf09d7eff")}</p>}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => { setup.reset(); setStep(0); }}><ArrowLeft className="size-4" />Back</Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => { setup.reset(); setStep(0); }}><ArrowLeft className="size-4" />{uiT("common.back")}</Button>
         <Button disabled={!canCreate}>
-          {setup.isPending ? "Connecting…" : pendingAddress ? "Finish connecting" : addressMode === "new" ? "Create email address" : "Connect email address"}<ArrowRight className="size-4" />
+          {setup.isPending ? uiT("common.connecting_72021e") : pendingAddress ? uiT("messages.finishConnecting_802dfbb2c9") : addressMode === "new" ? uiT("messages.createEmailAddress_4167dbc6e8") : uiT("messages.connectEmailAddress_41a136a450")}<ArrowRight className="size-4" />
         </Button>
       </div>
     </form>}
     {step === 2 && <div className="space-y-6">
       <div className="space-y-2"><p className="flex items-center gap-2 font-medium"><Check className="size-4" />{setup.data?.address}</p>
-        <p className="text-sm text-muted-foreground">{chosen?.name} can now receive email at this address.</p></div>
+        <p className="text-sm text-muted-foreground">{chosen?.name}{" "}{uiT("messages.canNowReceiveEmail_e3b097f46d")}</p></div>
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-        <Button variant="ghost" onClick={leave}>Email settings</Button><Button onClick={() => navigate("/apps")}>Done</Button>
+        <Button variant="ghost" onClick={leave}>{uiT("messages.emailSettings_dd121554df")}</Button><Button onClick={() => navigate("/apps")}>{uiT("common.done")}</Button>
       </div>
     </div>}
       <Dialog open={trustOpen} onOpenChange={setTrustOpen}>
         <DialogContent className={cn("max-h-screen overflow-y-auto sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
           <DialogHeader>
-            <DialogTitle>Trust settings · {chosen?.name}</DialogTitle>
-            <DialogDescription>
-              Changes apply to all of this agent’s work. Use a dedicated email
-              agent if its other tasks need broader access.
-            </DialogDescription>
+            <DialogTitle>{uiT("messages.trustSettings_e0cba2ffe4")}{" "}{chosen?.name}</DialogTitle>
+            <DialogDescription>{uiT("messages.changesApplyToAll_1ee91e8338")}</DialogDescription>
           </DialogHeader>
           <TrustPresetSection
             permissions={permissions}
@@ -482,10 +482,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
             candidatesLoading={projects.isPending || boundaryIssues.isPending
               || projectsView.kind === "reconnecting" || boundaryIssuesView.kind === "reconnecting"}
           />
-          <p className="text-xs text-muted-foreground">
-            Low trust limits Paperclip access; it does not sandbox the runtime.
-            Review filesystem, tool, and secret access separately.
-          </p>
+          <p className="text-xs text-muted-foreground">{uiT("messages.lowTrustLimitsPaperclip_b8f0a19343")}</p>
           {trust.error ? (
             <p role="alert" className="text-sm text-destructive">
               {describeError(trust.error).body}
@@ -494,15 +491,13 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
             <QueryErrorState
               size="inline"
               error={projectsView.kind === "error" ? projects.error : boundaryIssues.error}
-              action="load work boundary options"
+              action={uiT("messages.loadWorkBoundaryOptions_5f2a718408")}
               onRetry={() => { projectsView.retry(); boundaryIssuesView.retry(); }}
               retrying={projects.isFetching || boundaryIssues.isFetching}
             />
           ) : null}
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setTrustOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setTrustOpen(false)}>{uiT("common.cancel")}</Button>
             <Button
               disabled={
                 trust.isPending ||
@@ -511,9 +506,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
                   !lowTrustBoundaryHasScope(getLowTrustBoundary(permissions)))
               }
               onClick={() => trust.mutate()}
-            >
-              Save trust settings
-            </Button>
+            >{uiT("messages.saveTrustSettings_bf63250b44")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -529,6 +522,7 @@ export function EmailConnectionInboxes({
   connectionId: string;
   canConfigure: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const query = useQuery({
     queryKey: ["email-inboxes", companyId],
     queryFn: () => emailApi.list(companyId),
@@ -552,20 +546,14 @@ export function EmailConnectionInboxes({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border p-6">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold">
-            Give an agent an email address
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Each email conversation becomes a task.
-          </p>
+          <h2 className="text-lg font-semibold">{uiT("messages.giveAnAgentAn_1597b60b58")}</h2>
+          <p className="text-sm text-muted-foreground">{uiT("messages.eachEmailConversationBecomes_5a59f8ed7d")}</p>
         </div>
         {canConfigure && (
           <Button asChild size="lg">
             <Link
               to={`/apps/chat/connect?provider=agentmail&connectionId=${connectionId}`}
-            >
-              Give an agent an email address
-            </Link>
+            >{uiT("messages.giveAnAgentAn_1597b60b58")}</Link>
           </Button>
         )}
       </div>
@@ -582,13 +570,13 @@ export function EmailConnectionInboxes({
           </Link>
           <span className="text-xs text-muted-foreground">
             {i.lastError ??
-              (i.status === "active" ? "Receiving email" : i.status)}
+              (i.status === "active" ? uiT("messages.receivingEmail_7a198ebd1a") : i.status)}
           </span>
         </div>
       ))}
       {!!inboxes.length && <EmailSafetyNotice />}
       {view.kind === "error" && (
-        <QueryErrorState error={query.error} action="load the inboxes" onRetry={view.retry} retrying={view.isFetching} />
+        <QueryErrorState error={query.error} action={uiT("messages.loadTheInboxes_eadf7e0971")} onRetry={view.retry} retrying={view.isFetching} />
       )}
     </section>
   );
@@ -602,6 +590,7 @@ export function EmailEndpointSettings({
   companyId: string;
   assignedAgentName: string;
 }) {
+  const { t: uiT } = useUiTranslation();
   const cache = useQueryClient();
   const query = useQuery({
     queryKey: ["email-inboxes", companyId],
@@ -644,76 +633,71 @@ export function EmailEndpointSettings({
     },
   });
   if (removed)
-    return <p>Inbox disconnected. Email history remains in its tasks.</p>;
+    return <p>{uiT("messages.inboxDisconnectedEmailHistory_f8ffe56dc7")}</p>;
   if (!inbox) {
     if (view.kind === "error")
-      return <QueryErrorState error={query.error} action="load the email inbox" onRetry={view.retry} retrying={view.isFetching} />;
-    return <p role="status">Loading email inbox…</p>;
+      return <QueryErrorState error={query.error} action={uiT("messages.loadTheEmailInbox_adaa536d64")} onRetry={view.retry} retrying={view.isFetching} />;
+    return <p role="status">{uiT("messages.loadingEmailInbox_cb63b6b083")}</p>;
   }
   return (
     <div className="max-w-2xl space-y-8 pb-8">
       <header className="space-y-2">
-        <p className="text-sm text-muted-foreground">{assignedAgentName}’s email address</p>
+        <p className="text-sm text-muted-foreground">{assignedAgentName}{uiT("messages.sEmailAddress_c5184d00ac")}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 aria-label={inbox.address ?? undefined} className="min-w-0 break-all text-xl font-bold">
             {inbox.address ? (
-              <CopyText text={inbox.address} ariaLabel="Copy email address" title="Copy email address"
+              <CopyText text={inbox.address} ariaLabel="Copy email address" title={uiT("messages.copyEmailAddress_61b9484603")}
                 containerClassName="max-w-full" className="flex min-w-0 items-center gap-2 rounded-md text-left">
                 <span className="min-w-0 break-all">{inbox.address}</span>
                 <Copy aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               </CopyText>
-            ) : "Email inbox"}
+            ) : uiT("messages.emailInbox_f00606184e")}
           </h1>
           {inbox.address && (
             <a href={`https://console.agentmail.to/dashboard/inboxes/${encodeURIComponent(inbox.address)}`}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
-              View inbox <ExternalLink aria-hidden="true" className="size-3" />
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">{uiT("messages.viewInbox_1c8264bf1b")}{" "}<ExternalLink aria-hidden="true" className="size-3" />
             </a>
           )}
         </div>
         {inbox.status === "active" && inbox.address && (
-          <p className="text-sm text-muted-foreground">
-            Send an email to this address to start a task with {assignedAgentName}.
+          <p className="text-sm text-muted-foreground">{uiT("messages.sendAnEmailTo_7152897efc")}{" "}{assignedAgentName}.
           </p>
         )}
       </header>
 
       <Card className="gap-2 p-4">
-        <h2 className="text-sm font-semibold">How it Works</h2>
-        <p className="text-sm text-muted-foreground">
-          Incoming email creates tasks for {assignedAgentName}. Replies stay in the same task.
-          Task comments stay internal; use Email reply to send an email.
-        </p>
+        <h2 className="text-sm font-semibold">{uiT("messages.howItWorks_3a6dd51406")}</h2>
+        <p className="text-sm text-muted-foreground">{uiT("messages.incomingEmailCreatesTasks_03722ca1c5")}{" "}{assignedAgentName}{uiT("messages.repliesStayInThe_66f019064e")}</p>
       </Card>
 
       <section aria-labelledby="email-receiving-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 id="email-receiving-heading" className="text-sm font-semibold">Receiving email</h2>
+            <h2 id="email-receiving-heading" className="text-sm font-semibold">{uiT("messages.receivingEmail_7a198ebd1a")}</h2>
             {(inbox.status !== "active" || inbox.lastError) && (
               <StatusBadge status={inbox.status === "active" ? "attention" : inbox.status}
-                label={inbox.status === "active" ? "Needs attention" : inbox.status === "revoked" ? "Access revoked" : undefined} />
+                label={inbox.status === "active" ? uiT("messages.needsAttention_c1ebc78178") : inbox.status === "revoked" ? uiT("messages.accessRevoked_42849e0bea") : undefined} />
             )}
           </div>
           {["active", "paused"].includes(inbox.status) && (
             <Button variant="outline" size="sm" disabled={control.isPending}
               onClick={() => control.mutate(inbox.status === "active" ? "pause" : "resume")}>
-              {inbox.status === "active" ? "Pause" : "Resume"}
+              {inbox.status === "active" ? uiT("common.pause") : uiT("common.resume")}
             </Button>
           )}
         </div>
         {inbox.status === "paused" && (
-          <p className="text-sm text-muted-foreground">Receiving is paused. Resume to receive new email.</p>
+          <p className="text-sm text-muted-foreground">{uiT("messages.receivingIsPausedResume_4e0d3d9796")}</p>
         )}
         <dl className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-xs text-muted-foreground">Receiving mode</dt>
-            <dd className="text-sm">{inbox.receiveMode === "websocket" ? "Live connection" : "Webhook"}</dd>
+            <dt className="text-xs text-muted-foreground">{uiT("messages.receivingMode_73551da4af")}</dt>
+            <dd className="text-sm">{inbox.receiveMode === "websocket" ? uiT("messages.liveConnection_2f4eeda9ca") : uiT("messages.webhook_4814f62c10")}</dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs text-muted-foreground">Last mail check</dt>
-            <dd className="font-mono text-xs">{inbox.lastSyncAt ? formatDateTime(inbox.lastSyncAt) : "Not checked yet"}</dd>
+            <dt className="text-xs text-muted-foreground">{uiT("messages.lastMailCheck_060e9398bd")}</dt>
+            <dd className="font-mono text-xs">{inbox.lastSyncAt ? formatDateTime(inbox.lastSyncAt) : uiT("messages.notCheckedYet_881d23f6ba")}</dd>
           </div>
         </dl>
         {inbox.lastError && <p role="alert" className="text-sm text-destructive">{inbox.lastError}</p>}
@@ -723,26 +707,24 @@ export function EmailEndpointSettings({
       </section>
 
       <details open={reconnectOpen} onToggle={(event) => setReconnectOpen(event.currentTarget.open)} className="border-t border-border pt-5">
-        <summary className="cursor-pointer text-sm font-medium">Reconnect inbox</summary>
+        <summary className="cursor-pointer text-sm font-medium">{uiT("messages.reconnectInbox_fc11261ab7")}</summary>
         <div className="space-y-4 pt-4">
-          <p className="text-sm text-muted-foreground">
-            Replace the API key or change how this inbox receives email. The email address and task history stay the same.
-          </p>
-          <AgentMailApiKeyField label="New API key" value={replacementKey} onChange={setReplacementKey} disabled={reconnect.isPending} />
+          <p className="text-sm text-muted-foreground">{uiT("messages.replaceTheApiKey_c85c41f754")}</p>
+          <AgentMailApiKeyField label={uiT("common.newApiKey")} value={replacementKey} onChange={setReplacementKey} disabled={reconnect.isPending} />
           <div className="space-y-2">
-            <Label htmlFor="email-reconnect-mode">Receiving mode</Label>
+            <Label htmlFor="email-reconnect-mode">{uiT("messages.receivingMode_73551da4af")}</Label>
             <select id="email-reconnect-mode" className={selectClass}
               disabled={reconnect.isPending} value={receiveMode || inbox.receiveMode}
               onChange={(e) => setReceiveMode(e.target.value as "websocket" | "webhook")}>
-              <option value="websocket">Live connection</option>
-              <option value="webhook">Webhook</option>
+              <option value="websocket">{uiT("messages.liveConnection_2f4eeda9ca")}</option>
+              <option value="webhook">{uiT("messages.webhook_4814f62c10")}</option>
             </select>
           </div>
           {reconnect.error && <p role="alert" className="text-sm text-destructive">{describeError(reconnect.error).body}</p>}
-          {reconnect.isSuccess && <p role="status" className="text-sm">Inbox reconnected.</p>}
+          {reconnect.isSuccess && <p role="status" className="text-sm">{uiT("messages.inboxReconnected_0ffeb92c42")}</p>}
           <div className="flex justify-end">
             <Button variant="outline" disabled={!replacementKey || reconnect.isPending} onClick={() => reconnect.mutate()}>
-              {reconnect.isPending ? "Reconnecting…" : "Reconnect inbox"}
+              {reconnect.isPending ? uiT("common.reconnecting_27b803") : uiT("messages.reconnectInbox_fc11261ab7")}
             </Button>
           </div>
         </div>
@@ -751,13 +733,11 @@ export function EmailEndpointSettings({
       <section aria-labelledby="email-disconnect-heading" className="space-y-3 border-t border-border pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <h2 id="email-disconnect-heading" className="text-sm font-semibold">Disconnect inbox</h2>
-            <p className="text-sm text-muted-foreground">Stop receiving email in Paperclip. The inbox stays in AgentMail.</p>
+            <h2 id="email-disconnect-heading" className="text-sm font-semibold">{uiT("messages.disconnectInbox_ad8f627077")}</h2>
+            <p className="text-sm text-muted-foreground">{uiT("messages.stopReceivingEmailIn_486cd61749")}</p>
           </div>
           <Button variant="outline" size="sm" disabled={control.isPending}
-            onClick={() => control.mutate("remove")}>
-            Disconnect inbox
-          </Button>
+            onClick={() => control.mutate("remove")}>{uiT("messages.disconnectInbox_ad8f627077")}</Button>
         </div>
         {control.error && control.variables === "remove" && (
           <p role="alert" className="text-sm text-destructive">{describeError(control.error).body}</p>

@@ -19,6 +19,7 @@ import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { DashboardEditModule } from "./DashboardEditModule";
 import { ProposalsNotice } from "./ResponsibilityViewParts";
+import { useTranslation } from "@/i18n";
 import type { DashboardViewProps } from "./view-props";
 
 /** Which areas are folded, remembered in the browser; works without storage. */
@@ -48,6 +49,7 @@ function RoutineAgentAvatars({
   agentsById: ReadonlyMap<string, Agent>;
   names: readonly string[];
 }) {
+  const { t } = useTranslation();
   if (agentIds.length === 0) return null;
   const shown = agentIds.slice(0, MAX_ROUTINE_AVATARS);
   const extra = agentIds.length - shown.length;
@@ -55,7 +57,7 @@ function RoutineAgentAvatars({
     <span
       className="pointer-events-none flex shrink-0 items-center gap-1"
       role="img"
-      aria-label={`Routine agents: ${names.join(", ")}`}
+      aria-label={t("messages.routineAgentsNames_84fc235acc", { names: names.join(", ") })}
       title={names.join(", ")}
       data-routine-agents={agentIds.join(",")}
     >
@@ -78,8 +80,9 @@ function OutlineV2Row({
   responsibility: ResponsibilityWithRollup;
   agentsById: ReadonlyMap<string, Agent>;
 }) {
+  const { t } = useTranslation();
   const routineAgentIds = responsibility.rollup.routines > 0 ? responsibility.rollup.routineAgentIds : [];
-  const routineAgentNames = routineAgentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
+  const routineAgentNames = routineAgentIds.map((id) => agentsById.get(id)?.name ?? t("messages.anAgent_ea6a03636c"));
   return (
     <li
       data-responsibility-id={responsibility.id}
@@ -87,7 +90,9 @@ function OutlineV2Row({
     >
       <Link
         to={outlineV2Href(responsibility.id)}
-        title={routineAgentNames.length > 0 ? `Routine agents: ${routineAgentNames.join(", ")}` : undefined}
+        title={routineAgentNames.length > 0
+          ? t("messages.routineAgentsNames_84fc235acc", { names: routineAgentNames.join(", ") })
+          : undefined}
         className="min-w-0 flex-1 break-words after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
       >
         {outlineV2Line(responsibility)}
@@ -115,7 +120,8 @@ function OutlineV2Area({
   onToggle: () => void;
   onAdd: () => void;
 }) {
-  const name = group.area?.title ?? "No area";
+  const { t } = useTranslation();
+  const name = group.area?.title ?? t("messages.responsibilityNoArea");
   const listId = `outline-v2-area-${group.key}`;
   const canAdd = group.area?.status !== "archived";
   return (
@@ -143,7 +149,7 @@ function OutlineV2Area({
             size="icon-xs"
             variant="ghost"
             className="relative z-10 text-muted-foreground"
-            aria-label={`Add a responsibility to ${name}`}
+            aria-label={t("messages.addAResponsibilityToName_9222e345f7", { name })}
             onClick={onAdd}
           >
             <Plus aria-hidden="true" />
@@ -163,7 +169,7 @@ function OutlineV2Area({
             onClick={onAdd}
             className="block w-full border-t border-border py-3 pl-11 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            Add a responsibility
+            {t("messages.addResponsibilityDialogTitle")}
           </button>
         ) : null}
       </div>
@@ -201,6 +207,7 @@ export function DashboardOutlineV2({
   visibleGroups?: readonly OutlineV2Group[];
   onClearFilter?: () => void;
 }) {
+  const { t } = useTranslation();
   const active = useMemo(() => activeResponsibilities(overview.responsibilities), [overview.responsibilities]);
   const groups = useMemo(
     () => (visibleGroups ? null : outlineV2Groups(overview.areas, overview.responsibilities, keepEmptyAreas)),
@@ -252,26 +259,26 @@ export function DashboardOutlineV2({
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">
           <span>
             {routineFilter === "all"
-              ? `Nothing matches “${query}”.`
-              : `Nothing matches “${query}” with this filter.`}
+              ? t("messages.nothingMatchesQuery_4f68aa444e", { query })
+              : t("messages.nothingMatchesQueryWithThisFilter_bed73f121d", { query })}
           </span>
           {routineFilter !== "all" && onClearFilter ? (
-            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>Clear filter</Button>
+            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>{t("messages.clearFilter_ba59e2d4a5")}</Button>
           ) : null}
         </div>
       ) : routineFilter !== "all" ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">
           <span>
             {routineFilter === "has_routines"
-              ? "None of your responsibilities have routines yet."
-              : "Every responsibility has at least one routine."}
+              ? t("messages.noneOfYourResponsibilitiesHaveRoutinesYet_4025f17ee3")
+              : t("messages.everyResponsibilityHasAtLeastOneRoutine_03c1c93a35")}
           </span>
           {onClearFilter ? (
-            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>Clear filter</Button>
+            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>{t("messages.clearFilter_ba59e2d4a5")}</Button>
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No areas yet.</p>
+        <p className="text-sm text-muted-foreground">{t("messages.noAreasYet_f7eeb08db7")}</p>
       )}
       <DashboardEditModule
         companyId={companyId}

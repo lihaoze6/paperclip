@@ -1,3 +1,5 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { ToolCatalogEntry, ToolConnection } from "@paperclipai/shared";
@@ -36,12 +38,13 @@ export function SetupPanel({
   permissionsLoading: boolean;
   onOpenPermissions: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-10">
       {identities}
-      <SetupLinkSection title="Agents" summary={agentsSummary} onClick={onOpenPermissions} />
+      <SetupLinkSection title={uiT("common.agents")} summary={agentsSummary} onClick={onOpenPermissions} />
       <SetupLinkSection
-        title="Actions"
+        title={uiT("common.actions")}
         summary={permissionsLoading ? "Loading permissions…" : permissionsSummary ?? "Manage permissions"}
         onClick={onOpenPermissions}
       />
@@ -106,6 +109,7 @@ export function connectionProviderName(
 }
 
 function PostHogConfigurationSection({ connection }: { connection: ToolConnection }) {
+  const { t: uiT } = useUiTranslation();
   const raw = connection.config?.methodConfig;
   const config = raw && typeof raw === "object" && !Array.isArray(raw)
     ? raw as Record<string, unknown>
@@ -123,10 +127,8 @@ function PostHogConfigurationSection({ connection }: { connection: ToolConnectio
   ];
   return (
     <section>
-      <h2 className="text-sm font-bold text-foreground">PostHog access scope</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        PostHog uses its normal account defaults unless you narrow the optional controls below.
-      </p>
+      <h2 className="text-sm font-bold text-foreground">{uiT("messages.posthogAccessScope_8b34d1f1c5")}</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">{uiT("messages.posthogUsesItsNormal_84a948202f")}</p>
       <dl className="mt-4 divide-y divide-border">
         {rows.map(([label, value]) => (
           <div key={label} className="grid gap-1 py-2 sm:grid-cols-3 sm:gap-4">
@@ -157,8 +159,9 @@ function GoogleSheetsAllowlistSection({
   disabled: boolean;
   onUpdateConfig: (config: Record<string, unknown>) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
   const ids = currentSpreadsheetIds(connection);
   const saveIds = (nextIds: string[]) =>
     onUpdateConfig(googleSheetsConfigWithAllowlist(connection.config, nextIds));
@@ -166,15 +169,13 @@ function GoogleSheetsAllowlistSection({
   return (
     <section>
       <div>
-        <h2 className="text-sm font-bold text-foreground">Sheets agents can use</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Agents can only use the sheets listed here.
-        </p>
+        <h2 className="text-sm font-bold text-foreground">{uiT("messages.sheetsAgentsCanUse_38b73bee33")}</h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">{uiT("messages.agentsCanOnlyUse_17ba1daf3a")}</p>
       </div>
 
       <div className="mt-4 space-y-2">
         {ids.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No sheets are connected yet.</div>
+          <div className="text-sm text-muted-foreground">{uiT("messages.noSheetsAreConnected_ee54c8d996")}</div>
         ) : (
           ids.map((id) => {
             const sheetUrl = googleSheetsUrlForId(id);
@@ -186,12 +187,11 @@ function GoogleSheetsAllowlistSection({
                   rel="noreferrer"
                   className="min-w-0 flex-1 text-sm font-medium text-foreground underline-offset-2 hover:underline"
                 >
-                  <span className="block truncate">Open sheet</span>
+                  <span className="block truncate">{uiT("messages.openSheet_f2df2497ff")}</span>
                   <span className="block truncate font-mono text-xs font-normal text-muted-foreground">
                     {sheetUrl}
                   </span>
-                  <span className="block truncate font-mono text-(length:--text-micro) font-normal text-muted-foreground/80">
-                    ID: {id}
+                  <span className="block truncate font-mono text-(length:--text-micro) font-normal text-muted-foreground/80">{uiT("messages.id_3ea36adcd1")}{" "}{id}
                   </span>
                 </a>
                 <Button
@@ -199,11 +199,9 @@ function GoogleSheetsAllowlistSection({
                   size="sm"
                   variant="outline"
                   disabled={disabled || ids.length <= 1}
-                  title={ids.length <= 1 ? "Add another sheet before removing this one." : undefined}
+                  title={ids.length <= 1 ? uiT("messages.addAnotherSheetBefore_a9ae307c4c") : undefined}
                   onClick={() => saveIds(ids.filter((current) => current !== id))}
-                >
-                  Remove
-                </Button>
+                >{uiT("common.remove")}</Button>
               </div>
             );
           })
@@ -227,21 +225,19 @@ function GoogleSheetsAllowlistSection({
           onClick={() => {
             const parsed = parseGoogleSheetIds(draft);
             if (parsed.ids.length === 0) {
-              setError("Paste a Google Sheets link.");
+              setError.fromSource({ value: "Paste a Google Sheets link.", key: "messages.pasteAGoogleSheets_3140b10e6c" });
               return;
             }
             if (parsed.invalidCount > 0) {
-              setError("That doesn't look like a Google Sheets link.");
+              setError.fromSource({ value: "That doesn't look like a Google Sheets link.", key: "messages.thatDoesnTLook_42b2bd8485" });
               return;
             }
             saveIds(Array.from(new Set([...ids, ...parsed.ids])));
             setDraft("");
           }}
-        >
-          Add sheet
-        </Button>
+        >{uiT("messages.addSheet_e05a0e967b")}</Button>
       </div>
-      {error && <div className="mt-2 text-xs text-destructive">{error}</div>}
+      {error && <div className="mt-2 text-xs text-destructive">{renderErrorText(error)}</div>}
     </section>
   );
 }
@@ -255,6 +251,7 @@ export function QuarantinedActionsReview({
   disabled: boolean;
   onSubmit: (enabledIds: string[]) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [enabledIds, setEnabledIds] = useState<Set<string>>(new Set());
   const [visibleLimit, setVisibleLimit] = useState(ACTION_PAGE_SIZE);
   const count = entries.length;
@@ -263,12 +260,9 @@ export function QuarantinedActionsReview({
     <section className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">
-            Review {count} new {count === 1 ? "action" : "actions"}
+          <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">{uiT("common.review")}{" "}{count}{" "}{uiT("messages.new_11507a0e2f")}{" "}{count === 1 ? uiT("messages.action_bd938c688f") : uiT("messages.actions_2b0dcdd400")}
           </div>
-          <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-            Turn on the actions agents may use. Anything left off stays blocked when you save.
-          </p>
+          <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{uiT("messages.turnOnTheActions_6a8de87954")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -276,17 +270,13 @@ export function QuarantinedActionsReview({
             className="text-xs font-medium text-amber-800 hover:text-amber-950 dark:text-amber-200 dark:hover:text-amber-50"
             disabled={disabled}
             onClick={() => setEnabledIds(new Set(entries.map((entry) => entry.id)))}
-          >
-            Turn all on
-          </button>
+          >{uiT("messages.turnAllOn_08f6d3f555")}</button>
           <button
             type="button"
             className="text-xs font-medium text-amber-800 hover:text-amber-950 dark:text-amber-200 dark:hover:text-amber-50"
             disabled={disabled}
             onClick={() => setEnabledIds(new Set())}
-          >
-            Turn all off
-          </button>
+          >{uiT("messages.turnAllOff_59d74fd7dc")}</button>
         </div>
       </div>
       <div className="divide-y divide-border">
@@ -302,7 +292,7 @@ export function QuarantinedActionsReview({
                 )}
               </div>
               <ToggleSwitch
-                aria-label={`${label} allowed`}
+                aria-label={uiT("messages.allowed_0c301c28c2", { value0: label })}
                 checked={enabled}
                 disabled={disabled}
                 onCheckedChange={(next) => {
@@ -325,10 +315,9 @@ export function QuarantinedActionsReview({
       ) : null}
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs text-amber-700 dark:text-amber-300">
-          {selectedIds.length} of {count} will be on
-        </span>
+          {selectedIds.length}{" "}{uiT("messages.of_28391d3bc6")}{" "}{count}{" "}{uiT("messages.willBeOn_fc51aab720")}</span>
         <Button size="sm" disabled={disabled} onClick={() => onSubmit(selectedIds)}>
-          {disabled ? "Saving…" : "Save choices"}
+          {disabled ? uiT("common.saving_23e392") : uiT("messages.saveChoices_035882f1a5")}
         </Button>
       </div>
     </section>

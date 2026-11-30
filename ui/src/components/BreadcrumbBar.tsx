@@ -1,6 +1,7 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Link } from "@/lib/router";
 import { Menu, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { useBreadcrumbs } from "../context/BreadcrumbContext";
+import { breadcrumbLabel, useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useSidebar } from "../context/SidebarContext";
 import { useCompany } from "../context/CompanyContext";
 import { usePanel } from "../context/PanelContext";
@@ -18,6 +19,8 @@ import { PluginSlotOutlet, usePluginSlots } from "@/plugins/slots";
 import { PluginLauncherOutlet, usePluginLaunchers } from "@/plugins/launchers";
 import { cn } from "../lib/utils";
 import { useCoordinatorPresentation } from "./coordinator/CoordinatorPresentation";
+import { useTranslation as useWorkturnTranslation } from "@/i18n";
+
 
 type GlobalToolbarContext = { companyId: string | null; companyPrefix: string | null };
 
@@ -66,6 +69,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
   showPropertiesToggle?: boolean;
   toolbarAction?: ReactNode;
 }) {
+  const { t: uiT } = useWorkturnTranslation();
   const coordinatorEnabled = useCoordinatorPresentation();
   const {
     breadcrumbs,
@@ -85,8 +89,8 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="ml-1 size-9 shrink-0 text-muted-foreground md:ml-5"
       onClick={toggleTaskPanel}
-      aria-label={taskPanelOpen ? "Hide properties" : "Show properties"}
-      title={taskPanelOpen ? "Hide properties" : "Show properties"}
+      aria-label={taskPanelOpen ? uiT("messages.hideProperties_dd66dbf97a") : uiT("messages.showProperties_ae4293fcd7")}
+      title={taskPanelOpen ? uiT("messages.hideProperties_dd66dbf97a") : uiT("messages.showProperties_ae4293fcd7")}
     >
       {taskPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
     </Button>
@@ -129,7 +133,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="mr-2 shrink-0"
       onClick={toggleSidebar}
-      aria-label="Open sidebar"
+      aria-label={uiT("messages.openSidebar_45609089ee")}
     >
       <Menu className="h-5 w-5" />
     </Button>
@@ -253,7 +257,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
             </h1>
           ) : (
             <h1 className="text-sm font-semibold uppercase tracking-wider truncate">
-              {breadcrumbs[0].label}
+              {breadcrumbLabel(breadcrumbs[0])}
             </h1>
           )}
         </div>

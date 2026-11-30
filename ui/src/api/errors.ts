@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 /**
  * Shared error classification and user-facing copy.
  *
@@ -62,16 +63,16 @@ const CONNECTIVITY_CODES = new Set(["tenant_app_unavailable", "tenant_app_starti
 // raw `body.error`/`body.code`) or an `ErrorKind` fallback. Never return a raw
 // code to the user: anything not in this table falls back to its kind's copy.
 
-const UNAVAILABLE_BODY = "Paperclip is temporarily unavailable. Please try again in a moment.";
+const UNAVAILABLE_BODY = "Workturn is temporarily unavailable. Please try again in a moment.";
 
 const CODE_COPY: Record<string, { title: string; body: string }> = {
   tenant_app_unavailable: {
-    title: "Reconnecting to Paperclip",
-    body: "Paperclip is restarting or updating. Please try again in a moment.",
+    title: "Reconnecting to Workturn",
+    body: "Workturn is restarting or updating. Please try again in a moment.",
   },
   tenant_app_starting: {
-    title: "Paperclip is starting",
-    body: "Paperclip is starting up. Please try again in a few seconds.",
+    title: "Workturn is starting",
+    body: "Workturn is starting up. Please try again in a few seconds.",
   },
   WORKER_UNAVAILABLE: {
     title: "Plugin unavailable",
@@ -131,7 +132,15 @@ const KIND_COPY: Record<ErrorKind, { title: string; body: string }> = {
 
 /** Copy for a specific code or kind, for callers that build their own messages. */
 export function errorCopy(key: string): { title: string; body: string } {
-  return CODE_COPY[key] ?? KIND_COPY[key as ErrorKind] ?? KIND_COPY.unknown;
+  const resolved = Object.hasOwn(CODE_COPY, key) || Object.hasOwn(KIND_COPY, key) ? key : "unknown";
+  return localizedErrorCopy(resolved, CODE_COPY[resolved] ?? KIND_COPY[resolved as ErrorKind]);
+}
+
+function localizedErrorCopy(key: string, fallback: { title: string; body: string }) {
+  return {
+    title: t(`errors.copy.${key}.title`, { defaultValue: fallback.title }),
+    body: t(`errors.copy.${key}.body`, { defaultValue: fallback.body }),
+  };
 }
 
 // --- Field extraction -------------------------------------------------------------
@@ -292,8 +301,9 @@ export function errorRetryAfterMs(err: unknown): number | null {
 export function describeError(err: unknown, options: DescribeErrorOptions = {}): ErrorDescription {
   const kind = classifyError(err);
   const retryable = kind === "transient" || kind === "unknown";
-  const coded = errorCodes(err).map((code) => CODE_COPY[code]).find(Boolean);
-  const fallback = KIND_COPY[kind];
+  const codedKey = errorCodes(err).find((code) => CODE_COPY[code]);
+  const coded = codedKey ? localizedErrorCopy(codedKey, CODE_COPY[codedKey]) : undefined;
+  const fallback = localizedErrorCopy(kind, KIND_COPY[kind]);
 
   let body: string;
   if (coded) body = coded.body;
@@ -301,7 +311,7 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
   else body = readableServerMessage(err) ?? fallback.body;
 
   const title = options.action && kind !== "transient"
-    ? `Couldn't ${options.action}`
+    ? t("errors.action", { action: options.action })
     : (coded?.title ?? fallback.title);
   return { title, body, retryable };
 }

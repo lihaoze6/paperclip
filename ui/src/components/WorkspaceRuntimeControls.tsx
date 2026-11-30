@@ -1,3 +1,6 @@
+import { pluralSuffix } from "@/i18n";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import type {
   WorkspaceCommandDefinition,
   RuntimeExposureStatus,
@@ -207,6 +210,7 @@ function exposureFailureCopy(exposure: RuntimeExposureStatus | null) {
 }
 
 function ExposureFailureDetail({ exposure }: { exposure: RuntimeExposureStatus | null }) {
+  const { t: uiT } = useUiTranslation();
   const copy = exposureFailureCopy(exposure);
   if (!copy) return null;
   return (
@@ -215,7 +219,7 @@ function ExposureFailureDetail({ exposure }: { exposure: RuntimeExposureStatus |
         className="line-clamp-3 font-medium"
         title={exposure?.lastError ?? undefined}
       >
-        {copy.label}
+        {localizedLabel(copy)}
         {exposure?.lastError ? ` · ${exposure.lastError}` : ""}
       </div>
       <div>{copy.remediation}</div>
@@ -432,6 +436,7 @@ function CommandSection({
   square?: boolean;
   iconOnly?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   // Managed-sandbox-only policy: the working directory is a path on the
   // execution host, so the command rows drop it, and keep dropping it until the
   // policy is known. The URL, the port, and the command itself stay — they
@@ -477,7 +482,7 @@ function CommandSection({
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   ) : null}
-                  {item.port ? <div>Port {item.port}</div> : null}
+                  {item.port ? <div>{uiT("common.port")}{" "}{item.port}</div> : null}
                   {item.command ? <div className="break-all font-mono">{item.command}</div> : null}
                   {item.cwd && !hideHostPaths ? <div className="break-all font-mono">{item.cwd}</div> : null}
                   {item.disabledReason ? <div>{item.disabledReason}</div> : null}
@@ -517,6 +522,7 @@ export function WorkspaceRuntimeControls({
   className,
   square,
 }: WorkspaceRuntimeControlsProps) {
+  const { t: uiT } = useUiTranslation();
   const runningCount = [...sections.services, ...sections.otherServices].filter(
     (item) => item.statusLabel === "running" || item.statusLabel === "starting",
   ).length;
@@ -526,7 +532,7 @@ export function WorkspaceRuntimeControls({
     <div className={cn("space-y-4", className)}>
       <div className={cn("border border-border/70 bg-background p-3", square ? "rounded-none" : "rounded-xl")}>
         <div className="space-y-1">
-          <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">Workspace commands</div>
+          <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{uiT("messages.workspaceCommands_6cc6282c5a")}</div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline"
               className={cn(
@@ -537,12 +543,12 @@ export function WorkspaceRuntimeControls({
               )}
             >
               <Activity className="h-3.5 w-3.5" />
-              {runningCount > 0 ? `${runningCount} services running` : "No services running"}
+              {runningCount > 0 ? uiT("messages.servicesRunning_f45f955b10", { value0: runningCount }) : uiT("messages.noServicesRunning_03916b31f1")}
             </Badge>
             <span className="text-xs text-muted-foreground">
               {sections.jobs.length > 0
-                ? `${sections.jobs.length} job${sections.jobs.length === 1 ? "" : "s"} available to run on demand.`
-                : "Each command can be controlled independently."}
+                ? uiT("messages.jobAvailableToRun_5bd9cd22ef", { value0: sections.jobs.length, value1: pluralSuffix(sections.jobs.length) })
+                : uiT("messages.eachCommandCanBe_9a0e7981ef")}
             </span>
           </div>
           {visibleDisabledHint ? <p className="text-xs text-muted-foreground">{visibleDisabledHint}</p> : null}
@@ -550,8 +556,8 @@ export function WorkspaceRuntimeControls({
       </div>
 
       <CommandSection
-        title="Services"
-        description="Long-running commands that Paperclip can supervise for this workspace."
+        title={uiT("common.services")}
+        description={uiT("messages.longRunningCommandsThat_ed1be5cc28")}
         items={sections.services}
         emptyMessage={serviceEmptyMessage}
         disabledHint={visibleDisabledHint}
@@ -562,8 +568,8 @@ export function WorkspaceRuntimeControls({
       />
 
       <CommandSection
-        title="Jobs"
-        description="One-shot commands that run now and exit when they finish."
+        title={uiT("messages.jobs_2f17a0f8d5")}
+        description={uiT("messages.oneShotCommandsThat_9b358ae238")}
         items={sections.jobs}
         emptyMessage={jobEmptyMessage}
         isPending={isPending}
@@ -574,8 +580,8 @@ export function WorkspaceRuntimeControls({
 
       {sections.otherServices.length > 0 ? (
         <CommandSection
-          title="Untracked services"
-          description="Running services that no longer match the current workspace command config."
+          title={uiT("messages.untrackedServices_87bd9a2e2d")}
+          description={uiT("messages.runningServicesThatNo_b3169d3dc6")}
           items={sections.otherServices}
           emptyMessage=""
           isPending={isPending}

@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArchiveRestore, Copy, Pencil, PlugZap, ShieldCheck, Trash2, UserMinus } from "lucide-react";
@@ -59,6 +60,7 @@ export function ProfileDetail({
   initialCreated?: boolean;
   initialReviewOpen?: boolean;
 }) {
+  const { t: uiT } = useUiTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -112,29 +114,29 @@ export function ProfileDetail({
     mutationFn: (input: Parameters<typeof toolsApi.updateProfile>[1]) => toolsApi.updateProfile(profileId, input),
     onSuccess: () => {
       invalidate();
-      pushToast({ title: "Profile updated", tone: "success" });
+      pushToast({ title: "Profile updated", titleKey: "messages.profileUpdated_9c5551e87c", tone: "success" });
     },
-    onError: (error: unknown) => pushToast({ title: "Could not update profile", body: errorBody(error), tone: "error" }),
+    onError: (error: unknown) => pushToast({ title: "Could not update profile", titleKey: "messages.couldNotUpdateProfile_275119d28a", body: errorBody(error), tone: "error" }),
   });
 
   const duplicateProfile = useMutation({
     mutationFn: (input: { name: string; includeAssignments: boolean }) => toolsApi.duplicateProfile(profileId, input),
     onSuccess: (copy) => {
       invalidate();
-      pushToast({ title: "Profile duplicated", body: "The copy is not assigned to anyone yet.", tone: "success" });
+      pushToast({ title: "Profile duplicated", titleKey: "messages.profileDuplicated_7a2bc19c5d", body: "The copy is not assigned to anyone yet.", bodyKey: "messages.theCopyIsNot_5f0ff049f7", tone: "success" });
       navigate(`/apps/advanced/profiles/${copy.id}?created=1`);
     },
-    onError: (error: unknown) => pushToast({ title: "Could not duplicate", body: errorBody(error), tone: "error" }),
+    onError: (error: unknown) => pushToast({ title: "Could not duplicate", titleKey: "messages.couldNotDuplicate_552d5a1a94", body: errorBody(error), tone: "error" }),
   });
 
   const deleteProfile = useMutation({
     mutationFn: () => toolsApi.deleteProfile(profileId),
     onSuccess: () => {
       invalidate();
-      pushToast({ title: "Profile deleted", tone: "success" });
+      pushToast({ title: "Profile deleted", titleKey: "messages.profileDeleted_451546baf0", tone: "success" });
       navigate("/apps/advanced/profiles");
     },
-    onError: (error: unknown) => pushToast({ title: "Could not delete", body: errorBody(error), tone: "error" }),
+    onError: (error: unknown) => pushToast({ title: "Could not delete", titleKey: "messages.couldNotDelete_00035f6765", body: errorBody(error), tone: "error" }),
   });
 
   const removeAssignment = useMutation({
@@ -143,9 +145,9 @@ export function ProfileDetail({
     onSuccess: () => {
       setAssignmentToRemove(null);
       invalidate();
-      pushToast({ title: "Assignment removed", tone: "success" });
+      pushToast({ title: "Assignment removed", titleKey: "messages.assignmentRemoved_65635b6dfe", tone: "success" });
     },
-    onError: (error: unknown) => pushToast({ title: "Could not remove assignment", body: errorBody(error), tone: "error" }),
+    onError: (error: unknown) => pushToast({ title: "Could not remove assignment", titleKey: "messages.couldNotRemoveAssignment_37b173e6de", body: errorBody(error), tone: "error" }),
   });
 
   const reviewNewTools = useMutation({
@@ -161,18 +163,18 @@ export function ProfileDetail({
       setSearchParams({});
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.profiles(companyId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.profileNewTools(profileId) });
-      pushToast({ title: "New tools reviewed", tone: "success" });
+      pushToast({ title: "New tools reviewed", titleKey: "messages.newToolsReviewed_c31d721ba5", tone: "success" });
     },
-    onError: (error: unknown) => pushToast({ title: "Could not submit review", body: errorBody(error), tone: "error" }),
+    onError: (error: unknown) => pushToast({ title: "Could not submit review", titleKey: "messages.couldNotSubmitReview_c3272c4906", body: errorBody(error), tone: "error" }),
   });
 
-  if (data.profiles.isLoading || profilesView.kind === "reconnecting") return <LoadingState label="Loading profile..." />;
+  if (data.profiles.isLoading || profilesView.kind === "reconnecting") return <LoadingState label={uiT("messages.loadingProfile_4a47f12d23")} />;
   if (profilesView.kind === "error") {
     return (
       <QueryErrorState
         size="page"
         error={data.profiles.error}
-        action="load the profile"
+        action={uiT("messages.loadTheProfile_62a6970cbf")}
         onRetry={profilesView.retry}
         retrying={profilesView.isFetching}
       />
@@ -181,8 +183,8 @@ export function ProfileDetail({
   if (!profile) {
     return (
       <div className="space-y-4">
-        <ToolsPageHeader title="Profile not found" description="This access profile may have been deleted." />
-        <Button variant="outline" onClick={() => navigate("/apps/advanced/profiles")}>Back to profiles</Button>
+        <ToolsPageHeader title={uiT("messages.profileNotFound_999930725d")} description={uiT("messages.thisAccessProfileMay_865486063e")} />
+        <Button variant="outline" onClick={() => navigate("/apps/advanced/profiles")}>{uiT("messages.backToProfiles_657ca8453f")}</Button>
       </div>
     );
   }
@@ -194,62 +196,48 @@ export function ProfileDetail({
     <div className="space-y-6">
       <ToolsPageHeader
         title={profile.name}
-        description={profile.description ?? "No description yet."}
+        description={profile.description ?? uiT("messages.noDescriptionYet_6d962a3d4e")}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={archived} onClick={() => setDialog("edit")}>
-              <Pencil className="mr-1.5 h-4 w-4" />
-              Edit
-            </Button>
+              <Pencil className="mr-1.5 h-4 w-4" />{uiT("common.edit")}</Button>
             <Button variant="outline" disabled={archived} onClick={() => setDialog("duplicate")}>
-              <Copy className="mr-1.5 h-4 w-4" />
-              Duplicate
-            </Button>
+              <Copy className="mr-1.5 h-4 w-4" />{uiT("common.duplicate")}</Button>
             {archived ? (
               <Button variant="outline" onClick={() => setDialog("restore")}>
-                <ArchiveRestore className="mr-1.5 h-4 w-4" />
-                Restore
-              </Button>
+                <ArchiveRestore className="mr-1.5 h-4 w-4" />{uiT("common.restore")}</Button>
             ) : (
-              <Button variant="outline" onClick={() => setDialog("archive")}>Archive</Button>
+              <Button variant="outline" onClick={() => setDialog("archive")}>{uiT("common.archive")}</Button>
             )}
             <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDialog("delete")}>
-              <Trash2 className="mr-1.5 h-4 w-4" />
-              Delete
-            </Button>
+              <Trash2 className="mr-1.5 h-4 w-4" />{uiT("common.delete")}</Button>
           </div>
         }
       />
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <Badge variant={archived ? "outline" : "default"}>{STATUS_LABEL[profile.status]}</Badge>
-        <span className="text-muted-foreground">Updated <RelativeTime value={profile.updatedAt} /></span>
+        <span className="text-muted-foreground">{uiT("common.updated")}{" "}<RelativeTime value={profile.updatedAt} /></span>
         <span className="text-muted-foreground">{allowsLabel(profile.summary)}</span>
       </div>
 
       {created ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
           <div>
-            <p className="text-sm font-medium text-foreground">Profile saved</p>
+            <p className="text-sm font-medium text-foreground">{uiT("messages.profileSaved_ea278dbc06")}</p>
             <p className="text-sm text-muted-foreground">
-              {unassigned ? "Assign it to agents before it changes their access." : "Assignments are active now."}
+              {unassigned ? uiT("messages.assignItToAgents_ac3e7b4e2e") : uiT("messages.assignmentsAreActiveNow_ae99b4e13b")}
             </p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>
-              Assign
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSearchParams({})}>
-              Dismiss
-            </Button>
+            <Button size="sm" onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>{uiT("common.assign")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => setSearchParams({})}>{uiT("common.dismiss")}</Button>
           </div>
         </div>
       ) : null}
 
       {archived ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          This profile is archived. It does not apply to agents until it is restored.
-        </div>
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{uiT("messages.thisProfileIsArchived_dc808ddaaa")}</div>
       ) : null}
 
       {pendingNewTools > 0 ? (
@@ -263,20 +251,16 @@ export function ProfileDetail({
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-foreground">What it allows</h2>
-          <Button variant="outline" size="sm" disabled={archived} onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=2`)}>
-            Edit tools
-          </Button>
+          <h2 className="text-base font-semibold text-foreground">{uiT("messages.whatItAllows_ce76de7440")}</h2>
+          <Button variant="outline" size="sm" disabled={archived} onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=2`)}>{uiT("messages.editTools_4979423210")}</Button>
         </div>
         <AllowList rows={allowRows} total={profile.summary.totalToolCount} />
       </section>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-foreground">Who has it</h2>
-          <Button variant="outline" size="sm" disabled={archived} onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>
-            Assign
-          </Button>
+          <h2 className="text-base font-semibold text-foreground">{uiT("messages.whoHasIt_e38b55521c")}</h2>
+          <Button variant="outline" size="sm" disabled={archived} onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>{uiT("common.assign")}</Button>
         </div>
         <Assignments
           profile={profile}
@@ -288,7 +272,7 @@ export function ProfileDetail({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-foreground">New tools that appear later</h2>
+        <h2 className="text-base font-semibold text-foreground">{uiT("messages.newToolsThatAppear_ffe6636881")}</h2>
         <NewToolsSetting
           value={profile.defaultAction}
           disabled={archived || updateProfile.isPending}
@@ -297,9 +281,7 @@ export function ProfileDetail({
       </section>
 
       <Button variant="link" className="h-auto px-0" onClick={() => navigate("/apps/advanced/profiles?check=1")}>
-        <ShieldCheck className="mr-1.5 h-4 w-4" />
-        Check what an agent can actually do
-      </Button>
+        <ShieldCheck className="mr-1.5 h-4 w-4" />{uiT("messages.checkWhatAnAgent_587f7c0ed0")}</Button>
 
       <ProfileDialogs
         kind={dialog}
@@ -352,16 +334,17 @@ function NewToolsReviewBanner({
   loading: boolean;
   onReview: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const appLabel = newToolsAppLabel(tools);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
       <div>
         <p className="font-medium">
-          {loading ? "New tools need review" : `${appLabel} added ${count} new ${count === 1 ? "tool" : "tools"} since your last review`}
+          {loading ? uiT("messages.newToolsNeedReview_c656c4a623") : uiT("messages.addedNewSinceYour_cb4dee0236", { value0: appLabel, value1: count, value2: count === 1 ? "tool" : "tools" })}
         </p>
-        <p className="text-amber-900/80">Choose which ones this profile should allow.</p>
+        <p className="text-amber-900/80">{uiT("messages.chooseWhichOnesThis_0ceff7b6f8")}</p>
       </div>
-      <Button size="sm" onClick={onReview}>Review</Button>
+      <Button size="sm" onClick={onReview}>{uiT("common.review")}</Button>
     </div>
   );
 }
@@ -392,23 +375,20 @@ function NewToolsReviewDialog({
   onDecision: (catalogEntryId: string, decision: ToolProfileNewToolReviewDecision) => void;
   onSubmit: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Review new tools</DialogTitle>
-          <DialogDescription>
-            Allow the tools this profile should use. Keep the rest blocked.
-          </DialogDescription>
+          <DialogTitle>{uiT("messages.reviewNewTools_013d66744e")}</DialogTitle>
+          <DialogDescription>{uiT("messages.allowTheToolsThis_7d8cb98b83")}</DialogDescription>
         </DialogHeader>
         {loading ? (
-          <LoadingState label="Loading new tools..." />
+          <LoadingState label={uiT("messages.loadingNewTools_f78da71430")} />
         ) : error ? (
-          <QueryErrorState error={error} action="load new tools" onRetry={onRetry} retrying={retrying} />
+          <QueryErrorState error={error} action={uiT("messages.loadNewTools_ff369cb063")} onRetry={onRetry} retrying={retrying} />
         ) : tools.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-            There are no new tools waiting for review.
-          </div>
+          <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">{uiT("messages.thereAreNoNew_0357096285")}</div>
         ) : (
           <div className="max-h-(--sz-52vh) divide-y divide-border overflow-y-auto rounded-lg border border-border">
             {tools.map((tool) => (
@@ -424,7 +404,7 @@ function NewToolsReviewDialog({
                     <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
                   ) : null}
                   <p className={cn("mt-1 text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
-                    {tool.applicationName ?? tool.connectionName ?? "App tool"} · added {formatShortDate(tool.addedAt)}
+                    {tool.applicationName ?? tool.connectionName ?? uiT("messages.appTool_94f7dde1f8")}{" "}{uiT("messages.added_ab2ec5e460")}{" "}{formatShortDate(tool.addedAt)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 sm:justify-end">
@@ -434,28 +414,22 @@ function NewToolsReviewDialog({
                       name={`review-${tool.catalogEntryId}`}
                       checked={(decisions[tool.catalogEntryId] ?? "keep_blocked") === "allow"}
                       onChange={() => onDecision(tool.catalogEntryId, "allow")}
-                    />
-                    Allow
-                  </label>
+                    />{uiT("common.allow")}</label>
                   <label className="inline-flex items-center gap-1.5 text-sm">
                     <input
                       type="radio"
                       name={`review-${tool.catalogEntryId}`}
                       checked={(decisions[tool.catalogEntryId] ?? "keep_blocked") === "keep_blocked"}
                       onChange={() => onDecision(tool.catalogEntryId, "keep_blocked")}
-                    />
-                    Keep blocked
-                  </label>
+                    />{uiT("messages.keepBlocked_bbc5730917")}</label>
                 </div>
               </div>
             ))}
           </div>
         )}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button disabled={pending || loading || tools.length === 0} onClick={onSubmit}>
-            Submit review
-          </Button>
+          <Button variant="ghost" onClick={onClose}>{uiT("common.cancel")}</Button>
+          <Button disabled={pending || loading || tools.length === 0} onClick={onSubmit}>{uiT("messages.submitReview_cb81e6b1cd")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -463,11 +437,10 @@ function NewToolsReviewDialog({
 }
 
 function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
+  const { t: uiT } = useUiTranslation();
   if (rows.length === 0) {
     return (
-      <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-        This profile allows 0 tools. Agents with only this profile will not be able to use app tools.
-      </div>
+      <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{uiT("messages.thisProfileAllowsTools_2977644d0d")}</div>
     );
   }
   return (
@@ -476,10 +449,10 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
         <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border bg-muted/40 text-left text-xs font-medium text-muted-foreground">
-            <th className="px-3 py-2 font-medium">Tool</th>
-            <th className="px-3 py-2 font-medium">App</th>
-            <th className="px-3 py-2 font-medium">Capabilities</th>
-            <th className="px-3 py-2 font-medium">Source</th>
+            <th className="px-3 py-2 font-medium">{uiT("common.tool")}</th>
+            <th className="px-3 py-2 font-medium">{uiT("messages.app_0d04bfeb7d")}</th>
+            <th className="px-3 py-2 font-medium">{uiT("common.capabilities")}</th>
+            <th className="px-3 py-2 font-medium">{uiT("common.source")}</th>
           </tr>
         </thead>
         <tbody>
@@ -490,15 +463,13 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
                   <span className="font-medium text-foreground">{row.tool}</span>
                   {row.degraded ? (
                     <a className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" href={`/apps/${row.connectionId}`}>
-                      <PlugZap className="h-3 w-3" />
-                      Reconnect
-                    </a>
+                      <PlugZap className="h-3 w-3" />{uiT("common.reconnect")}</a>
                   ) : null}
                 </div>
               </td>
               <td className="px-3 py-2">
                 <span>{row.app}</span>
-                {row.degraded ? <span className="ml-2 text-xs text-muted-foreground">{row.app} is disconnected</span> : null}
+                {row.degraded ? <span className="ml-2 text-xs text-muted-foreground">{row.app}{" "}{uiT("messages.isDisconnected_39c209654e")}</span> : null}
               </td>
               <td className="px-3 py-2 text-muted-foreground">{row.capabilities}</td>
               <td className="px-3 py-2">
@@ -508,8 +479,7 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
                   <span className="text-muted-foreground">{row.source}</span>
                 )}
                 {row.autoAddedAt ? (
-                  <div className="mt-0.5 text-xs text-muted-foreground">
-                    added automatically · {formatShortDate(row.autoAddedAt)}
+                  <div className="mt-0.5 text-xs text-muted-foreground">{uiT("messages.addedAutomatically_9ef991ce8a")}{" "}{formatShortDate(row.autoAddedAt)}
                   </div>
                 ) : null}
               </td>
@@ -519,13 +489,9 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
       </table>
       </div>
       {rows.length > 80 ? (
-        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-          Showing 80 of {rows.length} allowed tools.
-        </p>
+        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">{uiT("messages.showingOf_3375f9a28c")}{" "}{rows.length}{" "}{uiT("messages.allowedTools_a421da5cca")}</p>
       ) : (
-        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-          Allows {rows.length} of {total} known tools.
-        </p>
+        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">{uiT("messages.allows_8b1d52d202")}{" "}{rows.length}{" "}{uiT("messages.of_28391d3bc6")}{" "}{total}{" "}{uiT("messages.knownTools_f6ff652431")}</p>
       )}
     </div>
   );
@@ -544,11 +510,12 @@ function Assignments({
   archived: boolean;
   onRemove: (binding: ToolProfileBinding) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (profile.bindings.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border px-4 py-5">
-        <p className="text-sm font-medium text-foreground">Not assigned yet</p>
-        <p className="text-sm text-muted-foreground">Assign this profile before it changes access.</p>
+        <p className="text-sm font-medium text-foreground">{uiT("messages.notAssignedYet_b988b42c2c")}</p>
+        <p className="text-sm text-muted-foreground">{uiT("messages.assignThisProfileBefore_2836f7e1cb")}</p>
       </div>
     );
   }
@@ -558,7 +525,7 @@ function Assignments({
         <div key={binding.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-              {binding.targetType === "company" ? "Or" : binding.targetType.slice(0, 2).toUpperCase()}
+              {binding.targetType === "company" ? uiT("messages.or_0568bd03b8") : binding.targetType.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-foreground">{assignmentLabel(binding, companyId, maps)}</p>
@@ -566,9 +533,7 @@ function Assignments({
             </div>
           </div>
           <Button variant="ghost" size="sm" disabled={archived} onClick={() => onRemove(binding)}>
-            <UserMinus className="mr-1.5 h-4 w-4" />
-            Remove
-          </Button>
+            <UserMinus className="mr-1.5 h-4 w-4" />{uiT("common.remove")}</Button>
         </div>
       ))}
     </div>
@@ -639,6 +604,7 @@ function ProfileDialogs({
   onRestore: () => void;
   onDelete: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [name, setName] = useState(profile.name);
   const [description, setDescription] = useState(profile.description ?? "");
   const [profileKey, setProfileKey] = useState(profile.profileKey);
@@ -657,34 +623,30 @@ function ProfileDialogs({
       <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>Update the profile name and description.</DialogDescription>
+            <DialogTitle>{uiT("messages.editProfile_15c4aa1303")}</DialogTitle>
+            <DialogDescription>{uiT("messages.updateTheProfileName_44e3c158dc")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-profile-name">Name</Label>
+              <Label htmlFor="edit-profile-name">{uiT("common.name")}</Label>
               <Input id="edit-profile-name" value={name} onChange={(e) => setName(e.target.value)} />
-              {duplicateName ? <p className="text-xs text-destructive">Another profile already uses this name.</p> : null}
+              {duplicateName ? <p className="text-xs text-destructive">{uiT("messages.anotherProfileAlreadyUses_023eb0b139")}</p> : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="edit-profile-description">Description</Label>
+              <Label htmlFor="edit-profile-description">{uiT("common.description")}</Label>
               <Textarea id="edit-profile-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
             </div>
-            <button type="button" className="text-sm font-medium text-muted-foreground hover:text-foreground" onClick={() => setAdvancedOpen((v) => !v)}>
-              Advanced
-            </button>
+            <button type="button" className="text-sm font-medium text-muted-foreground hover:text-foreground" onClick={() => setAdvancedOpen((v) => !v)}>{uiT("common.advanced")}</button>
             {advancedOpen ? (
               <div className="space-y-1.5">
-                <Label htmlFor="edit-profile-key">Identifier</Label>
+                <Label htmlFor="edit-profile-key">{uiT("messages.identifier_9b10587f84")}</Label>
                 <Input id="edit-profile-key" value={profileKey} onChange={(e) => setProfileKey(e.target.value)} className="font-mono text-xs" />
               </div>
             ) : null}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button disabled={!name.trim() || duplicateName || pending} onClick={() => onUpdate({ name: name.trim(), description: description.trim() || null, profileKey: profileKey.trim() })}>
-              Save
-            </Button>
+            <Button variant="ghost" onClick={onClose}>{uiT("common.cancel")}</Button>
+            <Button disabled={!name.trim() || duplicateName || pending} onClick={() => onUpdate({ name: name.trim(), description: description.trim() || null, profileKey: profileKey.trim() })}>{uiT("common.save")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -696,25 +658,21 @@ function ProfileDialogs({
       <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Duplicate profile</DialogTitle>
-            <DialogDescription>The copy starts unassigned unless you choose to copy assignments too.</DialogDescription>
+            <DialogTitle>{uiT("messages.duplicateProfile_6ef6a470ec")}</DialogTitle>
+            <DialogDescription>{uiT("messages.theCopyStartsUnassigned_7a781e2099")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="copy-profile-name">Name</Label>
+              <Label htmlFor="copy-profile-name">{uiT("common.name")}</Label>
               <Input id="copy-profile-name" value={copyName} onChange={(e) => setCopyName(e.target.value)} />
-              {duplicateCopyName ? <p className="text-xs text-destructive">Another profile already uses this name.</p> : null}
+              {duplicateCopyName ? <p className="text-xs text-destructive">{uiT("messages.anotherProfileAlreadyUses_023eb0b139")}</p> : null}
             </div>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={copyAssignments} onChange={(e) => setCopyAssignments(e.target.checked)} />
-              Also copy assignments?
-            </label>
+              <input type="checkbox" checked={copyAssignments} onChange={(e) => setCopyAssignments(e.target.checked)} />{uiT("messages.alsoCopyAssignments_7bcfff8cd3")}</label>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button disabled={!copyName.trim() || duplicateCopyName || pending} onClick={() => onDuplicate({ name: copyName.trim(), includeAssignments: copyAssignments })}>
-              Duplicate
-            </Button>
+            <Button variant="ghost" onClick={onClose}>{uiT("common.cancel")}</Button>
+            <Button disabled={!copyName.trim() || duplicateCopyName || pending} onClick={() => onDuplicate({ name: copyName.trim(), includeAssignments: copyAssignments })}>{uiT("common.duplicate")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -747,20 +705,21 @@ function RemoveAssignmentDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <Dialog open={Boolean(binding)} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove assignment</DialogTitle>
+          <DialogTitle>{uiT("messages.removeAssignment_9d309b999b")}</DialogTitle>
           <DialogDescription>
             {binding?.targetType === "company"
-              ? "Removing the organization default changes access for every agent that relies on it."
-              : `Remove this profile from ${label}.`}
+              ? uiT("messages.removingTheOrganizationDefault_defe959847")
+              : uiT("messages.removeThisProfileFrom_410670b581", { value0: label })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button disabled={pending} onClick={onConfirm}>Remove</Button>
+          <Button variant="ghost" onClick={onClose}>{uiT("common.cancel")}</Button>
+          <Button disabled={pending} onClick={onConfirm}>{uiT("common.remove")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -11,9 +11,11 @@ import { MetricMeter } from "./MetricGlance";
 import { ResponsibilityHealthBadge, StaleFlag } from "./ResponsibilityHealthBadge";
 import { ProposalsNotice, ResponsibilityViewHeader } from "./ResponsibilityViewParts";
 import type { ResponsibilityViewProps } from "./view-props";
+import { useTranslation } from "@/i18n";
 
 /** The number against its target, large, with the status and its sentence. */
 export function ScoreHero({ responsibility, now, className }: { responsibility: ResponsibilityDetail; now: Date; className?: string }) {
+  const { t } = useTranslation();
   const { rollup } = responsibility;
   const metric = rollup.metric;
   const reading = metric ? describeMetricReading(metric) : null;
@@ -30,7 +32,7 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
               </>
             ) : (
               <>
-                <span className="text-2xl font-semibold text-muted-foreground">No reading yet</span>
+                <span className="text-2xl font-semibold text-muted-foreground">{t("messages.noReadingYet_9782be88a4")}</span>
                 <span className="text-lg text-muted-foreground">{reading.targetLabel}</span>
               </>
             )}
@@ -38,7 +40,7 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
           <MetricMeter reading={reading} health={rollup.health} label={`${metric.name}, toward its bar`} className="h-2" />
         </div>
       ) : (
-        <p className="text-2xl font-semibold text-muted-foreground">No number to track yet</p>
+        <p className="text-2xl font-semibold text-muted-foreground">{t("messages.noNumberToTrackYet_6f6c9f54af")}</p>
       )}
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -78,6 +80,7 @@ function CompactCount({ label, value, children }: { label: string; value: string
  * exception each; skills and artifacts as two compact counts.
  */
 export function ResponsibilityScorecard({ responsibility, now, notices, onReviewProposal }: ResponsibilityViewProps) {
+  const { t } = useTranslation();
   const counts = useMemo(() => responsibilityWorkCounts(responsibility), [responsibility]);
   const { skills, artifacts, artifactsTotal } = responsibility;
   const newest = artifacts[0] ?? null;

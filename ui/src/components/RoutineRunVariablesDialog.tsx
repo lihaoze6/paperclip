@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useWorkspaceIsolationControls } from "@/hooks/useWorkspaceIsolationControls";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -210,6 +212,7 @@ export function RoutineRunVariablesDialog({
   isPending: boolean;
   onSubmit: (data: RoutineRunDialogSubmitData) => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [selection, setSelection] = useState(() => buildInitialRunSelection({
     defaultAssigneeAgentId,
@@ -349,24 +352,22 @@ export function RoutineRunVariablesDialog({
           {routineName && (
             <p className="text-muted-foreground text-sm">{routineName}</p>
           )}
-          <DialogTitle>Run routine</DialogTitle>
-          <DialogDescription>
-            Choose the agent and optional project for this one run. Routine defaults are prefilled and won&apos;t be changed.
-          </DialogDescription>
+          <DialogTitle>{uiT("messages.runRoutine_1f1580e15d")}</DialogTitle>
+          <DialogDescription>{uiT("messages.chooseTheAgentAnd_244cc10d36")}</DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-xs">Agent *</Label>
+              <Label className="text-xs">{uiT("messages.agent_1193d8daea")}</Label>
               <InlineEntitySelector
                 value={selection.assigneeAgentId}
                 options={assigneeOptions}
                 recentOptionIds={recentAssigneeIds}
-                placeholder="Agent"
+                placeholder={uiT("common.agent")}
                 noneLabel="Select an agent"
                 searchPlaceholder="Search agents..."
-                emptyMessage="No agents found."
+                emptyMessage={uiT("common.noAgentsFound")}
                 disablePortal
                 openOnFocus={false}
                 onChange={(assigneeAgentId) => {
@@ -378,37 +379,37 @@ export function RoutineRunVariablesDialog({
                     currentAssignee ? (
                       <>
                         <AgentAvatar agent={currentAssignee} size={16} className="h-3.5 w-3.5 shrink-0 text-muted-foreground"/>
-                        <span className="truncate">{option.label}</span>
+                        <span className="truncate">{localizedLabel(option)}</span>
                       </>
                     ) : (
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate">{localizedLabel(option)}</span>
                     )
                   ) : (
-                    <span className="text-muted-foreground">Select an agent</span>
+                    <span className="text-muted-foreground">{uiT("common.selectAnAgent")}</span>
                   )
                 }
                 renderOption={(option) => {
-                  if (!option.id) return <span className="truncate">{option.label}</span>;
+                  if (!option.id) return <span className="truncate">{localizedLabel(option)}</span>;
                   const assignee = agents.find((agent) => agent.id === option.id);
                   return (
                     <>
                       {assignee ? <AgentAvatar agent={assignee} size={16} className="h-3.5 w-3.5 shrink-0 text-muted-foreground"/> : null}
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate">{localizedLabel(option)}</span>
                     </>
                   );
                 }}
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Project</Label>
+              <Label className="text-xs">{uiT("common.project")}</Label>
               <InlineEntitySelector
                 value={selection.projectId}
                 options={projectOptions}
                 recentOptionIds={recentProjectIds}
-                placeholder="Project"
+                placeholder={uiT("common.project")}
                 noneLabel="No project"
                 searchPlaceholder="Search projects..."
-                emptyMessage="No projects found."
+                emptyMessage={uiT("common.noProjectsFound")}
                 disablePortal
                 openOnFocus={false}
                 onChange={(projectId) => {
@@ -430,14 +431,14 @@ export function RoutineRunVariablesDialog({
                         className="h-3.5 w-3.5 shrink-0 rounded-sm"
                         style={{ backgroundColor: selectedProject.color ?? "var(--project-none)" }}
                       />
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate">{localizedLabel(option)}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">No project</span>
+                    <span className="text-muted-foreground">{uiT("common.noProject")}</span>
                   )
                 }
                 renderOption={(option) => {
-                  if (!option.id) return <span className="truncate">{option.label}</span>;
+                  if (!option.id) return <span className="truncate">{localizedLabel(option)}</span>;
                   const project = projects.find((entry) => entry.id === option.id);
                   return (
                     <>
@@ -445,7 +446,7 @@ export function RoutineRunVariablesDialog({
                         className="h-3.5 w-3.5 shrink-0 rounded-sm"
                         style={{ backgroundColor: project?.color ?? "var(--project-none)" }}
                       />
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate">{localizedLabel(option)}</span>
                     </>
                   );
                 }}
@@ -483,9 +484,9 @@ export function RoutineRunVariablesDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__unset__">No value</SelectItem>
-                    <SelectItem value="true">True</SelectItem>
-                    <SelectItem value="false">False</SelectItem>
+                    <SelectItem value="__unset__">{uiT("messages.noValue_4fd0272a56")}</SelectItem>
+                    <SelectItem value="true">{uiT("common.true")}</SelectItem>
+                    <SelectItem value="false">{uiT("common.false")}</SelectItem>
                   </SelectContent>
                 </Select>
               ) : variable.type === "select" ? (
@@ -497,10 +498,10 @@ export function RoutineRunVariablesDialog({
                   }))}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choose a value" />
+                    <SelectValue placeholder={uiT("messages.chooseAValue_c039634cb4")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__unset__">No value</SelectItem>
+                    <SelectItem value="__unset__">{uiT("messages.noValue_4fd0272a56")}</SelectItem>
                     {variable.options.map((option) => (
                       <SelectItem key={option} value={option}>{option}</SelectItem>
                     ))}
@@ -540,21 +541,16 @@ export function RoutineRunVariablesDialog({
           className="shrink-0 border-t border-border/60 bg-background px-6 pb-(--sz-calc-19) pt-4"
         >
           {!selection.assigneeAgentId ? (
-            <p className="mr-auto text-xs text-amber-600">Default agent required for this run.</p>
+            <p className="mr-auto text-xs text-amber-600">{uiT("messages.defaultAgentRequiredFor_b0d7683fc7")}</p>
           ) : missingRequired.length > 0 ? (
-            <p className="mr-auto text-xs text-amber-600">
-              Missing: {missingRequired.join(", ")}
+            <p className="mr-auto text-xs text-amber-600">{uiT("messages.missing_10c4b48e0b")}{" "}{missingRequired.join(", ")}
             </p>
           ) : workspaceSelectionEnabled && !workspaceConfigValid ? (
-            <p className="mr-auto text-xs text-amber-600">
-              Choose an existing workspace before running.
-            </p>
+            <p className="mr-auto text-xs text-amber-600">{uiT("messages.chooseAnExistingWorkspace_ecc98732b6")}</p>
           ) : (
             <span className="mr-auto" />
           )}
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isPending}>
-            Cancel
-          </Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isPending}>{uiT("common.cancel")}</Button>
           <Button
             onClick={() => {
               const nextVariables: Record<string, string | number | boolean> = {};
@@ -588,7 +584,7 @@ export function RoutineRunVariablesDialog({
             }}
             disabled={isPending || !canSubmit}
           >
-            {isPending ? "Running..." : "Run routine"}
+            {isPending ? uiT("messages.running_4977a7e5bb") : uiT("messages.runRoutine_1f1580e15d")}
           </Button>
         </DialogFooter>
       </DialogContent>

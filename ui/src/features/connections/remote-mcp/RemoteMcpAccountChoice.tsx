@@ -1,3 +1,4 @@
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { InlineBanner } from "@/components/InlineBanner";
 import { ConnectionChoiceList } from "../ConnectionChoiceList";
@@ -22,26 +23,20 @@ export function RemoteMcpAccountChoice({
   onCancel?: () => void;
   onConnectNew: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold">
           {upstreamServiceName
-            ? `Connect ${upstreamServiceName} through ${providerName}`
-            : `Connect ${providerName}`}
+            ? uiT("messages.connectThrough_8db1053f06", { value0: upstreamServiceName, value1: providerName })
+            : uiT("messages.connect_aeb7ebc744", { value0: providerName })}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Use an existing connection or connect a new account. Existing access
-          stays unchanged.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{uiT("messages.useAnExistingConnection_a6155ab137")}</p>
       </div>
       {upstreamServiceName && (
         <InlineBanner compact>
-          {providerName} is an external service that handles the connection and
-          requests to {upstreamServiceName}. Reusing this account does not yet
-          verify app access; the agent will check it and guide any additional
-          authorization.
-        </InlineBanner>
+          {providerName}{" "}{uiT("messages.isAnExternalService_03a1464873")}{" "}{upstreamServiceName}{uiT("messages.reusingThisAccountDoes_eab284612b")}</InlineBanner>
       )}
       <ConnectionChoiceList
         choices={connections.map((connection) => ({
@@ -61,12 +56,8 @@ export function RemoteMcpAccountChoice({
           variant="ghost"
           disabled={Boolean(pendingId)}
           onClick={onCancel}
-        >
-          Cancel
-        </Button>
-        <Button disabled={Boolean(pendingId)} onClick={onConnectNew}>
-          Connect new
-        </Button>
+        >{uiT("common.cancel")}</Button>
+        <Button disabled={Boolean(pendingId)} onClick={onConnectNew}>{uiT("messages.connectNew_99ecd0a950")}</Button>
       </div>
     </div>
   );

@@ -1,3 +1,6 @@
+import { useLocalizedTextState } from "@/i18n/useLocalizedTextState";
+import { localizedLabel } from "@/i18n/labels";
+import { useTranslation as useUiTranslation } from "@/i18n";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { TaskChatImageGrid } from "./TaskChatImageGrid";
 import { imageResourceSource } from "./image-resources";
@@ -244,9 +247,10 @@ function CardShell({
 }
 
 function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
+  const { t: uiT } = useUiTranslation();
   if (steps.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-1.5" aria-label="Plan steps">
+    <ol className="flex flex-col gap-1.5" aria-label={uiT("messages.planSteps_3fa02f9818")}>
       {steps.map((step) => (
         <li key={step.id} className="flex items-start gap-2 text-sm">
           <StatusIcon status={step.status} className="mt-0.5 shrink-0" />
@@ -257,7 +261,7 @@ function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
                 "text-muted-foreground line-through",
             )}
           >
-            {step.label}
+            {localizedLabel(step)}
           </span>
         </li>
       ))}
@@ -271,6 +275,7 @@ function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
  * the turn keeps only a one-line record.
  */
 function PlanProposalCard({ item }: { item: TaskChatProviderActivityItem }) {
+  const { t: uiT } = useUiTranslation();
   if (item.status === "running") {
     return <TaskChatPlanPreviewCard source={{ kind: "live", activity: item }} testId="task-chat-plan-proposal" />;
   }
@@ -281,7 +286,7 @@ function PlanProposalCard({ item }: { item: TaskChatProviderActivityItem }) {
     <details className="group" data-testid="task-chat-plan-proposal">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm px-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <FileText aria-hidden className="h-3.5 w-3.5 shrink-0" />
-        <span className="min-w-0 truncate">Proposed a plan · <span className="text-foreground">{title}</span></span>
+        <span className="min-w-0 truncate">{uiT("messages.proposedAPlan_6ecd07f3ed")}{" "}<span className="text-foreground">{title}</span></span>
       </summary>
       {item.output ? (
         <div className="mt-1 rounded-md border border-border bg-muted/25 px-4 py-3 text-sm" data-testid="task-chat-plan-proposal-body">
@@ -297,6 +302,7 @@ function ProviderActivityCard({
 }: {
   item: TaskChatProviderActivityItem;
 }) {
+  const { t: uiT } = useUiTranslation();
   if (item.family === "plan_proposal") return <PlanProposalCard item={item} />;
   const Icon = FAMILY_ICON[item.family];
   const hasDetails =
@@ -314,7 +320,7 @@ function ProviderActivityCard({
     >
       {item.steps.length > 0 ? <PlanSteps steps={item.steps} /> : null}
       {item.children.length > 0 ? (
-        <ul className="flex flex-col gap-2" aria-label="Delegated agents">
+        <ul className="flex flex-col gap-2" aria-label={uiT("messages.delegatedAgents_a3a4ad04fa")}>
           {item.children.map((child) => (
             <li
               key={child.id}
@@ -347,7 +353,7 @@ function ProviderActivityCard({
         </ul>
       ) : null}
       {item.links.length > 0 ? (
-        <ul className="flex flex-col gap-2" aria-label="Research sources">
+        <ul className="flex flex-col gap-2" aria-label={uiT("messages.researchSources_6891cd2295")}>
           {item.links.map((link) => (
             <li key={link.href}>
               <a
@@ -356,7 +362,7 @@ function ProviderActivityCard({
                 target="_blank"
                 rel="noreferrer"
               >
-                {link.label}
+                {localizedLabel(link)}
                 <ExternalLink aria-hidden className="h-3.5 w-3.5" />
               </a>
               {link.description ? (
@@ -378,8 +384,7 @@ function ProviderActivityCard({
           )}
         >
           <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
-            <ChevronDown aria-hidden className="h-3.5 w-3.5" /> Details
-          </summary>
+            <ChevronDown aria-hidden className="h-3.5 w-3.5" />{" "}{uiT("common.details")}</summary>
           {item.details.length > 0 ? (
             <dl className="mt-2 flex min-w-0 flex-col gap-1.5 text-xs">
               {item.details.map((detail) => (
@@ -387,7 +392,7 @@ function ProviderActivityCard({
                   key={`${detail.label}:${detail.value}`}
                   className="grid min-w-0 grid-cols-1 gap-0.5 sm:grid-cols-(--gtc-task-chat-details) sm:gap-3"
                 >
-                  <dt className="text-muted-foreground">{detail.label}</dt>
+                  <dt className="text-muted-foreground">{localizedLabel(detail)}</dt>
                   <dd
                     className={cn(
                       "min-w-0 break-words text-foreground",
@@ -406,9 +411,7 @@ function ProviderActivityCard({
             </pre>
           ) : null}
           {item.outputTruncated ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Output truncated to 8 KiB.
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{uiT("messages.outputTruncatedToKib_71045c3c3b")}</p>
           ) : null}
         </details>
       ) : null}
@@ -425,6 +428,7 @@ function WorkspaceChangeFileRow({
   open: boolean;
   onToggle: () => void;
 }) {
+  const { t: uiT } = useUiTranslation();
   const parsed = useMemo(
     () => (file.diff ? parseUnifiedDiffLines(file.diff) : null),
     [file.diff],
@@ -455,17 +459,17 @@ function WorkspaceChangeFileRow({
         </span>
         {file.operation !== "modify" ? (
           <span className="shrink-0 text-(length:--text-micro) capitalize text-muted-foreground">
-            {file.binary ? "binary · " : ""}
+            {file.binary ? (uiT("messages.binary_a10eca32b9") + " ") : ""}
             {OPERATION_LABEL[file.operation] ?? file.operation.replaceAll("_", " ")}
           </span>
         ) : file.binary ? (
-          <span className="shrink-0 text-(length:--text-micro) text-muted-foreground">binary</span>
+          <span className="shrink-0 text-(length:--text-micro) text-muted-foreground">{uiT("messages.binary_9a3a45d015")}</span>
         ) : null}
         <TaskChatDiffCounts added={file.additions} removed={file.deletions} />
       </button>
       {open ? (
         file.binary ? (
-          <p className="ml-7 mt-1 text-xs text-muted-foreground">Binary file; text diff is unavailable.</p>
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{uiT("messages.binaryFileTextDiff_98cd1b4b3a")}</p>
         ) : parsed?.lines.length ? (
           <TaskChatDiffView
             className="ml-7 mt-1"
@@ -473,7 +477,7 @@ function WorkspaceChangeFileRow({
             truncated={parsed.truncated || file.diffTruncated === true}
           />
         ) : (
-          <p className="ml-7 mt-1 text-xs text-muted-foreground">This patch is too large to show here.</p>
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{uiT("messages.thisPatchIsToo_dba1dbffb1")}</p>
         )
       ) : null}
     </div>
@@ -488,6 +492,7 @@ const OPERATION_LABEL: Record<string, string> = {
 };
 
 function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
+  const { t: uiT } = useUiTranslation();
   const [openPaths, setOpenPaths] = useState<ReadonlySet<string>>(() => new Set());
   const [expanded, setExpanded] = useState(false);
   const visibleFiles = expanded ? item.files : item.files.slice(0, 5);
@@ -504,7 +509,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
   return (
     <CardShell
       icon={GitBranch}
-      title={item.complete ? "Changed in this turn" : "Changing files"}
+      title={item.complete ? uiT("messages.changedInThisTurn_c1a15e33b8") : uiT("messages.changingFiles_2904dff743")}
       status={item.complete ? null : "running"}
       testId="task-chat-workspace-change"
     >
@@ -521,7 +526,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
               )
             }
           >
-            {openPaths.size > 0 ? "Collapse all" : "Expand all"}
+            {openPaths.size > 0 ? uiT("common.collapseAll") : uiT("common.expandAll")}
           </button>
         ) : null}
       </div>
@@ -543,20 +548,19 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
           className="mt-1"
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Show fewer files" : `Show ${item.files.length - 5} more files`}
+          {expanded ? uiT("messages.showFewerFiles_17fe4047db") : uiT("messages.showMoreFiles_8c420cfaa8", { value0: item.files.length - 5 })}
         </Button>
       ) : null}
       {fileCount > item.files.length ? (
         <p className="mt-1 px-2 text-xs text-muted-foreground" data-testid="task-chat-workspace-change-omitted">
-          {fileCount - item.files.length} more {fileCount - item.files.length === 1 ? "file" : "files"} changed.
-          This change set is too large to list them here.
-        </p>
+          {fileCount - item.files.length}{" "}{uiT("messages.more_187897ce0a")}{" "}{fileCount - item.files.length === 1 ? uiT("messages.file_3b9c358f36") : uiT("messages.files_3d7db37d08")}{" "}{uiT("messages.changedThisChangeSet_d0281ccdf1")}</p>
       ) : null}
     </CardShell>
   );
 }
 
 function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
+  const { t: uiT } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const extension = item.displayName.includes(".")
     ? item.displayName.split(".").at(-1)?.toUpperCase()
@@ -595,9 +599,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
             size="sm"
             variant="outline"
             onClick={() => setOpen(true)}
-          >
-            Preview
-          </Button>
+          >{uiT("common.preview")}</Button>
         </div>
       </CardShell>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -607,10 +609,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
           </DialogHeader>
           <p className="font-mono text-xs text-muted-foreground">{item.path}</p>
           {item.preview == null ? (
-            <p className="rounded-sm bg-muted/50 p-3 text-sm text-muted-foreground">
-              Preview unavailable. The verified workspace reference is still
-              available above.
-            </p>
+            <p className="rounded-sm bg-muted/50 p-3 text-sm text-muted-foreground">{uiT("messages.previewUnavailableTheVerified_adcad82d89")}</p>
           ) : item.presentation === "document" ? (
             <div className="max-h-(--sz-70vh) overflow-auto rounded-sm bg-muted/30 p-3">
               <MarkdownBody>{item.preview}</MarkdownBody>
@@ -629,9 +628,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
             </pre>
           )}
           {item.previewTruncated ? (
-            <p className="text-xs text-muted-foreground">
-              Preview truncated by the runner.
-            </p>
+            <p className="text-xs text-muted-foreground">{uiT("messages.previewTruncatedByThe_c8a44a1ed0")}</p>
           ) : null}
         </DialogContent>
       </Dialog>
@@ -650,6 +647,7 @@ function RuntimeQuestionHistory({
 }: {
   item: TaskChatRuntimeRequestItem;
 }) {
+  const { t: uiT } = useUiTranslation();
   const questionSet = item.questionSet;
   if (!questionSet) return null;
   return (
@@ -676,8 +674,8 @@ function RuntimeQuestionHistory({
           ))}
           <p className="text-xs text-muted-foreground">
             {item.status === "resolved"
-              ? "Answer details were not recorded by this older runtime."
-              : `No answers were submitted; this request was ${item.status}.`}
+              ? uiT("messages.answerDetailsWereNot_43dc6c77da")
+              : uiT("messages.noAnswersWereSubmitted_d1be8ff006", { value0: item.status })}
           </p>
         </div>
       )}
@@ -690,6 +688,7 @@ function RuntimeQuestionReceipt({
 }: {
   item: TaskChatRuntimeRequestItem;
 }) {
+  const { t: uiT } = useUiTranslation();
   const label =
     item.status === "resolved"
       ? "Questions answered"
@@ -721,7 +720,7 @@ function RuntimeQuestionReceipt({
       <div className="pb-3 pl-7 pr-1">
         <div className="mb-3">
           <p className="text-sm font-medium text-foreground">
-            {item.questionSet?.title ?? "Runtime input"}
+            {item.questionSet?.title ?? uiT("messages.runtimeInput_b73049f762")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{item.prompt}</p>
         </div>
@@ -746,6 +745,7 @@ function RuntimeRequestCard({
   imageUploadHandler?: (file: File) => Promise<string>;
   mentions?: MentionOption[];
 }) {
+  const { t: uiT } = useUiTranslation();
   const historyIssueId = useContext(TaskChatRequestHistoryContext);
   const draftKey = requestedDraftKey ?? (historyIssueId
     ? `paperclip:task-input:${historyIssueId}:runtime:${item.runId}:${item.requestId}`
@@ -764,7 +764,7 @@ function RuntimeRequestCard({
   );
   const [expanded, setExpanded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError, renderErrorText] = useLocalizedTextState<string | null>(null);
   useEffect(() => {
     if (!draftKey) setValues({});
     setSubmitting(false);
@@ -792,11 +792,7 @@ function RuntimeRequestCard({
       if (draftKey) clearDraft(draftKey);
     } catch (cause) {
       setSubmitting(false);
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "The runtime request could not be resolved.",
-      );
+      setError.fromSource((cause instanceof Error ? { value: cause.message } : { value: "The runtime request could not be resolved.", key: "messages.theRuntimeRequestCould_1a317fadda" }));
     }
   };
   const canSubmitInput = fields.some(
@@ -869,7 +865,7 @@ function RuntimeRequestCard({
                 htmlFor={inputId}
               >
                 <span className="font-medium text-foreground">
-                  {field.label}
+                  {localizedLabel(field)}
                 </span>
                 <Textarea
                   id={inputId}
@@ -894,7 +890,7 @@ function RuntimeRequestCard({
               size="sm"
               disabled={!onDecision || submitting || !canSubmitInput}
             >
-              {submitting ? "Submitting…" : "Submit response"}
+              {submitting ? uiT("common.submitting_49195f") : uiT("messages.submitResponse_2b35561bb7")}
             </Button>
             {item.choices.some((choice) => choice.key === "decline") ? (
               <Button
@@ -903,9 +899,7 @@ function RuntimeRequestCard({
                 variant="outline"
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "decline" })}
-              >
-                Deny
-              </Button>
+              >{uiT("common.deny")}</Button>
             ) : null}
             {presentation === "timeline" ? (
               <Button
@@ -914,9 +908,7 @@ function RuntimeRequestCard({
                 variant="outline"
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "cancel" })}
-              >
-                Cancel
-              </Button>
+              >{uiT("common.cancel")}</Button>
             ) : null}
           </div>
         </form>
@@ -947,19 +939,17 @@ function RuntimeRequestCard({
                   }
                 }}
               >
-                {submitting ? "Submitting…" : choice.label}
+                {submitting ? uiT("common.submitting_49195f") : localizedLabel(choice)}
               </Button>
             ))}
         </div>
       ) : null}
       {item.status === "pending" && !onDecision ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Resolve this request in the active runtime session.
-        </p>
+        <p className="mt-2 text-xs text-muted-foreground">{uiT("messages.resolveThisRequestIn_a855c7a39e")}</p>
       ) : null}
       {error ? (
         <p className="mt-2 text-xs text-destructive" role="alert">
-          {error}
+          {renderErrorText(error)}
         </p>
       ) : null}
     </CardShell>
@@ -988,6 +978,7 @@ function ResultCard({
 }: {
   item: Extract<TaskChatProtocolItem, { surface: "run_result" }>;
 }) {
+  const { t: uiT } = useUiTranslation();
   const hasDetails =
     item.verification.length > 0 ||
     item.remainingWork.length > 0 ||
@@ -996,7 +987,7 @@ function ResultCard({
   return (
     <CardShell
       icon={PackageCheck}
-      title="Run result"
+      title={uiT("messages.runResult_916788b6b2")}
       status={item.disposition}
       summary={item.summary}
       testId="task-chat-run-result"
@@ -1005,7 +996,7 @@ function ResultCard({
         <div className="flex flex-col gap-3 text-sm">
           {item.blocker ? (
             <div className="rounded-sm bg-muted/50 p-2">
-              <strong>Blocked: {item.blocker.reasonCode}</strong>
+              <strong>{uiT("common.blocked_3e75b4")}{" "}{item.blocker.reasonCode}</strong>
               <p className="mt-1 text-muted-foreground">
                 {item.blocker.unblockAction}
               </p>
@@ -1014,7 +1005,7 @@ function ResultCard({
           {item.verification.length > 0 ? (
             <ul
               className="flex flex-col gap-1"
-              aria-label="Verification results"
+              aria-label={uiT("messages.verificationResults_14a01310ac")}
             >
               {item.verification.map((check, index) => (
                 <li
@@ -1044,7 +1035,7 @@ function ResultCard({
               {item.remainingWork.map((work, index) => (
                 <li key={`${work.description}:${index}`}>
                   {work.description}
-                  {work.blocksCompletion ? " · blocks completion" : ""}
+                  {work.blocksCompletion ? (" " + uiT("messages.blocksCompletion_935d5b7e32")) : ""}
                 </li>
               ))}
             </ul>
@@ -1072,10 +1063,11 @@ function TerminalCard({
 }: {
   item: Extract<TaskChatProtocolItem, { surface: "run_terminal" }>;
 }) {
+  const { t: uiT } = useUiTranslation();
   return (
     <CardShell
       icon={TerminalSquare}
-      title="Run ended"
+      title={uiT("messages.runEnded_65ad5d9043")}
       status={item.runState}
       summary={[item.disposition.replaceAll("_", " "), item.stopReason]
         .filter(Boolean)
